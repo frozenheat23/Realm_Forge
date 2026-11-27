@@ -9,10 +9,12 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 - **Worlds per set:** 16 small settled starts (320×180, 10 kingdoms), 4 full-size settled starts, 4 small open starts. Seeds are `world-tuning-…` and `world-validation-…`.
 - **How to use it:** tune on the tuning set only; check the result once on the validation set. Compare old and new code with `npm run report -- show <new file> <old file>`. Try parameter variants without changing code: `npm run report -- tuning --params '{"VASSAL_DEMAND_CHANCE":0.2}' --tag try-demand02`.
 - **Code:** `tests/worldReport.ts` (what is measured), `tests/worldReport.test.ts` (skipped unless asked), `scripts/report.mjs` (shards, saving, summary).
+- If validation results informed a revision, freeze the settings and run `npm run report -- holdout`. This third set uses the same mix of starts and map sizes with distinct seeds.
 
 | Measure | Meaning |
 |---|---|
 | `warsPerCentury`, `averageWarYears`, `battlesPerWar` | How much war, and how long |
+| `warsStartedInFinalCentury`, `rebellionsInFinalCentury`, `independenceWinsInFinalCentury` | Wars declared, rebellion events and successful independence wars in years 901 through 1,000 |
 | `attackerWinShare` | Of wars with a winner, the share the attacker won (target 55–75%) |
 | `noWinnerShare` | Wars ending with no winner (white peace, or a side fell) |
 | `cellsChangedPerCentury` | Land handed over at peace |
@@ -40,6 +42,7 @@ The summary pools the counts within each group of worlds before dividing. For ex
 
 ## Saved files
 
+- `world-*-crown-rivalries.json` records the November 27 defaults on tuning, validation and the fresh holdout. `world-tuning-rivals.json` records the four-setting comparison at 0.015 stability recovery. The [handoff](../HANDOFF.md) lists the paired sensitivity runs.
 - `world-*-settlement-strain.json` is the November 20 iteration. The tuning run records the tested overextension override. Validation uses the same value as the new default.
 - `world-tuning-settlement.json` isolates settlement under long foreign rule with the original overextension cost.
 - `world-tuning-fatigue-trial.json` tests half the weariness from casualties under the November 17 rules. The experiment ended on the tuning set.

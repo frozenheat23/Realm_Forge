@@ -49,10 +49,11 @@ async function fingerprint(seed: string, years: number, width?: number, height?:
 // Re-recorded 2026-11-16: vassals rise at moments of weakness. Re-recorded 2026-11-17: Conquerors
 // march for the throne, and winners keep more land (PEACE_EXTRA_CELLS 150, ANNEX_CHANCE 0.6).
 // Re-recorded 2026-11-20 for settlement under long foreign rule and lower overextension strain.
+// Re-recorded 2026-11-27 for the new war, submission and stability defaults and corrected surrender text.
 const GOLDEN = {
-  full: "6a09cdb9",
-  smallA: "4fbfc132",
-  smallB: "bcf843a7",
+  full: "2bda3e75",
+  smallA: "899256c3",
+  smallB: "ca4a5b28",
 };
 
 describe("golden history", () => {

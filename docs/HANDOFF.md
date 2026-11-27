@@ -2,6 +2,39 @@
 
 A note for Astra, picking up from Fable's sessions of 2026-11-15 to 2026-11-17. The user will start you from here. Read `CLAUDE.md` first (rules, how the user likes to work), then this note.
 
+## November 27 iteration
+
+The current target is about 10 dominant endings per 24 worlds at year 1,000. A crown includes its living vassals and must hold strictly more than 60% of all land. We tested several combinations on the familiar sets, froze the defaults, then ran a third set of 24 previously unused seeds with the same mix of map sizes and starts.
+
+| At year 1,000 | Previous validation | New validation | Fresh holdout |
+|---|---:|---:|---:|
+| Dominant endings | 1/24 | 9/24 | 10/24 |
+| Largest crown at or below 25% | 1/24 | 0/24 | 0/24 |
+| Average living realms | 11.3 | 10.4 | 10.0 |
+| Worlds where a people lacks a realm | 11/24 | 13/24 | 13/24 |
+| Large realms conquered whole per world | 3.75 | 3.83 | 4.33 |
+| Giants that later broke | 43% | 78% (82/105) | 74% (68/92) |
+| Wars started in the final century, average | — | 30.9 | 30.8 |
+| Worlds with a successful final-century independence war | — | 18/24 | 20/24 |
+
+**What changed.** The base chance to start a war rose from 0.001 to 0.006. Motive, relative strength, truces and weariness still govern each declaration. A victorious independent crown can demand submission without holding the enemy capital at 1.5× strength, previously 3×. The AI's base chance to demand it rose from 0.15 to 0.65, adjusted for the victor's aggression. Annual stability recovery rose from 0.01 to 0.02. The original hundred-year claims and opportunities for vassals to rise are part of these defaults. All 24 tuning worlds together yielded nine dominant endings.
+
+**Which numbers mattered.** In a nearby four-setting trial, stability recovery was 0.015 and the other three values matched the new defaults. Running the same 24 tuning seeds with one setting restored at a time gave the following counts. They estimate each setting's effect in this combination.
+
+| Setting restored | Dominant endings |
+|---|---:|
+| Four-setting trial | 9/24 |
+| Old base war chance | 1/24 |
+| Old submission strength requirement | 2/24 |
+| Old chance to demand submission | 4/24 |
+| Old stability recovery | 6/24 |
+
+**Two histories to replay.** On full-size maps with ten starting kingdoms, Morzun accepted Thrash as a vassal in 921. Thrash won independence in 967 and submitted again in 982. Morzun ended with 72% of the land and all five peoples still ruled realms. In another world, Zogrubash won independence from Aelevris in 912. Aelevris took its capital and annexed all 101 remaining provinces in 966, yet ended with just 35% of the map. Use [Morzun's seed](https://frozenheat23.github.io/Realm_Forge/?seed=world-validation-full-2&start=10) or [Aelevris's seed](https://frozenheat23.github.io/Realm_Forge/?seed=world-validation-full-3&start=10).
+
+**Remaining gap.** No world in the three final sets ended with every crown at or below 25%. Many giants fall, often leaving another large crown in place. If working next on divided endings, count how often a rival inherits the top spot immediately after a giant breaks.
+
+**Try it.** On a fresh Morzun replay, open Settings before pressing Play. Change only `VASSAL_DEMAND_RATIO` from 1.5 to 3 and watch which kingdoms keep their independence. Reset to defaults and start the seed again to replay the original history.
+
 ## November 20 iteration
 
 The report now describes each world's ending in one sentence. In `world-validation-small-12`, Arzir held 76% of all land in year 1,000. Six realms survived and the Orcs had lost their last realm. In `world-validation-full-0`, Krak held just under a quarter and all five peoples still had realms.
@@ -38,7 +71,7 @@ Built in those sessions:
 - **Conquest pass** (`docs/systems/rulers.md`, last bullet): Conquerors march for the enemy throne, swallow realms more often and feel less strain while they reign. `PEACE_EXTRA_CELLS` 40 → 150 and `ANNEX_CHANCE` 0.25 → 0.6. The user chose to keep these for now.
 - **Era report** (`tests/eraReport.test.ts`): opt-in runs of up to 5,000 years, measured in 500-year eras.
 
-## The agreed goal
+## The November 17 goal
 
 **Every world ends differently, and you can say how in one sentence.** Snowballs are welcome; races and kingdoms can be wiped out for good. "If in 1000 years there is only humans with a small orc enclave as vassal then so be it" (the user's words).
 
@@ -81,7 +114,7 @@ These were the four hypotheses on November 17. See the November 20 results above
 - `npm run report -- show <new.json> <old.json>` compares two runs.
 - Try a value without editing code: `--params '{"ANNEX_CHANCE":0.8}'`.
 - Long runs: see "The era report" in `docs/measurements/README.md`.
-- Pre-change baseline: `docs/measurements/world-*-endings-base.json`. Current rules: `docs/measurements/world-*-settlement-strain.json`.
+- Pre-change baseline: `docs/measurements/world-*-endings-base.json`. November 20 rules: `docs/measurements/world-*-settlement-strain.json`. The November 27 defaults appear in `docs/measurements/world-*-crown-rivalries.json`.
 
 ## Loose ends (small, unrelated to the goal)
 

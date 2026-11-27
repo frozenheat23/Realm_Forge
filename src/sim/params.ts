@@ -11,7 +11,7 @@ export const SIM = {
   STRENGTH_POP_EXP: 0.8,
 
   // --- Stability ---
-  STAB_RECOVERY: 0.01,
+  STAB_RECOVERY: 0.02,
   ADMIN_CAP_BASE: 120,
   OVEREXT_K: 0.000012,
   /** Extra land a brand-new nation can rule, as a multiple of its normal cap. */
@@ -110,7 +110,7 @@ export const SIM = {
   EXPANSION_RATE: 0.1,
 
   // --- War ---
-  WAR_BASE_PROB: 0.001,
+  WAR_BASE_PROB: 0.006,
   /** Misjudgment (M18): each year a nation's estimate of its strength against a rival is off by up to × e^±INTEL_ERROR. */
   INTEL_ERROR: 0.7,
   /** × INTEL_ERROR when the rival is of another race: strangers are harder to judge. */
@@ -251,9 +251,9 @@ export const SIM = {
   /** Chance the AI takes a whole realm whose capital it holds, rather than making it a vassal (× the race's aggression²). */
   ANNEX_CHANCE: 0.6,
   /** How many times stronger (its crown against the loser's) a winner must be to demand submission without the capital. */
-  VASSAL_DEMAND_RATIO: 3,
+  VASSAL_DEMAND_RATIO: 1.5,
   /** Chance the AI then demands it (÷ the race's aggression: gentle races prefer vassals to land). */
-  VASSAL_DEMAND_CHANCE: 0.15,
+  VASSAL_DEMAND_CHANCE: 0.65,
   /** Occupied non-goal cells a winner may also keep. */
   PEACE_EXTRA_CELLS: 150,
   /** Tidy borders (SPEC §4.17): passes in which a peace straightens the line between the two realms. 0 = off. */

@@ -155,7 +155,7 @@ Example names per culture live in `src/gen/nameCorpus.ts` (all invented). Edit t
 
 | Parameter | Default | Range | What it controls | Up ↑ | Down ↓ |
 |---|---|---|---|---|---|
-| `STAB_RECOVERY` | 0.01 | 0.002–0.03 | Stability regained per year | Empires recover; fewer breakups | Instability lingers |
+| `STAB_RECOVERY` | 0.02 | 0.002–0.03 | Stability regained per year | Empires recover; fewer breakups | Instability lingers |
 | `ADMIN_CAP_BASE` | 120 | 60–300 | Cells before overextension starts | Bigger stable empires | Many mid-sized nations |
 | `OVEREXT_K` | 0.000012 | 0.00001–0.001 | Stability lost per year per cell over the cap. A nation settles about `STAB_RECOVERY / OVEREXT_K` cells above its cap (at the old 0.002 any big nation hit stability 0 at once) | Big empires crack fast | Empires sprawl longer |
 | `VIGOR_BONUS` | 120 | 0–200 | Extra land a brand-new nation can rule, as a multiple of its normal cap | Young conquerors hold huge realms | Age doesn't matter (0) |
@@ -186,7 +186,7 @@ Terrain effects come from the Biomes move-cost table and the river/mountain modi
 |---|---|---|---|---|---|
 | `INTEL_ERROR` | 0.7 | 0–1.5 | Each year a nation's estimate of its strength against a rival is off by up to × e^±this (×0.5 – ×2 at 0.7). Measured: 0.4 → 3% of wars started by a weaker or even side, 0.7 → 5%, 1.0 → 7%; each step adds wars | Weak realms attack often and lose | Nations judge exactly, as before M18 (0) |
 | `INTEL_FOREIGN` | 1.5 | 1–3 | × `INTEL_ERROR` against a nation of another race | Wars between races are the gambles | Strangers judged as well as kin |
-| `WAR_BASE_PROB` | 0.001 | 0.001–0.02 | Base yearly chance a neighbor pair goes to war (0.004 before M9's war motives, 0.003 before M11 manpower) | Constant warfare | Peaceful eras |
+| `WAR_BASE_PROB` | 0.006 | 0.001–0.02 | Base yearly chance a neighbor pair goes to war (0.004 before M9's war motives, 0.003 before M11 manpower) | Constant warfare | Peaceful eras |
 | `WAR_STRENGTH_EXP` | 2.25 | 0.5–3 | How much a power gap encourages war (1.0 before M11: soldier counts differ more between nations than the old `strength` did) | Strong prey on weak | Wars between equals too |
 | `WAR_MAX_PROB` | 0.3 | 0.02–0.3 | Ceiling on a pair's yearly war chance, however lopsided | Bullies attack almost at once | Even giants hesitate |
 | `MAX_WARS_PER_NATION` | 2 | 1–4 | Concurrent wars per nation | Multi-front collapses | Focused wars |
@@ -591,8 +591,8 @@ SPEC §4.15 and `docs/systems/rulers.md`. Race tables are in `gen/params.ts`; th
 | `WEAK_STABILITY` | 0.35 | 0–1 | An overlord with stability below this counts as weak | Vassals may rise almost any year | Only real crises count |
 | `RISING_HOLD_SCORE` | 30 | −30 to 30 | A rising with no clear winner frees the vassal if the war's score (positive = vassal ahead) is above minus this. 30 = free unless the overlord clearly won | | 0: free only if ahead. −30: only a clear win frees it (the old rule; revolts stay near 10%) |
 | `ANNEX_CHANCE` | 0.6 | 0–1 | Chance the AI takes a whole realm whose capital it holds instead of making it a vassal, × the race's aggression² (Light Elves 15%, Humans 60%, Orcs always) | More conquest, fewer vassals | Every held capital makes a vassal |
-| `VASSAL_DEMAND_RATIO` | 3 | 1.5–5 | How many times stronger (with vassals) a winner must be to demand submission when it doesn't hold the capital | Only crushing wins make vassals | Many more vassals; crowns grow fast |
-| `VASSAL_DEMAND_CHANCE` | 0.15 | 0–0.5 | Chance the AI then demands it, ÷ the race's aggression | Huge crowns (0.5: 40% crowns in ~80% of worlds) | Crowns stay ~30% (0) |
+| `VASSAL_DEMAND_RATIO` | 1.5 | 1.5–5 | How many times stronger (with vassals) a winner must be to demand submission when it doesn't hold the capital | Only crushing wins make vassals | Many more vassals; crowns grow fast |
+| `VASSAL_DEMAND_CHANCE` | 0.65 | 0–1 | Chance the AI then demands it, ÷ the race's aggression | Huge crowns (0.5: 40% crowns in ~80% of worlds) | Crowns stay ~30% (0) |
 
 ### Great ruler table
 

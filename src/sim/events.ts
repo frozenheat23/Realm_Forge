@@ -208,9 +208,12 @@ export function peaceEvent(year: number, a: Nation, b: Nation, winner: Nation | 
 
 // --- Vassals (docs/systems/vassalage.md) ---
 
-export function submitEvent(year: number, vassal: Nation, overlord: Nation, cells: number): SimEvent {
-  const lost = cells === 0 ? "" : `, giving up ${cells} province${cells === 1 ? "" : "s"},`;
-  return { year, type: "vassal", actors: [vassal.id, overlord.id], text: `Year ${year}: ${overlord.name} takes the capital of ${vassal.name}, which${lost} submits and becomes its vassal.` };
+export function submitEvent(year: number, vassal: Nation, overlord: Nation, cells: number, capitalHeld: boolean, prize?: string): SimEvent {
+  const terms = cells === 0 ? "" : `, ceding ${cells} province${cells === 1 ? "" : "s"}${prize ? ` including a source of ${prize}` : ""}`;
+  const submission = capitalHeld
+    ? `${overlord.name} takes the capital of ${vassal.name}, which submits`
+    : `${vassal.name} submits to ${overlord.name}`;
+  return { year, type: "vassal", actors: [vassal.id, overlord.id], text: `Year ${year}: ${submission} and becomes its vassal${terms}.` };
 }
 
 export function independenceEvent(year: number, vassal: Nation, overlord: Nation): SimEvent {

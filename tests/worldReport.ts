@@ -235,6 +235,8 @@ export async function measureWorld(spec: WorldSpec): Promise<Record<string, numb
   const conquests = decided.filter((w) => w.goal === "conquer");
   const partialWins = conquests.filter((w) => !w.outcome!.wholeRealm);
   const giantList = [...giants.values()];
+  const lastCenturyStart = Math.max(0, state.year - 100);
+  const lateEvents = state.events.filter((e) => e.year > lastCenturyStart);
 
   return {
     seed: spec.seed,
@@ -242,6 +244,9 @@ export async function measureWorld(spec: WorldSpec): Promise<Record<string, numb
     ending: leader ? `In year ${state.year}, the crown of ${leader.name} held ${Math.round(finalCrown * 100)}% of the land and ${rulers}.` : `In year ${state.year}, no realm survived.`,
     // Wars
     warsPerCentury: state.warRecords.length / centuries,
+    warsStartedInFinalCentury: state.warRecords.filter((w) => w.start > lastCenturyStart).length,
+    rebellionsInFinalCentury: lateEvents.filter((e) => e.type === "rebellion").length,
+    independenceWinsInFinalCentury: lateEvents.filter((e) => e.type === "vassal" && e.text.includes("wins its independence")).length,
     attackerWinShare: decided.filter((w) => w.outcome!.winner === w.attacker).length / Math.max(1, decided.length),
     noWinnerShare: ended.filter((w) => w.outcome?.winner === undefined).length / Math.max(1, ended.length),
     averageWarYears: mean(ended.map((w) => w.end! - w.start)),

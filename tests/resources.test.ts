@@ -11,7 +11,7 @@ import { updateTotals } from "../src/sim/totals";
 import { campaign } from "../src/sim/armies";
 import { declareWars, endWars } from "../src/sim/war";
 import { makeNation, makeState, row } from "./tinyWorld";
-import { everyoneAI } from "../src/sim/ai/default";
+import { AI, everyoneAI } from "../src/sim/ai/default";
 
 describe("generation", () => {
   const { world } = generateWorld("resources");
@@ -90,8 +90,11 @@ describe("value and war", () => {
     state.armies.push({ id: 1, owner: 1, war: 1, cell: 0, size: 5, morale: 1, target: -1, path: [], trail: [0] });
     campaign(state, createRng("v"), everyoneAI);
     expect(state.state.occupier[2]).toBe(1);
-    state.state.occupier[1] = 0; // keep the capital out of it: that would win the whole nation
-    expect(endWars(state, everyoneAI)[0]!.text).toContain("iron");
+    state.state.occupier[1] = 0;
+    const [event] = endWars(state, () => ({ ...AI, subjugate: () => "vassal" }));
+    expect(event!.type).toBe("vassal");
+    expect(event!.text).toContain("iron");
+    expect(event!.text).not.toContain("capital");
   });
 
   it("the log says when a race goes to war over a resource it prizes", () => {

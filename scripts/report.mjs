@@ -2,6 +2,7 @@
 // that run side by side. Usage:
 //   npm run report -- tuning                 measure the tuning set, save it, print a summary
 //   npm run report -- validation             the same for the validation set (never tuned on)
+//   npm run report -- holdout                independent seeds for a final check after revisiting validation
 //   npm run report -- tuning --shards 4      fewer shards on a smaller computer
 //   npm run report -- show <file> [<before>]  print a saved report, or compare it with an earlier one
 //   npm run report -- tuning --params '{"SIEGE_STEPS":0.6}' --tag siege06   try changed parameters; saved as world-tuning-siege06.json
@@ -18,7 +19,7 @@ if (args[0] === "show") {
   printSummary(after, before);
 } else {
   const set = args[0] ?? "tuning";
-  if (!["tuning", "validation"].includes(set)) throw new Error("Use tuning, validation or show.");
+  if (!["tuning", "validation", "holdout"].includes(set)) throw new Error("Use tuning, validation, holdout or show.");
   const shardsAt = args.indexOf("--shards");
   const shards = shardsAt >= 0 ? Number(args[shardsAt + 1]) : 6;
   const paramsAt = args.indexOf("--params");

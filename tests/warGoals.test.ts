@@ -172,6 +172,7 @@ describe("taking the capital", () => {
     expect(state.state.owner[19]).toBe(2); // the capital stays its own
     expect(state.state.owner[18]).toBe(1); // other goal land is taken as usual
     expect(events[0]!.type).toBe("vassal");
+    expect(events[0]!.text).toContain("takes the capital");
     expect(events[0]!.text).toContain("becomes its vassal");
   });
 

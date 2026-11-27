@@ -308,9 +308,9 @@ export function concludeWar(state: WorldState, war: War, winner: Nation | null, 
   // An attacker beaten off pays for it, as a raider's victim would.
   if (winner === defender) payTribute(defender, attacker);
   let choice: Subjugation = "land";
-  if (winner && !raided) {
-    const capitalHeld = holdsCapital(state, winner, loser, sued);
-    if (capitalHeld || war.joined === undefined) choice = subjugate(winner, loser, capitalHeld);
+  const capitalHeld = !!winner && !raided && holdsCapital(state, winner, loser, sued);
+  if (winner && !raided && (capitalHeld || war.joined === undefined)) {
+    choice = subjugate(winner, loser, capitalHeld);
   }
   // Losing a war of its own (not an ally's) is a moment of weakness its vassals may use.
   if (winner && war.joined === undefined) loser.humbled = state.year;
@@ -339,7 +339,7 @@ export function concludeWar(state: WorldState, war: War, winner: Nation | null, 
     const submitted = winner !== null && loser.alive && loser.overlord === winner.id;
     event =
       !loser.alive ? conquestEvent(state.year, winner!, loser, taken.length)
-      : submitted ? submitEvent(state.year, loser, winner, taken.length)
+      : submitted ? submitEvent(state.year, loser, winner, taken.length, capitalHeld, prizeName)
       : peaceEvent(state.year, attacker, defender, winner, taken.length, prizeName);
   }
   closeRecord(state, war, { how, ...(winner ? { winner: winner.id } : {}), raid: raided, cells: taken.length, wholeRealm: !loser.alive, text: event.text });
