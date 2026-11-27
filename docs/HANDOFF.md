@@ -4,7 +4,7 @@ A note for Astra, picking up from Fable's sessions of 2026-11-15 to 2026-11-17. 
 
 ## November 27 iteration
 
-The current target is about 10 dominant endings per 24 worlds at year 1,000. A crown includes its living vassals and must hold strictly more than 60% of all land. We tested several combinations on the familiar sets, froze the defaults, then ran a third set of 24 previously unused seeds with the same mix of map sizes and starts.
+The current target is about 10 dominant endings per 24 worlds at year 1,000 (confirmed by the user on 2026-11-28; it replaces the earlier 6–7/24, or 25–30%). A crown includes its living vassals and must hold strictly more than 60% of all land. We tested several combinations on the familiar sets, froze the defaults, then ran a third set of 24 previously unused seeds with the same mix of map sizes and starts.
 
 | At year 1,000 | Previous validation | New validation | Fresh holdout |
 |---|---:|---:|---:|
@@ -41,7 +41,7 @@ The report now describes each world's ending in one sentence. In `world-validati
 
 | At year 1,000 on the same 24 validation seeds | November 17 rules, remeasured | November 20 rules | Target |
 |---|---:|---:|---:|
-| Crown above 60% | 0/24 | 1/24 | 6–7/24 |
+| Crown above 60% | 0/24 | 1/24 | 6–7/24 (now about 10/24) |
 | Largest crown at or below 25% | 5/24 | 1/24 | 5–8/24 |
 | Races ruling | 4.67 | 4.50 (range 3–5) | About 3 (range 1–5) |
 | Worlds where a race lacks a realm | 6/24 | 11/24 | At least 17/24 |
@@ -78,7 +78,7 @@ Built in those sessions:
 The user's decisions:
 
 - A race may be **ruled out** (no realm) or **wiped out** (its people fade from land others hold). Extinction can be permanent.
-- One crown should hold **over 60% of the land in 25–30% of worlds**.
+- One crown should hold **over 60% of the land in 25–30% of worlds**. Raised on 2026-11-28 to **about 10 of 24 worlds (about 40%)**.
 - **Dwarves are no longer protected.** This overrides the 2026-11-11 empire-cycle scope ("Dwarves stay the stable survivors").
 
 The current figures and targets are in the November 20 table above.
