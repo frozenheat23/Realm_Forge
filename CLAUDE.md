@@ -18,6 +18,7 @@ A browser-based fantasy world simulator. It generates a continent from a seed, t
 | [`docs/PARAMS.md`](docs/PARAMS.md) | Every tunable number: default, range, effect, tuning recipes | When adding, changing or tuning parameters |
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Plain-English definitions of coding concepts we've used | Update whenever a new concept comes up |
 | [`docs/STORY-IDEAS.md`](docs/STORY-IDEAS.md) | Ranked ideas for making each run tell a story (tiers 1–3) | Before picking the next story feature |
+| [`docs/UI-IDEAS.md`](docs/UI-IDEAS.md) | Screen review by matter, with ranked fixes | Before changing the screen |
 
 **Keeping docs in sync**
 - SPEC.md and PARAMS.md use the **same section headings**.

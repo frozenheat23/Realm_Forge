@@ -1,0 +1,40 @@
+# UI ideas: showing every important matter clearly
+
+Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, played to about year 730). Each important matter lists what the screen shows now, then what is wrong or unclear. The fixes are ranked at the end. Visual changes need mock-ups before they're built (see the Decision log).
+
+## By matter
+
+| Matter | Shown now | Wrong or unclear |
+|---|---|---|
+| **Time** | "in the Year 731" in small print inside the map's title cartouche | The most important number on screen is the hardest to read |
+| **Power** | Greatest crowns: five bars with share and vassal count | A crown's share counts its vassals, but vassals keep their own colors on the map, so a 32% crown looks like a small patch |
+| **Wars** | Wars tab: two portraits, goal, "year 5", troops, fallen, general, supply | A side with no army still reads "Supplied · morale 100%". "Year 5" means the war's fifth year but reads like the calendar year. One ruler's portrait was an empty box. The numbers run together in one grey line |
+| **Past wars** | List of pairs with years and outcome | Doesn't use the war names from story pass 1 ("the Fifth Krash Rising") |
+| **Empires and vassals** | Vassals' names in italics; vassal count in the crowns band | No way to see at a glance who serves whom |
+| **Peoples** | Peoples band: realms and land per race | Fine. The Races layer (key R) has no legend |
+| **Faiths** | Faith layer behind a key; the Holy See only in a map label | No band for faiths, no sign of a realm's faith or Holy See outside the hover line |
+| **Rulers** | Ruler card over the map; portraits in war cards | The card covers part of the map and stays while paused |
+| **Breakups and risings** | Headline banner, chronicle, red seams on the map | Chronicle lines are cut off with "…". "The High Court of Elothe is no more: it is a Court again" is hard to parse |
+| **A single realm** | Hover line under the bands | Clicking a realm does nothing. The hover line mixes story facts with debug numbers (moisture 0.69, capacity 0.24, rival −1.00), and it keeps showing the last cell after the mouse leaves the map |
+| **Map layers** | Keys listed in a two-line hint (C, N, R, A, M, T, H, E, W, P, V) | The layers are hard to discover and have no legend on screen |
+| **Your realm (Play)** | Play tab: pick a people, then a realm | Not reviewed in depth this time |
+
+## Ranked fixes
+
+**A. Information that is wrong or misleading** (text and logic only, no mock-up needed)
+1. War cards: hide supply and morale for a side with no army; write "5th year" instead of "year 5"; find out why a portrait slot was empty.
+2. Past wars: use the war names ("the Fifth Krash Rising").
+3. Hover line: clear it when the mouse leaves the map; move the debug numbers behind the existing debug switch.
+4. Title-change line: "Elothe shrinks from a High Court to a Court."
+
+**B. The important things are hard to find** (mock-ups first)
+5. A large year counter beside the playback buttons.
+6. A row of layer buttons (Realms, Peoples, Faiths, Unrest, Alliances, Resources…) with a small legend for the active layer, instead of the hint line. Keys still work; a "?" opens the key list.
+7. A crown's reach on the map: vassal land hatched or outlined in its overlord's color.
+8. Ruler card and versus cards: dock them in a corner, or fade them out after a few seconds and when paused.
+9. Click a realm to open a realm card in the side panel: ruler, people, faith (Holy See or crown), overlord and vassals, stability, current wars, share of the land now and at its peak.
+
+**C. Layout** (mock-ups first)
+10. A Faiths column beside Peoples: each faith's share of all people and its realms.
+11. Chronicle lines wrap to a second line instead of being cut off.
+12. Use the side panel's empty space (Wars at peace is one line) for the realm card.
