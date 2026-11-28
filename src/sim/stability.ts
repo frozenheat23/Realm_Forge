@@ -41,7 +41,8 @@ export function updateStability(state: WorldState): void {
 
     nation.stability = clamp(
       nation.stability +
-        SIM.STAB_RECOVERY * resourceBonus(nation, Resource.Gold) * blessing(nation, Faith.RadiantCovenant) - // gold pays for order
+        // Gold pays for order, and a Holy See's faithful obey.
+        SIM.STAB_RECOVERY * resourceBonus(nation, Resource.Gold) * blessing(nation, Faith.RadiantCovenant) * (nation.holySee !== undefined ? SIM.HOLY_SEE_RECOVERY : 1) -
         overextension -
         nation.warWeariness * SIM.WEARINESS_STAB_K -
         controlPenalty -

@@ -684,9 +684,13 @@ chance = FAITH_RATE × reach × conversion × (faith is the owner's ? 1 : FAITH_
 - **Rebel faith.** A new nation of rebels takes the most common faith among its cells.
 - **Diplomacy (§4.12).** Target opinion gains `FAITH_OPINION × average fervor` between nations of one faith, and loses as much between nations of different faiths.
 
+#### Holy Sees and faith-line revolts
+
+Built 2026-11-28, in [`systems/faith.md`](systems/faith.md). After a great Prophet, a realm of one faith may hand its throne to its priests. A Holy See is steadier, harsher on other faiths, and passes its throne without heirs, and it ends when its faith falls to a minority. Revolts rise among subject peoples and heretics first, each of one people and one faith. Runs in step 2, after realm conversion.
+
 #### What stays out
 
-Schisms, holy wars and holy cities (could return as their own step), morale bonuses, claims by culture, and any change to a cell's `race`.
+Schisms, holy wars and holy cities (next steps in `systems/faith.md`), morale bonuses, claims by culture, and any change to a cell's `race`.
 
 #### What it gives
 

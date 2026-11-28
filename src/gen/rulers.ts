@@ -3,7 +3,7 @@ import type { Rng } from "../core/rng";
 import type { General, RaceId, Ruler } from "../core/types";
 import { RULER_NAMES } from "./nameCorpus";
 import { buildChain, generateName, type NameChain } from "./names";
-import { REIGN_SPREAD, RULER_TITLES } from "./params";
+import { PRIEST_TITLES, REIGN_SPREAD, RULER_TITLES, TEMPLE_DYNASTY } from "./params";
 import { traits } from "./races";
 
 // Building a chain is slow and rulers are crowned often, so each list's is kept.
@@ -55,6 +55,8 @@ export function midReign(rng: Rng, ruler: Ruler): Ruler {
 
 /** "High Queen Selena". */
 export function rulerName(ruler: Ruler, race: number): string {
-  const [male, female] = RULER_TITLES[race as keyof typeof RULER_TITLES][ruler.great ?? 0]!;
+  // A Holy See's priest-rulers have their own titles, unless they are great.
+  const priest = ruler.dynasty === TEMPLE_DYNASTY && ruler.great === undefined;
+  const [male, female] = priest ? PRIEST_TITLES[race as keyof typeof PRIEST_TITLES] : RULER_TITLES[race as keyof typeof RULER_TITLES][ruler.great ?? 0]!;
   return `${ruler.female ? female : male} ${ruler.name}`;
 }

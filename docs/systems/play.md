@@ -38,6 +38,7 @@ A year runs in one go (`tick`), asking each nation's controller its questions as
 | `orderArmy` | The AI's orders (strategy only) |
 | `crushRevolt` | Policy **Rebels break away**: fight them / let them go |
 | `adoptFaith` | Never by itself: when another faith holds the realm, the game pauses and offers it as an order |
+| `proclaimHolySee` | Never by itself: after a great Prophet, the game pauses and offers it as an order ([faith.md](faith.md)) |
 
 Each policy starts at the AI's own behavior, so a nation whose player does nothing behaves much like an AI nation, but with fixed answers instead of dice.
 
@@ -50,6 +51,7 @@ Each policy starts at the AI's own behavior, so a nation whose player does nothi
 | Propose an alliance | `formAlliance` (exists) | Only if the other side's controller accepts (`acceptAlliance`), at once |
 | Break an alliance | `breakAlliance` (exists) | |
 | Adopt the faith most of the realm holds | `adoptFaith` (exists) | Only while that faith is offered |
+| Proclaim a Holy See | `proclaimHolySee` (added 2026-11-28) | Only while it is offered: after a great Prophet, with most of the realm of one faith |
 | Change a policy | new `setPolicy` | Policies change answers, so they are logged too |
 
 **The command log** (M17) gains player orders and policy changes, with the year and `by: "player"`. History is still seed + settings + command log: replaying a save gives the same history. Save format v13: the played nation, the people (culture) being followed, and the policies.

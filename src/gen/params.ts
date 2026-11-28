@@ -178,6 +178,17 @@ export const RULER_TITLES: Record<PlayableRace, [string, string][]> = {
   [Race.Orc]: [["Chief", "Chief"], ["Warlord", "Warlord"], ["Lawspeaker", "Lawspeaker"], ["Hall-Raiser", "Hall-Raiser"], ["Doomcaller", "Doomcaller"], ["Whisper-Chief", "Whisper-Chief"]],
 };
 
+/** The house a Holy See's rulers belong to: they are chosen by the priests, not born (docs/systems/faith.md). */
+export const TEMPLE_DYNASTY = "the Temple";
+/** What a Holy See's ruler is called, [male, female], unless they are great. */
+export const PRIEST_TITLES: Record<PlayableRace, [string, string]> = {
+  [Race.Human]: ["High Priest", "High Priestess"],
+  [Race.LightElf]: ["Star-Speaker", "Star-Speaker"],
+  [Race.DarkElf]: ["Hollow Priest", "Hollow Priestess"],
+  [Race.Dwarf]: ["Ancestor-Speaker", "Ancestor-Speaker"],
+  [Race.Orc]: ["Shaman", "Shaman"],
+};
+
 /** Every race's traits (SPEC §4.10). All multipliers; Humans = 1.0. Table in docs/PARAMS.md "Races". */
 /** The nine faiths (SPEC §4.14). Table and meanings in docs/PARAMS.md "Culture and faith". */
 export const FAITHS: Record<FaithKind, FaithInfo> = {

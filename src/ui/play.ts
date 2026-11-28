@@ -11,7 +11,7 @@ import { menText } from "../sim/events";
 import { livingNations, neighborPairs } from "../sim/helpers";
 import { soldiers } from "../sim/manpower";
 import { SIM } from "../sim/params";
-import { offeredFaith } from "../sim/faith";
+import { holySeeOffered, offeredFaith } from "../sim/faith";
 import { heirsOf, playerWarRefusals, WAR_GOALS } from "../sim/play";
 import { giveCommand } from "../sim/sandbox";
 import { suePeaceRefusal } from "../sim/war";
@@ -462,6 +462,13 @@ export function createPlayTab(box: HTMLElement, hooks: PlayHooks): PlayTab {
       const adopt = el("button", "", `Adopt ${faithInfo(faith).name}`);
       adopt.addEventListener("click", () => give({ kind: "adoptFaith", faith }, ordersNote));
       faithRow.append(adopt, el("span", "war-meta", "most of your people hold it"));
+    }
+    // After a great Prophet, the priests may take the throne (docs/systems/faith.md).
+    if (holySeeOffered(state, me)) {
+      const proclaim = el("button", "", "Proclaim a Holy See");
+      proclaim.title = `The priests of ${faithInfo(me.faith).name} choose your rulers from now on: steadier at home and no fights over heirs, but people of other faiths grow restless`;
+      proclaim.addEventListener("click", () => give({ kind: "proclaimHolySee" }, ordersNote));
+      faithRow.append(proclaim, el("span", "war-meta", "a Prophet has shown the way"));
     }
   }
 

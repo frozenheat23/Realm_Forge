@@ -521,6 +521,13 @@ SPEC §4.14. `FAITHS` and the race traits are in `gen/params.ts`; the rest are i
 | `FAITH_MAJORITY` | 0.35 | 0.2–0.9 | Share of the people a realm's biggest rival faith needs before it may be adopted | Realms keep their faith | Realms convert easily |
 | `FAITH_ADOPT` | 0.05 | 0–0.2 | Yearly chance of adopting it | Realms convert at once | Rulers hold out for centuries |
 | `FAITH_OPINION` | 0.1 | 0–0.3 | Opinion ± between nations of one or different faiths (× average fervor) | Faith blocs | Faith ignored in diplomacy |
+| `HOLY_SEE_SHARE` | 0.8 | 0.5–1 | Share of a realm's people who must hold its faith before its priests may take the throne ([faith.md](systems/faith.md)) | Holy Sees only in realms of one faith | Mixed realms become Holy Sees and boil |
+| `HOLY_SEE_YEARS` | 30 | 0–100 | Years after a great Prophet's reign that the offer stands | More Holy Sees | Only while a Prophet reigns |
+| `HOLY_SEE_CHANCE` | 0.03 | 0–0.2 | Yearly chance the AI takes the offer | Nearly every Prophet founds one | Few or none |
+| `HOLY_SEE_END_SHARE` | 0.5 | 0–0.8 | A Holy See whose faith falls below this share is ruled by a crown again | Priests lose the throne after a few conquests | Priests hang on over heretic lands |
+| `HOLY_SEE_RECOVERY` | 1.3 | 1–2 | × a Holy See's stability recovery | Holy Sees hold together | No steadier than a crown |
+| `HOLY_SEE_HERESY` | 2 | 1–5 | × unrest from people of other faiths in a Holy See | Conquered heretics rise against the priests | Holy Sees rule other faiths as calmly as crowns |
+| `HOLY_SEE_CRISIS` | 0.3 | 0–1 | × the chance a Holy See's succession turns into a crisis | As many succession crises as a crown | Priests never quarrel over the throne |
 
 ### Faith table
 
@@ -771,7 +778,7 @@ The banner of news at the bottom of the map (SPEC §5.4o). Timing and weights ar
 | `HEADLINE_FADE_SECONDS` | 0.6 | 0–2 | Length of the fade at the end | Softer exit | Cuts off |
 | `HEADLINE_MIN_SCORE` | 0.9 | 0–3 | News scoring less never shows | Only great events; more empty years | Small news fills quiet years |
 | `HEADLINE_SIZE_FLOOR` | 0.05 | 0–0.3 | Added to a realm's share of the land when scoring | Kind of news matters more than size | Only big realms make news |
-| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 4, faith and white peace 3, the rest 2 (including a Schemer setting to work), minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
+| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 4, a Holy See proclaimed or lost 6, other faith news and white peace 3, the rest 2 (including a Schemer setting to work), minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
 | `HEADLINE_FONT_SIZE` | 28 | 18–40 | Text size in map pixels (long lines shrink to fit) | | |
 | `HEADLINE_HEIGHT`, `HEADLINE_BOTTOM` | 52, 34 | | The strip's height and its gap from the bottom of the map | | |
 | `HEADLINE_MAX_WIDTH` | 0.8 | 0.4–0.95 | Most of the map's width the strip may take | Fewer lines shrink | More lines shrink |

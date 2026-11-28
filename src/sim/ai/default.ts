@@ -214,6 +214,10 @@ export const AI: Controller = {
   adoptFaith(_view, _me, _faith, rng) {
     return rng.chance(SIM.FAITH_ADOPT);
   },
+
+  proclaimHolySee(_view, _me, rng) {
+    return rng.chance(SIM.HOLY_SEE_CHANCE);
+  },
 };
 
 /** Every nation run by the AI: what the simulation uses unless told otherwise. */

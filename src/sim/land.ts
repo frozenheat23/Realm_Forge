@@ -75,7 +75,9 @@ export function updateLand(state: WorldState, control: Float32Array, rng: Rng): 
     const kin = race[c] === nation.race && culture[c] !== nation.culture ? SIM.UNREST_KIN_K / ruler.tolerance : 0;
     // Believers of another faith resent their rulers, the fiercer the faith the more.
     const believers = faith[c] !== 0 && faith[c] !== nation.faith;
-    const heresy = believers ? (SIM.UNREST_FAITH_K * faithInfo(faith[c]!).fervor) / ruler.tolerance : 0;
+    // A Holy See tolerates other faiths even less.
+    const zeal = nation.holySee !== undefined ? SIM.HOLY_SEE_HERESY : 1;
+    const heresy = believers ? (SIM.UNREST_FAITH_K * faithInfo(faith[c]!).fervor * zeal) / ruler.tolerance : 0;
     const occupied = occupier[c] !== 0 ? SIM.UNREST_OCCUPIED : 0;
     // A realm in crisis loses its hold everywhere, even on calm home provinces.
     const crisis = Math.max(0, 1 - nation.stability / SIM.REBEL_THRESHOLD) * SIM.UNREST_CRISIS_K;

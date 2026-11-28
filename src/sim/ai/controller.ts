@@ -76,6 +76,8 @@ export interface Controller {
   declareIndependence(view: View, me: Nation, overlord: Nation, moment: WeakMoment, rng: Rng): boolean;
   /** Adopt `faith`, now that most of the realm holds it? */
   adoptFaith(view: View, me: Nation, faith: FaithId, rng: Rng): boolean;
+  /** Hand the throne to the priests of its faith and become a Holy See, now that a Prophet has shown the way (docs/systems/faith.md)? */
+  proclaimHolySee(view: View, me: Nation, rng: Rng): boolean;
   /** Told when the rules turn down one of its commands, and why. */
   refused?(command: Command, reason: string): void;
 }

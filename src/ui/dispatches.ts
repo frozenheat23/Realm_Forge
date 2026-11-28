@@ -6,7 +6,7 @@ import { faithInfo } from "../gen/faiths";
 import { battlePlace } from "../sim/battle";
 import { alliesOf } from "../sim/diplomacy";
 import { menText } from "../sim/events";
-import { offeredFaith } from "../sim/faith";
+import { holySeeOffered, offeredFaith } from "../sim/faith";
 import { overlordOf } from "../sim/vassals";
 import { tellEvent } from "./warStory";
 
@@ -44,6 +44,7 @@ export interface RealmWatch {
   besieged: boolean;
   capitalTaken: boolean;
   faithOffered: FaithId | null;
+  holySeeOffered: boolean;
 }
 
 /** The played realm as it is now, to compare with after the next year. Null if no one plays. */
@@ -58,6 +59,7 @@ export function watchRealm(state: WorldState): RealmWatch | null {
     besieged: nation.alive && siege[nation.capital]! > 0,
     capitalTaken: nation.alive && occupier[nation.capital]! !== 0,
     faithOffered: nation.alive ? offeredFaith(state, nation) : null,
+    holySeeOffered: nation.alive && holySeeOffered(state, nation),
   };
 }
 
@@ -122,8 +124,8 @@ export function dispatchesFor(state: WorldState, events: SimEvent[], before: Rea
         if (mine) add("vassal", sentence(tellEvent(state, event)));
         break;
       case "faith":
-        // Your own conversions come from your orders; the Old Gods stirring doesn't.
-        if (mine && event.text.includes("Old Gods")) add("faith", sentence(tellEvent(state, event)));
+        // Your own conversions and Holy See come from your orders; the Old Gods stirring and your priests losing the throne don't.
+        if (mine && (event.text.includes("Old Gods") || event.text.includes("lose the throne"))) add("faith", sentence(tellEvent(state, event)));
         break;
       case "collapse":
       case "annexed":
@@ -160,6 +162,9 @@ export function dispatchesFor(state: WorldState, events: SimEvent[], before: Rea
     }
     if (now.faithOffered !== null && now.faithOffered !== before.faithOffered) {
       add("faith", `Most of your people now hold ${faithInfo(now.faithOffered).name}. You can adopt it under Orders.`);
+    }
+    if (now.holySeeOffered && !before.holySeeOffered) {
+      add("faith", `The priests of ${faithInfo(me.faith).name} could take the throne of ${me.name}. You can proclaim a Holy See under Orders.`);
     }
   }
   if (before.alive && !now.alive && !out.some((d) => d.kind === "fall")) add("fall", `${me.name} has fallen.`);

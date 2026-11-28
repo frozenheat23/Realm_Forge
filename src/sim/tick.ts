@@ -9,7 +9,7 @@ import { assimilate } from "./culture";
 import { diplomacy } from "./diplomacy";
 import { emergence } from "./emergence";
 import { expand } from "./expansion";
-import { convertRealms, spreadFaith } from "./faith";
+import { convertRealms, holySees, spreadFaith } from "./faith";
 import { updateLand } from "./land";
 import { growPopulation } from "./population";
 import { rebellions } from "./rebellion";
@@ -43,6 +43,7 @@ export function tick(state: WorldState, rng: Rng, controllers: Controllers = con
   assimilate(state, control, year.fork("culture")); //    … and each cell's people
   events.push(...spreadFaith(state, year.fork("faith")));
   events.push(...convertRealms(state, year.fork("conversion"), controllers));
+  events.push(...holySees(state, year.fork("holy"), controllers)); //    … and priests take or lose thrones
   updateStability(state); //                              3. Stability
   expand(state, year.fork("expansion")); //               4. Expansion
   events.push(...diplomacy(state, year.fork("diplomacy"), controllers)); // 4b. Diplomacy

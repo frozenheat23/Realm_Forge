@@ -27,7 +27,7 @@ import {
   TITLE_SIZE_SHARE,
   type MapLook,
 } from "./palette";
-import { isVassal, titleWord, type Titles } from "./titles";
+import { isVassal, labelWord, type Titles } from "./titles";
 
 /**
  * Where to put a nation's label: the average position of its cells. If that
@@ -169,7 +169,7 @@ export function planNameLabels(ctx: CanvasRenderingContext2D, world: GeneratedWo
       label.italic = vassal;
       if (size >= TITLE_MIN_NAME_SIZE * k) {
         const titleSize = Math.max(TITLE_MIN_SIZE * k, size * TITLE_SIZE_SHARE);
-        const text = upper(`${titleWord(nation, titles.rankOf(state, nation), vassal)} of`);
+        const text = upper(`${labelWord(nation, titles.rankOf(state, nation), vassal)} of`);
         label.title = { text, y: top - titleSize * 0.6, size: titleSize };
         top -= titleSize * 1.2;
         setNameFont(ctx, titleSize, look);

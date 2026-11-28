@@ -293,6 +293,10 @@ export interface Nation {
   culture: number;
   /** Faith of its rulers. Can change (SPEC §4.14). */
   faith: FaithId;
+  /** The year it became a Holy See, ruled by its faith's priests (docs/systems/faith.md); missing = ruled by a crown. */
+  holySee?: number;
+  /** The last year a great Prophet's reign ended here: the priests' claim to the throne lasts a while after (docs/systems/faith.md). */
+  prophetDied?: number;
   /** Who rules it now (docs/systems/rulers.md). */
   ruler: Ruler;
   alive: boolean;
@@ -375,6 +379,8 @@ export type PlayerCommand =
   | { kind: "proposeAlliance"; other: NationId }
   | { kind: "breakAlliance"; other: NationId }
   | { kind: "adoptFaith"; faith: FaithId }
+  /** Hand the throne to the faith's priests, while it's on offer (docs/systems/faith.md). */
+  | { kind: "proclaimHolySee" }
   /** A vassal declares independence, in the year its overlord's ruler is crowned. */
   | { kind: "declareIndependence" };
 

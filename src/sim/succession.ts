@@ -10,6 +10,7 @@ import { livingNations, neighborPairs } from "./helpers";
 import { SIM } from "./params";
 import { uprising } from "./rebellion";
 import { crown, rollGreatness } from "./rulers";
+import { TEMPLE_DYNASTY } from "../gen/params";
 
 /** Chance a handover of power turns into a crisis: bigger realms are harder to pass on. */
 export function crisisChance(nation: Nation, wasGreat: boolean): number {
@@ -73,15 +74,20 @@ export function succession(state: WorldState, rng: Rng, controllers: Controllers
   for (const nation of livingNations(state)) {
     if (nation.ruler.ends > state.year) continue;
     const nationRng = rng.fork(`nation-${nation.id}`);
-    const heir = nationRng.chance(SIM.HEIR_CHANCE);
     const old = nation.ruler;
+    // A Holy See's priests always choose the next ruler; once the priests lose the throne, a new house takes it.
+    const holy = nation.holySee !== undefined;
+    const blood = nationRng.chance(SIM.HEIR_CHANCE) && old.dynasty !== TEMPLE_DYNASTY;
+    const heir = holy || blood;
     const wasGreat = old.great !== undefined;
     if (wasGreat) events.push(greatDiesEvent(state.year, nation, old));
+    if (old.great === RulerType.Prophet) nation.prophetDied = state.year; // the priests' claim outlives the Prophet a while
     if (!heir) nation.stability = Math.max(0, nation.stability - SIM.DYNASTY_STAB_HIT);
-    nation.ruler = crown(state, nationRng.fork("crown"), nation.race, nation.capital, heir ? old.dynasty : undefined);
+    nation.ruler = crown(state, nationRng.fork("crown"), nation.race, nation.capital, holy ? TEMPLE_DYNASTY : blood ? old.dynasty : undefined);
     rollGreatness(nation.ruler, nation, nationRng.fork("great"));
     if (nation.ruler.great !== undefined) events.push(greatRisesEvent(state.year, nation));
-    if (nationRng.chance(crisisChance(nation, wasGreat))) events.push(...crisis(state, nation, nationRng.fork("crisis"), controllers));
+    const crisisOdds = crisisChance(nation, wasGreat) * (holy ? SIM.HOLY_SEE_CRISIS : 1);
+    if (nationRng.chance(crisisOdds)) events.push(...crisis(state, nation, nationRng.fork("crisis"), controllers));
   }
   return events;
 }

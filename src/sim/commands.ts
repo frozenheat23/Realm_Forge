@@ -8,7 +8,7 @@ import type { CellId, FaithId, NationId, SimEvent, War, WarGoal, WorldState } fr
 import { controllersOf } from "./ai/player";
 import { applyMobilize, applyOrderArmy } from "./armies";
 import { applyBreakAlliance, applyFormAlliance } from "./diplomacy";
-import { applyAdoptFaith } from "./faith";
+import { applyAdoptFaith, applyProclaimHolySee } from "./faith";
 import { applyDeclareIndependence } from "./independence";
 import { applyCrushRevolt } from "./rebellion";
 import { applyDeclareWar, applyJoinWar, applySuePeace } from "./war";
@@ -22,6 +22,8 @@ export type Command =
   | { kind: "orderArmy"; army: number; target: CellId; siegeMode?: "wait" | "assault" }
   | { kind: "crushRevolt"; nation: NationId; rebels: NationId }
   | { kind: "adoptFaith"; nation: NationId; faith: FaithId }
+  // The realm's faith takes the throne (docs/systems/faith.md).
+  | { kind: "proclaimHolySee"; nation: NationId }
   // The losing side's offer, already accepted by the winner (as an alliance is proposed and accepted).
   | { kind: "suePeace"; nation: NationId; war: number }
   // A vassal declares independence (docs/systems/vassalage.md).
@@ -52,6 +54,8 @@ export function applyCommand(state: WorldState, command: Command): CommandResult
       return applyCrushRevolt(state, command);
     case "adoptFaith":
       return applyAdoptFaith(state, command);
+    case "proclaimHolySee":
+      return applyProclaimHolySee(state, command);
     case "suePeace":
       return applySuePeace(state, command);
     case "declareIndependence":

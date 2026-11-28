@@ -42,6 +42,7 @@ The summary pools the counts within each group of worlds before dividing. For ex
 
 ## Saved files
 
+- `world-tuning-holysee1.json`, `world-validation-holysee1.json`: the Holy See and faith-line revolts (2026-11-28, `docs/systems/faith.md`), against the crown-rivalries files below.
 - `world-*-crown-rivalries.json` records the November 27 defaults on tuning, validation and the fresh holdout. `world-tuning-rivals.json` records the four-setting comparison at 0.015 stability recovery. The [handoff](../HANDOFF.md) lists the paired sensitivity runs.
 - `world-*-settlement-strain.json` is the November 20 iteration. The tuning run records the tested overextension override. Validation uses the same value as the new default.
 - `world-tuning-settlement.json` isolates settlement under long foreign rule with the original overextension cost.

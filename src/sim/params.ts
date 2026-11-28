@@ -105,6 +105,20 @@ export const SIM = {
   FAITH_ADOPT: 0.05,
   /** Opinion ± between nations of one or different faiths (× their average fervor). */
   FAITH_OPINION: 0.1,
+  /** Holy See (docs/systems/faith.md): share of a realm's people who must hold its faith before its priests may take the throne. */
+  HOLY_SEE_SHARE: 0.8,
+  /** Years after a great Prophet's reign ends that the priests may still take the throne. */
+  HOLY_SEE_YEARS: 30,
+  /** Yearly chance the AI hands the throne to the priests while it may. */
+  HOLY_SEE_CHANCE: 0.03,
+  /** A Holy See whose faith falls below this share of its people is ruled by a crown again. */
+  HOLY_SEE_END_SHARE: 0.5,
+  /** × a Holy See's stability recovery: the faithful obey. */
+  HOLY_SEE_RECOVERY: 1.3,
+  /** × unrest from people of another faith in a Holy See: heretics are not tolerated. */
+  HOLY_SEE_HERESY: 2,
+  /** × the chance a Holy See's succession turns into a crisis: the priests choose, so there is no heir to fight over. */
+  HOLY_SEE_CRISIS: 0.3,
 
   // --- Expansion ---
   EXPANSION_RATE: 0.1,

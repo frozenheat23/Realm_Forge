@@ -16,12 +16,14 @@ import { claimedCells } from "./warGoals";
 /**
  * Grows a region outward from `seed` through `nation`'s cells, up to `max` cells,
  * never taking the capital. Only enters cells of the seed's culture: rebels are one people.
+ * With `oneFaith`, only cells of the seed's faith too: a revolt's rebels share one faith (docs/systems/faith.md).
  * Fills the seed's own province first and only then spills into neighboring ones,
  * so breakaways follow old regional lines.
  */
-export function floodFill(state: WorldState, nation: Nation, seed: CellId, max: number): CellId[] {
-  const { owner, culture } = state.state;
+export function floodFill(state: WorldState, nation: Nation, seed: CellId, max: number, oneFaith = false): CellId[] {
+  const { owner, culture, faith } = state.state;
   const people = culture[seed];
+  const belief = faith[seed];
   const home = state.cells[seed]!.province;
   const region: CellId[] = [];
   const seen = new Set<CellId>([seed]);
@@ -34,7 +36,7 @@ export function floodFill(state: WorldState, nation: Nation, seed: CellId, max: 
     const cell = nearHead < near.length ? near[nearHead++]! : far[farHead++]!;
     region.push(cell);
     for (const n of state.cells[cell]!.neighbors) {
-      if (!seen.has(n) && owner[n] === nation.id && culture[n] === people && n !== nation.capital) {
+      if (!seen.has(n) && owner[n] === nation.id && culture[n] === people && (!oneFaith || faith[n] === belief) && n !== nation.capital) {
         seen.add(n);
         (state.cells[n]!.province === home ? near : far).push(n);
       }
@@ -44,10 +46,10 @@ export function floodFill(state: WorldState, nation: Nation, seed: CellId, max: 
 }
 
 /** Picks where a revolt starts among `candidates`, most restless first. Null if it can't grow big enough to be a nation. */
-function revoltRegion(state: WorldState, nation: Nation, candidates: CellId[], maxCells: number, rng: Rng): CellId[] | null {
+function revoltRegion(state: WorldState, nation: Nation, candidates: CellId[], maxCells: number, rng: Rng, oneFaith = false): CellId[] | null {
   if (candidates.length === 0) return null;
   const seed = weightedPick(rng, candidates, candidates.map((c) => state.state.unrest[c]!));
-  const region = floodFill(state, nation, seed, maxCells);
+  const region = floodFill(state, nation, seed, maxCells, oneFaith);
   return region.length >= SIM.MIN_AREA ? region : null;
 }
 
@@ -109,14 +111,17 @@ export function rebel(state: WorldState, nation: Nation, cells: CellId[], rng: R
   const hops = hopsFromCapital(state, nation);
   // Rebels start far from the capital, or in land the capital can't even reach.
   const farAway = cells.filter((c) => hops[c]! === -1 || hops[c]! >= SIM.REBEL_MIN_CAPITAL_DIST);
-  const ownPeople = farAway.filter((c) => state.state.culture[c] === nation.culture);
-  const foreign = farAway.filter((c) => state.state.culture[c] !== nation.culture);
-  // A pretender's followers are the rulers' own people. Otherwise subject peoples rise first,
-  // and if there are too few of them to form a nation, the ruling people rise instead.
+  const { culture, faith } = state.state;
+  const ownPeople = farAway.filter((c) => culture[c] === nation.culture);
+  // Subject peoples, and the rulers' own people who hold another faith.
+  const outsiders = farAway.filter((c) => culture[c] !== nation.culture || faith[c] !== nation.faith);
+  // A pretender's followers are the rulers' own people. Otherwise subject peoples and heretics rise
+  // first, each of one people and one faith, and if there are too few of them to form a nation,
+  // the ruling people rise instead.
   const region =
     kind === "pretender"
       ? revoltRegion(state, nation, ownPeople, maxCells, rng)
-      : (revoltRegion(state, nation, foreign, maxCells, rng) ?? revoltRegion(state, nation, farAway, maxCells, rng));
+      : (revoltRegion(state, nation, outsiders, maxCells, rng, true) ?? revoltRegion(state, nation, farAway, maxCells, rng));
   if (!region) return null;
 
   // The rebels are ruled by their own people. (`as RaceId`: the typed array only knows it's a number.)

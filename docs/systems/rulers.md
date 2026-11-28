@@ -106,6 +106,8 @@ So a great empire can shatter into warring successor states, the way Alexander's
 
 A nation's first ruler has no heir question. A nation that dies takes its ruler with it.
 
+**In a Holy See** (since 2026-11-28, [faith.md](faith.md)) the priests choose the next ruler: the throne stays in "the Temple", with no lost-dynasty hit, and crises are rarer (`HOLY_SEE_CRISIS`). A great Prophet's death is remembered (`prophetDied`) because it opens the way to a Holy See.
+
 ## Golden ages (not built)
 
 Left for later by choice. They'd need `peaceSince`, `goldenUntil?` and `declineUntil?` on each nation, and `GOLDEN_*` and `DECLINE_*` numbers (guesses: `GOLDEN_PEACE_YEARS` 30, `GOLDEN_MIN_STABILITY` 0.8, `GOLDEN_CHANCE` 0.01, `GOLDEN_RULER_BONUS` 3, `GOLDEN_YEARS` 50, `GOLDEN_DEV` 1.5, `GOLDEN_STAB` 1.25, `DECLINE_YEARS` 30, `DECLINE_STAB` 0.5, `DECLINE_CAP` 0.75).

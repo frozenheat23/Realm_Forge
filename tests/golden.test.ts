@@ -52,10 +52,11 @@ async function fingerprint(seed: string, years: number, width?: number, height?:
 // Re-recorded 2026-11-27 for the new war, submission and stability defaults and corrected surrender text.
 // Re-recorded 2026-11-28 for words only (story pass 1): successors keep their parent's name ("East Urkhul")
 // and a Schemer's first victim is logged. A wordless fingerprint of three worlds showed history unchanged.
+// Re-recorded 2026-11-28 for the Holy See and faith-line revolts (docs/systems/faith.md): history changes on purpose.
 const GOLDEN = {
-  full: "2c9f7755",
-  smallA: "bdf5d04d",
-  smallB: "bbad5551",
+  full: "d5914efc",
+  smallA: "a89bb11c",
+  smallB: "754f8daf",
 };
 
 describe("golden history", () => {

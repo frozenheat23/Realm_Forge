@@ -36,7 +36,7 @@ export function headlineKind(event: SimEvent): HeadlineKind {
       if (has("succession crisis")) return "crisis";
       if (has("scheme against")) return "scheme";
       return has("rises in") ? "greatRises" : "greatDies";
-    case "faith": return "faith";
+    case "faith": return has("Holy See") || has("the priests of") ? "holySee" : "faith";
     case "founded": return "founded";
     case "alliance": return "alliance";
     default: return "minor";

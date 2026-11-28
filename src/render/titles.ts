@@ -28,6 +28,21 @@ export function titleWord(nation: Nation, rank: Rank, isVassal: boolean): string
   return isVassal ? words.vassal : words.ranks[rank];
 }
 
+/** Each race's word for a realm ruled by its priests (docs/systems/faith.md), whatever its size. */
+const HOLY_WORDS: Record<RaceId, string> = {
+  [Race.None]: "Holy See",
+  [Race.Human]: "Holy See",
+  [Race.LightElf]: "Hallowed Court",
+  [Race.DarkElf]: "Hollow Temple",
+  [Race.Dwarf]: "Temple-Hold",
+  [Race.Orc]: "Spirit Horde",
+};
+
+/** The word above a realm's name on the map: a Holy See's own word, unless it serves an overlord. */
+export function labelWord(nation: Nation, rank: Rank, isVassal: boolean): string {
+  return nation.holySee !== undefined && !isVassal ? HOLY_WORDS[nation.race] : titleWord(nation, rank, isVassal);
+}
+
 /** "an Empire", "a Horde". */
 export function withArticle(word: string): string {
   return `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word}`;

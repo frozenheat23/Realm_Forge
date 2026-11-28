@@ -70,6 +70,7 @@ export const HEADLINE_WEIGHTS = {
   war: 5,
   crisis: 5,
   succession: 8,
+  holySee: 6,
   faith: 3,
   whitePeace: 3,
   raid: 2,

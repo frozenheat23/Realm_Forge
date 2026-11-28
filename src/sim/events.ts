@@ -1,5 +1,5 @@
 // Readable sentences for the event log (SPEC §4.9).
-import { Faith, type Nation, type Ruler, type SimEvent } from "../core/types";
+import { Faith, RulerType, type Nation, type Ruler, type SimEvent } from "../core/types";
 import { faithInfo } from "../gen/faiths";
 import { traits } from "../gen/races";
 import { rulerName } from "../gen/rulers";
@@ -21,10 +21,15 @@ export function foundedEvent(year: number, nation: Nation, where: string): SimEv
 
 export function rebellionEvent(year: number, rebel: Nation, from: Nation): SimEvent {
   // A subject people rising against rulers of another race gets told as such.
+  // Heretics of the same race rise for their faith, and a Holy See's other faiths against its priests (docs/systems/faith.md).
+  const heretics = rebel.faith !== from.faith;
+  const against = heretics && from.holySee !== undefined ? `the priests of ${from.name}` : from.name;
   const text =
     rebel.race !== from.race
-      ? `Year ${year}: the ${traits(rebel.race).plural} of ${rebel.name} rise against ${from.name}.`
-      : `Year ${year}: ${rebel.name} breaks away from ${from.name}.`;
+      ? `Year ${year}: the ${traits(rebel.race).plural} of ${rebel.name} rise against ${against}.`
+      : heretics
+        ? `Year ${year}: ${rebel.name} breaks away from ${from.name} in the name of ${faithInfo(rebel.faith).name}.`
+        : `Year ${year}: ${rebel.name} breaks away from ${from.name}.`;
   return { year, type: "rebellion", actors: [rebel.id, from.id], text };
 }
 
@@ -50,6 +55,26 @@ export function oldGodsEvent(year: number, nation: Nation, capital: [number, num
 export function conversionEvent(year: number, nation: Nation): SimEvent {
   const faith = faithInfo(nation.faith).name;
   const text = nation.faith === Faith.OldGods ? `Year ${year}: ${nation.name} turns to ${faith}.` : `Year ${year}: ${nation.name} embraces ${faith}.`;
+  return { year, type: "faith", actors: [nation.id], text };
+}
+
+/** A realm's priests take the throne (docs/systems/faith.md): proclaimed by a reigning Prophet, or after one. */
+export function holySeeEvent(year: number, nation: Nation): SimEvent {
+  const faith = faithInfo(nation.faith).name;
+  const text =
+    nation.ruler.great === RulerType.Prophet
+      ? `Year ${year}: ${rulerName(nation.ruler, nation.race)} proclaims ${nation.name} a Holy See: from now on the priests of ${faith} choose its rulers.`
+      : `Year ${year}: the priests of ${faith} take the throne of ${nation.name}, which becomes a Holy See.`;
+  return { year, type: "faith", actors: [nation.id], text };
+}
+
+/** A Holy See is ruled by a crown again: its people left the faith, or the realm took up another. */
+export function holySeeEndsEvent(year: number, nation: Nation, why: "minority" | "converted"): SimEvent {
+  const faith = faithInfo(nation.faith).name;
+  const text =
+    why === "minority"
+      ? `Year ${year}: with most of its people turned from ${faith}, the priests of ${nation.name} lose the throne; it is ruled by a crown again.`
+      : `Year ${year}: ${nation.name} casts off the priests of ${faith}.`;
   return { year, type: "faith", actors: [nation.id], text };
 }
 
