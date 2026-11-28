@@ -5,7 +5,7 @@ import { clamp } from "../core/math";
 import { traits } from "../gen/races";
 import type { Controllers } from "./ai/controller";
 import { opinion } from "./diplomacy";
-import { civilWarEvent, crisisEvent, greatDiesEvent, greatRisesEvent } from "./events";
+import { civilWarEvent, crisisEvent, greatDiesEvent, greatRisesEvent, schemeEvent } from "./events";
 import { livingNations, neighborPairs } from "./helpers";
 import { SIM } from "./params";
 import { uprising } from "./rebellion";
@@ -41,10 +41,11 @@ function crisis(state: WorldState, nation: Nation, rng: Rng, controllers: Contro
   return civilWar(state, nation, rng, controllers);
 }
 
-/** Each Schemer works against its most hated neighbor. */
-function schemes(state: WorldState): void {
+/** Each Schemer works against its most hated neighbor. The log names the first one of each reign. */
+function schemes(state: WorldState): SimEvent[] {
+  const events: SimEvent[] = [];
   const schemers = livingNations(state).filter((n) => n.ruler.great === RulerType.Schemer);
-  if (schemers.length === 0) return;
+  if (schemers.length === 0) return events;
   const pairs = neighborPairs(state);
   for (const schemer of schemers) {
     let target: NationId | null = null;
@@ -58,12 +59,17 @@ function schemes(state: WorldState): void {
     if (target === null) continue;
     const victim = state.nations.get(target)!;
     victim.stability = Math.max(0, victim.stability - SIM.GREAT_SCHEMER_STAB);
+    // Only told, never read by the rules: which realm this reign's plots are known to aim at.
+    if (schemer.ruler.schemesAgainst === undefined) {
+      schemer.ruler.schemesAgainst = victim.id;
+      events.push(schemeEvent(state.year, schemer, victim));
+    }
   }
+  return events;
 }
 
 export function succession(state: WorldState, rng: Rng, controllers: Controllers): SimEvent[] {
-  const events: SimEvent[] = [];
-  schemes(state);
+  const events: SimEvent[] = schemes(state);
   for (const nation of livingNations(state)) {
     if (nation.ruler.ends > state.year) continue;
     const nationRng = rng.fork(`nation-${nation.id}`);

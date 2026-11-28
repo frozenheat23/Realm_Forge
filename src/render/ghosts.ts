@@ -50,12 +50,16 @@ function brokenBy(event: SimEvent): NationId | undefined {
   return event.type === "collapse" ? event.actors[0] : undefined;
 }
 
-/** "Sylvathe breaks apart; three realms rise from its lands." */
+const COUNT_WORDS = ["", "a new realm", "two realms", "three realms", "four realms", "five realms", "six realms", "seven realms", "eight realms", "nine realms", "ten realms"];
+
+/** "Sylvathe, once 31% of the land, breaks apart; three realms rise from its lands." */
 export function shatterNews(shatter: Shatter): string {
   const { nation, successors } = shatter;
-  if (successors === 0) return `${nation.name} breaks apart.`;
-  const count = ["", "a new realm rises", "two realms rise", "three realms rise", "four realms rise"][successors] ?? `${successors} realms rise`;
-  return `${nation.name} breaks apart; ${count} from its lands.`;
+  // How great it was tells how great the fall is.
+  const once = `${nation.name}, once ${Math.round(shatter.share * 100)}% of the land, breaks apart`;
+  if (successors === 0) return `${once}.`;
+  const count = COUNT_WORDS[successors] ?? `${successors} realms`;
+  return `${once}; ${count} ${successors === 1 ? "rises" : "rise"} from its lands.`;
 }
 
 /** `land` = land cells on the map. */

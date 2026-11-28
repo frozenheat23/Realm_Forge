@@ -3,6 +3,7 @@
 import type { BattleReport, NationId, SimEvent, WorldState } from "../core/types";
 import { menText } from "../sim/events";
 import { EVENT_LOG_MAX } from "./config";
+import { tellEvent } from "./warStory";
 
 // A small symbol per event type, so the log is easy to scan.
 const ICONS: Record<SimEvent["type"], string> = {
@@ -95,7 +96,8 @@ export function createEventLog(
         line.append(swatch, `${ICONS[type]} ${text}`);
         list.prepend(line);
       };
-      for (const event of events) if (event.type !== "battle") addLine(event.type, event.actors, event.text);
+      // Wars are told with their names, and how the last one between the same realms ended.
+      for (const event of events) if (event.type !== "battle") addLine(event.type, event.actors, tellEvent(state, event));
       // A year's battles between the same two nations read as one line.
       if (showBattles) for (const g of groupBattles(events, state.battles, state.year)) addLine("battle", [g.a, g.b], battleGroupText(g, state));
       // Keep the page light: drop the oldest lines past the limit.

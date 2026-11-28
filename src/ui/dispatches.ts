@@ -8,6 +8,7 @@ import { alliesOf } from "../sim/diplomacy";
 import { menText } from "../sim/events";
 import { offeredFaith } from "../sim/faith";
 import { overlordOf } from "../sim/vassals";
+import { tellEvent } from "./warStory";
 
 /** The kinds of dispatch, each of which the player can switch off. */
 export const DISPATCH_KINDS = ["war", "battle", "peace", "ruler", "heir", "revolt", "alliance", "vassal", "faith", "fall"] as const;
@@ -91,41 +92,42 @@ export function dispatchesFor(state: WorldState, events: SimEvent[], before: Rea
         const [first, second, third] = event.actors;
         if (third === undefined) {
           // A declaration: on you, or on an ally (did you go?).
-          if (second === me.id) add("war", sentence(event.text));
+          if (second === me.id) add("war", sentence(tellEvent(state, event)));
           else if (second !== undefined && allies.has(second)) {
             const went = events.some((e) => e.type === "war" && e.actors[0] === me.id && e.actors[2] === second);
-            if (!went) add("war", `${sentence(event.text)} You stayed out: your policy is to ${JOIN_WORDS[state.player!.policies.joinWar]}, and only allies who can reach the war are called.`);
+            if (!went) add("war", `${sentence(tellEvent(state, event))} You stayed out: your policy is to ${JOIN_WORDS[state.player!.policies.joinWar]}, and only allies who can reach the war are called.`);
           }
         } else if (first === me.id) {
-          add("war", `${sentence(event.text)} Your policy is to ${JOIN_WORDS[state.player!.policies.joinWar]}.`);
+          add("war", `${sentence(tellEvent(state, event))} Your policy is to ${JOIN_WORDS[state.player!.policies.joinWar]}.`);
         } else if (mine) {
-          add("war", sentence(event.text)); // an ally of your enemy joins against you
+          add("war", sentence(tellEvent(state, event))); // an ally of your enemy joins against you
         }
         break;
       }
       case "peace":
-        if (mine) add("peace", sentence(event.text));
+        if (mine) add("peace", sentence(tellEvent(state, event)));
         break;
       case "ruler":
-        if (event.actors[0] === me.id) add("ruler", sentence(event.text));
+        // A Schemer's victim (the second actor) hears of it too.
+        if (event.actors.includes(me.id)) add("ruler", sentence(tellEvent(state, event)));
         break;
       case "rebellion":
-        if (event.actors[1] === me.id) add("revolt", sentence(event.text));
+        if (event.actors[1] === me.id) add("revolt", sentence(tellEvent(state, event)));
         break;
       case "alliance":
       case "alliance_ended":
-        if (mine) add("alliance", sentence(event.text));
+        if (mine) add("alliance", sentence(tellEvent(state, event)));
         break;
       case "vassal":
-        if (mine) add("vassal", sentence(event.text));
+        if (mine) add("vassal", sentence(tellEvent(state, event)));
         break;
       case "faith":
         // Your own conversions come from your orders; the Old Gods stirring doesn't.
-        if (mine && event.text.includes("Old Gods")) add("faith", sentence(event.text));
+        if (mine && event.text.includes("Old Gods")) add("faith", sentence(tellEvent(state, event)));
         break;
       case "collapse":
       case "annexed":
-        if (event.actors[0] === me.id) add("fall", sentence(event.text));
+        if (event.actors[0] === me.id) add("fall", sentence(tellEvent(state, event)));
         break;
     }
   }

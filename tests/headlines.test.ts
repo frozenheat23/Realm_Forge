@@ -10,7 +10,7 @@ function nation(id: number, name: string, area: number, rulerName = "Aldric", cr
   return { id, name, color: `#00000${id}`, race: 1, alive: true, area, ruler } as unknown as Nation;
 }
 function worldOf(year: number, nations: Nation[]): WorldState {
-  return { year, nations: new Map(nations.map((n) => [n.id, n])) } as unknown as WorldState;
+  return { year, nations: new Map(nations.map((n) => [n.id, n])), warRecords: [] } as unknown as WorldState;
 }
 const event = (type: SimEvent["type"], actors: number[], text: string): SimEvent => ({ year: 5, type, actors, text: `Year 5: ${text}` });
 

@@ -80,7 +80,7 @@ describe("ghost names", () => {
     const shatters = ghosts.noteYear(worldOf([empire, rebels], { 1: 20, 2: 20 }, 2), [rebellion(2)]);
     expect(shatters).toHaveLength(1);
     expect(shatters[0]).toMatchObject({ share: 0.4, successors: 1 });
-    expect(shatterNews(shatters[0]!)).toBe("Realm 1 breaks apart; a new realm rises from its lands.");
+    expect(shatterNews(shatters[0]!)).toBe("Realm 1, once 40% of the land, breaks apart; a new realm rises from its lands.");
     // The name sits in the middle of the land it held (cells 0..39).
     expect(ghosts.showing(2)[0]).toMatchObject({ name: "Realm 1", x: 19.5 });
     expect(ghosts.showing(2 + GHOST_YEARS)).toEqual([]);

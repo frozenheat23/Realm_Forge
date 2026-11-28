@@ -62,6 +62,12 @@ export function greatDiesEvent(year: number, nation: Nation, ruler: Ruler): SimE
   return { year, type: "ruler", actors: [nation.id], text };
 }
 
+/** A Schemer sets to work against a neighbor (it quietly wears down that realm's stability). */
+export function schemeEvent(year: number, schemer: Nation, victim: Nation): SimEvent {
+  const text = `Year ${year}: ${rulerName(schemer.ruler, schemer.race)} of ${schemer.name} begins to scheme against ${victim.name}, sowing unrest at its court.`;
+  return { year, type: "ruler", actors: [schemer.id, victim.id], text };
+}
+
 export function crisisEvent(year: number, nation: Nation): SimEvent {
   return { year, type: "ruler", actors: [nation.id], text: `Year ${year}: a succession crisis shakes ${nation.name}.` };
 }

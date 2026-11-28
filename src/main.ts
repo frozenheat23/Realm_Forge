@@ -519,9 +519,11 @@ function advanceYear(): void {
   const realmBefore = watchRealm(state);
   const events = tick(state, simRng);
   yearStart = performance.now();
-  eventLog.add(events, state);
+  // The screen's own news (a realm breaking apart, an empire proclaimed) goes in the log too, after the rules' events.
+  const extra = screenNews(events);
+  eventLog.add([...events, ...extra.map((n) => n.event)], state);
   effects.noteYear(state, events, performance.now());
-  const greatNews = headlines.noteYear(state, events, performance.now(), screenNews(events));
+  const greatNews = headlines.noteYear(state, events, performance.now(), extra);
   if (greatNews) worldBand.addNews(greatNews);
   watchFollowed();
   // Playing (M20): pause on what happened to your realm, and say what it was.

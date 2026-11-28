@@ -53,7 +53,7 @@ Because the chance is per ruler, reign length changes the feel, not the share of
 | **Lawgiver** | `adminCap` × `GREAT_LAWGIVER_CAP`, `UNREST_DECAY` × `GREAT_LAWGIVER_CALM` on its land |
 | **Builder** | `DEV_GROWTH` × `GREAT_BUILDER_DEV` |
 | **Prophet** | Spread of the nation's faith × `GREAT_PROPHET_SPREAD`, at home and across its borders |
-| **Schemer** | Its most hated neighbor (lowest opinion) loses `GREAT_SCHEMER_STAB` stability a year |
+| **Schemer** | Its most hated neighbor (lowest opinion) loses `GREAT_SCHEMER_STAB` stability a year. The log names the first victim of each reign (SPEC §4.9) |
 
 The Prophet is also our best hope for realm conversions, which sit at 4.8 a run against a target of 10.
 

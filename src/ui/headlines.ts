@@ -3,7 +3,8 @@
 // so the fall of an empire outranks a border raid. Only reads the world.
 import type { Nation, NationId, Ruler, SimEvent, WorldState } from "../core/types";
 import { rulerName } from "../gen/rulers";
-import { CHRONICLE_MIN_SCORE, HEADLINE_FADE_SECONDS, HEADLINE_HOLD_SECONDS, HEADLINE_MIN_SCORE, HEADLINE_SECONDS, HEADLINE_SIZE_FLOOR, HEADLINE_WEIGHTS } from "./config";
+import { tellEvent } from "./warStory";
+import { CHRONICLE_LEAVES_OUT, CHRONICLE_MIN_SCORE, HEADLINE_FADE_SECONDS, HEADLINE_HOLD_SECONDS, HEADLINE_MIN_SCORE, HEADLINE_SECONDS, HEADLINE_SIZE_FLOOR, HEADLINE_WEIGHTS } from "./config";
 
 export type HeadlineKind = keyof typeof HEADLINE_WEIGHTS;
 
@@ -33,6 +34,7 @@ export function headlineKind(event: SimEvent): HeadlineKind {
     case "ruler":
       if (has("civil war")) return "civilWar";
       if (has("succession crisis")) return "crisis";
+      if (has("scheme against")) return "scheme";
       return has("rises in") ? "greatRises" : "greatDies";
     case "faith": return "faith";
     case "founded": return "founded";
@@ -133,17 +135,20 @@ export function createHeadlines(land: number): Headlines {
         if (!old || old === ruler || ruler.crowned !== state.year) continue;
         news.push({ event: successionNews(state.year, state.nations.get(id)!, old), kind: old.great !== undefined ? "greatDies" : "succession" });
       }
+      // The banner shows the year's top news; the chronicle, a record to read back, leaves some kinds out.
       let best: { event: SimEvent; score: number } | null = null;
+      let bestKept: { event: SimEvent; score: number } | null = null;
       for (const { event, kind, share } of news) {
         const score = importance(kind, Math.max(share ?? 0, ...event.actors.map(sizeOf)));
         if (!best || score > best.score) best = { event, score };
+        if (!CHRONICLE_LEAVES_OUT.includes(kind) && (!bestKept || score > bestKept.score)) bestKept = { event, score };
       }
       rulersBefore = rulers;
-      if (!best || best.score < HEADLINE_MIN_SCORE) return null;
-      const text = headlineText(best.event.text);
-      const color = state.nations.get(best.event.actors[0]!)?.color ?? "#000";
-      if (best.score > scoreLeft(now)) shown = { text, color, score: best.score, start: now };
-      return best.score >= CHRONICLE_MIN_SCORE ? { year: state.year, text, color, actors: best.event.actors } : null;
+      const told = (event: SimEvent) => headlineText(tellEvent(state, event, true));
+      const colorOf = (event: SimEvent) => state.nations.get(event.actors[0]!)?.color ?? "#000";
+      if (best && best.score >= HEADLINE_MIN_SCORE && best.score > scoreLeft(now)) shown = { text: told(best.event), color: colorOf(best.event), score: best.score, start: now };
+      if (!bestKept || bestKept.score < CHRONICLE_MIN_SCORE) return null;
+      return { year: state.year, text: told(bestKept.event), color: colorOf(bestKept.event), actors: bestKept.event.actors };
     },
 
     sizeOf,

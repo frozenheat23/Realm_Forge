@@ -77,6 +77,7 @@ export const HEADLINE_WEIGHTS = {
   vassalOther: 2,
   founded: 2,
   alliance: 2,
+  scheme: 2,
   minor: 0,
 };
 
@@ -95,5 +96,7 @@ export const STANDINGS_COUNT = 5;
 export const CHRONICLE_MIN_SCORE = 1.4;
 /** Most lines the chronicle keeps (older ones drop off the bottom). */
 export const CHRONICLE_MAX = 60;
+/** Kinds of news the chronicle leaves out (the banner still shows them): an ordinary ruler's death is passing news, not history. */
+export const CHRONICLE_LEAVES_OUT: (keyof typeof HEADLINE_WEIGHTS)[] = ["succession"];
 /** With less height than this (page pixels) left below the map, the band shows nothing. */
 export const BAND_MIN_HEIGHT = 96;

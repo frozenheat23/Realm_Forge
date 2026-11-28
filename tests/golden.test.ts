@@ -50,10 +50,12 @@ async function fingerprint(seed: string, years: number, width?: number, height?:
 // march for the throne, and winners keep more land (PEACE_EXTRA_CELLS 150, ANNEX_CHANCE 0.6).
 // Re-recorded 2026-11-20 for settlement under long foreign rule and lower overextension strain.
 // Re-recorded 2026-11-27 for the new war, submission and stability defaults and corrected surrender text.
+// Re-recorded 2026-11-28 for words only (story pass 1): successors keep their parent's name ("East Urkhul")
+// and a Schemer's first victim is logged. A wordless fingerprint of three worlds showed history unchanged.
 const GOLDEN = {
-  full: "2bda3e75",
-  smallA: "899256c3",
-  smallB: "ca4a5b28",
+  full: "2c9f7755",
+  smallA: "bdf5d04d",
+  smallB: "bbad5551",
 };
 
 describe("golden history", () => {

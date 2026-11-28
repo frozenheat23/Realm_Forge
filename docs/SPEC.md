@@ -360,6 +360,8 @@ If a connected unowned land region has at least `EMERGENCE_MIN_REGION` habitable
 ### 4.9 Events
 Emit a `SimEvent` for: nation founded, war declared (and allies joining, also type `war`), peace signed, rebellion, collapse, annexation, capital moved, alliance formed, alliance broken, city founded (§4.11), battle. Battles are named after a city within `BATTLE_NAME_RANGE` steps (*"Year 412: at the Battle of Arvenna, Velmora routs the host of Kethar (12,000 fell)."*), otherwise after the land (*"in the hills of Kethar"*). Each event gets a short readable sentence, e.g. *"Year 412: Velmora declares war on the Kethari Reach."*
 
+A realm breaking away that keeps its rulers' people takes its parent's name when it is free: pretenders the side of the old realm they hold (*"East Urkhul"*), the ruling people's own revolts *"Free Kethar"* first. Successors of successors, and names already used, get a fresh name (`successorName` in `sim/rebellion.ts`; no dice, so only names change). A great Schemer's first victim of each reign is logged (*"Whisper-Chief Urgash of Urkhul begins to scheme against Gundak, sowing unrest at its court."*); the rules never read the `schemesAgainst` field that remembers it.
+
 Race shows in the text where it adds to the story: *"Year 88: Kazdrum, a realm of Dwarves, rises in the wilderness."* and, when rebels are of a different race than their rulers, *"Year 412: the Dark Elves of Vael rise against Kethar."*
 
 ### 4.10 Races
@@ -873,7 +875,7 @@ The space between the controls and the hints (`#band`, `src/ui/worldBand.ts`) sh
 
 - **Greatest crowns:** the `STANDINGS_COUNT` largest crowns (a realm with its vassals), largest first (`standings()`). Each has a bar for its share of all land; the paler end of the bar is land held through vassals. Ties go to the older realm so the order doesn't flicker.
 - **Peoples:** each of the five races with the realms it rules and their share of the land (§5.4t). Hidden below 720 px.
-- **Chronicle:** each year's top news (the headline score of §5.4o) if it scores at least `CHRONICLE_MIN_SCORE`, newest first, at most `CHRONICLE_MAX` lines. It is stricter than the headline banner, so it keeps about one line per 8 years: a record to read back, where the banner is a passing notice.
+- **Chronicle:** each year's top news (the headline score of §5.4o, leaving out the kinds in `CHRONICLE_LEAVES_OUT`, §5.4u) if it scores at least `CHRONICLE_MIN_SCORE`, newest first, at most `CHRONICLE_MAX` lines. It is stricter than the headline banner, so it keeps about one line per 8 years: a record to read back, where the banner is a passing notice.
 - **Size:** on wide screens the band takes only the height the map and controls leave over (it never makes the map smaller) up to 210 px, and shows nothing with less than `BAND_MIN_HEIGHT`. On narrow screens it is 170 px high.
 - Because the band now fills that space, the versus screen (§5.4p) appears over the map on most windows.
 - Page elements, so they don't appear in recorded videos. The chronicle starts empty when a save is loaded.
@@ -982,3 +984,16 @@ Which races still rule, so a world can be told as "the run where the Dark Elves 
 - **Surviving people:** a race that still lives under foreign rulers can rise again. Its last enclave may also fade under long foreign rule (§4.14).
 - **Measured** (24 validation worlds, 1,000 years, before conquerors were strengthened): a race loses its last realm about once per world (1.0), and 4.7 of the 5 races rule at year 1,000. Open starts lose more (2.3).
 - The watch starts fresh when a save is loaded, so "fell in" years before the load are not shown.
+
+### 5.4u Wars told as a story (story pass 1)
+
+Built 2026-11-28 from the brainstorm in [`STORY-IDEAS.md`](STORY-IDEAS.md) (tier 1). Screen only: `src/ui/warStory.ts` reads the war records (§5.4j) and history is unchanged.
+
+- **Names.** A war between two realms that have fought before is named in series after their first war: *"the Third Ormsa–Dolgrim War"*. A vassal's war of independence is *"the Dolgrim Rising"*, counted over all its risings whatever the overlord. The War Room titles every war this way (a first war is *"The Ormsa–Dolgrim War"*).
+- **Memory.** In the log a named war's declaration ends with how the last of the series went: *"Velmora took 4 provinces from Kethar in the last, in 15."* Its peace says what it cost: *"The Third Ormsa–Dolgrim War lasted 8 years: 23 battles, 41,000 soldiers lost."* (lost counts hunger and desertion, as the War Room does). Every war's peace gets the cost line, named or not.
+- **Banner and chronicle** add only the name: *"…: the Third Ormsa–Dolgrim War."* and *"…, ending the Third Ormsa–Dolgrim War."*
+- **Finding the war of an event**: a declaration matches the record that started that year with the same attacker and defender; an end matches the record whose outcome has the very same text. Old saves have the records, so they read the same way.
+- **The chronicle leaves out ordinary deaths** (`CHRONICLE_LEAVES_OUT`); the banner still shows them. They were about 40% of the chronicle in two of three worlds read.
+- **Breakups** say how great the realm was: *"Thil, once 22% of the land, breaks apart; eight realms rise from its lands."* This and the screen's other news (empires proclaimed, peoples falling) now go into the log as well as the chronicle; like the chronicle, they are not kept in saves.
+- **Measured on two full-size worlds** (`world-validation-full-2` and `-3`, ten kingdoms): 213 and 310 named war lines in 1,000 years, 4–5 successors keeping a parent's name, 5 Schemers' victims, and the chronicle's ordinary deaths down from 65 of 151 lines to none.
+

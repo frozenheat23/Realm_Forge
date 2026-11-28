@@ -28,6 +28,7 @@ interface WarRecord {
 - **One record per war, allies folded in.** A joined ally's own `support` war adds the ally to `allies`, and its battles and losses count for its side of the main war.
 - **Where it's written:** `startWar` (new record, or an ally joining), `fight` in `battle.ts` (battles, routs), `loseSoldiers` (casualties, battles and attrition alike), `occupy` in `siege.ts` (a capital taken), and `endWars` (each year's score, then the outcome).
 - **Read only by the screen.** The simulation never reads a record, so the golden history is unchanged by adding them.
+- **Names and memory** (2026-11-28, SPEC §5.4u): `ui/warStory.ts` names each war from the records ("The Third Kethar–Velmora War", "The Dolgrim Rising"), and the War Room's report uses that name as its title (it was "The War of Kethar and Velmora").
 - Size: about 350 wars and 4,000 battles over 1,000 years, a few hundred KB in a save.
 
 ## Smaller fixes

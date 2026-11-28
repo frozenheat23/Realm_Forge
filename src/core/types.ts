@@ -82,6 +82,8 @@ export interface Ruler {
    * Rolled at coronation from the race's `temper`: above 1 is bold, below 1 timid.
    */
   boldness: number;
+  /** A Schemer's chosen victim, once the log has named it (screen only: the rules never read it). */
+  schemesAgainst?: NationId;
 }
 
 /** One row of the FAITHS table. */

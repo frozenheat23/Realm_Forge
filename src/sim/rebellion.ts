@@ -7,7 +7,7 @@ import { carryOut, done, refuse, type Controllers } from "./ai/controller";
 import type { CommandOf, CommandResult } from "./commands";
 import { commonFaith } from "./faith";
 import { pretenderEvent, rebellionEvent, rebornEvent, warEvent } from "./events";
-import { cellsByNation, hopsFromCapital, livingNations, pairKey, setOwner, weightedPick } from "./helpers";
+import { cellsByNation, hopsFromCapital, livingNations, pairKey, setOwner, takenNames, weightedPick } from "./helpers";
 import { SIM } from "./params";
 import { addNation, bestCapital, type Heritage } from "./newNation";
 import { startWar, warsOf } from "./war";
@@ -63,6 +63,29 @@ function rebelHeritage(state: WorldState, nation: Nation, people: number): Herit
   return kin ? { culture: people } : { culture: people, name: founder.name, color: founder.color };
 }
 
+/** The words a successor takes before its parent's name. */
+const COMPASS = ["North", "South", "East", "West"] as const;
+const FREE = "Free";
+
+/**
+ * A name for a realm breaking away from `parent` that keeps the parent's name: the side of the
+ * old realm it holds ("East Sylvathe"), or for a revolt of the ruling people "Free Sylvathe" first.
+ * Undefined if those names are taken, or the parent is itself a successor (no "East West Sylvathe").
+ * Uses no dice, so it changes only names, never what happens.
+ */
+export function successorName(state: WorldState, parent: Nation, capital: CellId, kind: UprisingKind): string | undefined {
+  const first = parent.name.split(" ")[0]!;
+  if ((COMPASS as readonly string[]).includes(first) || first === FREE) return undefined;
+  const [px, py] = state.cells[parent.capital]!.site;
+  const [x, y] = state.cells[capital]!.site;
+  const [dx, dy] = [x - px, y - py];
+  // Map y grows downward, so a larger y is further south.
+  const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "East" : "West") : dy > 0 ? "South" : "North";
+  const tries = kind === "pretender" ? [side] : [FREE, side];
+  const taken = takenNames(state);
+  return tries.map((word) => `${word} ${parent.name}`).find((name) => !taken.has(name));
+}
+
 /** Did this nation bring back a fallen realm? Then how long ago did that realm last fall. */
 function yearsSinceFall(state: WorldState, rebels: Nation): number | null {
   const founder = state.nations.get(rebels.culture)!;
@@ -98,9 +121,13 @@ export function rebel(state: WorldState, nation: Nation, cells: CellId[], rng: R
 
   // The rebels are ruled by their own people. (`as RaceId`: the typed array only knows it's a number.)
   const rebelRace = state.state.race[region[0]!]! as RaceId;
-  // A pretender's realm stays the same people, a sister state under a new name and dynasty.
-  const heritage = kind === "pretender" ? { culture: nation.culture } : rebelHeritage(state, nation, state.state.culture[region[0]!]!);
-  const rebelNation = addNation(state, rng.fork("name"), bestCapital(state, region), SIM.REBEL_START_STABILITY, rebelRace, nation.id, heritage);
+  // A pretender's realm stays the same people, a sister state under a new dynasty.
+  const heritage: Heritage | undefined = kind === "pretender" ? { culture: nation.culture } : rebelHeritage(state, nation, state.state.culture[region[0]!]!);
+  const capital = bestCapital(state, region);
+  // Pretenders and the ruling people breaking away keep the old realm's name ("East Sylvathe"); other peoples have their own.
+  const sameName = kind === "pretender" || heritage === undefined ? successorName(state, nation, capital, kind) : undefined;
+  const named = sameName === undefined ? heritage : { ...heritage, name: sameName };
+  const rebelNation = addNation(state, rng.fork("name"), capital, SIM.REBEL_START_STABILITY, rebelRace, nation.id, named);
   rebelNation.faith = commonFaith(state, region) as FaithId;
   for (const c of region) {
     setOwner(state, c, rebelNation.id);

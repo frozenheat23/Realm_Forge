@@ -10,8 +10,9 @@ import { crown } from "./rulers";
 
 /** What a new nation carries over from a people that came before it (SPEC §4.14). */
 export interface Heritage {
-  culture: number;
-  /** Set when an old realm returns. */
+  /** Missing: a people of its own (its culture is its own id). */
+  culture?: number;
+  /** Set when an old realm returns, or a successor keeps its parent's name ("East Sylvathe"). */
   name?: string;
   color?: string;
 }

@@ -771,7 +771,7 @@ The banner of news at the bottom of the map (SPEC §5.4o). Timing and weights ar
 | `HEADLINE_FADE_SECONDS` | 0.6 | 0–2 | Length of the fade at the end | Softer exit | Cuts off |
 | `HEADLINE_MIN_SCORE` | 0.9 | 0–3 | News scoring less never shows | Only great events; more empty years | Small news fills quiet years |
 | `HEADLINE_SIZE_FLOOR` | 0.05 | 0–0.3 | Added to a realm's share of the land when scoring | Kind of news matters more than size | Only big realms make news |
-| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 4, faith and white peace 3, the rest 2, minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
+| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 4, faith and white peace 3, the rest 2 (including a Schemer setting to work), minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
 | `HEADLINE_FONT_SIZE` | 28 | 18–40 | Text size in map pixels (long lines shrink to fit) | | |
 | `HEADLINE_HEIGHT`, `HEADLINE_BOTTOM` | 52, 34 | | The strip's height and its gap from the bottom of the map | | |
 | `HEADLINE_MAX_WIDTH` | 0.8 | 0.4–0.95 | Most of the map's width the strip may take | Fewer lines shrink | More lines shrink |
@@ -831,6 +831,7 @@ Standings and chronicle (SPEC §5.4q), in `src/ui/config.ts`.
 | `STANDINGS_COUNT` | 5 | 3–8 | How many of the largest crowns are listed | Needs more height | Only the giants |
 | `CHRONICLE_MIN_SCORE` | 1.4 | 0.9–3 | A year's top news enters the chronicle only at this headline score | Only the greatest events (at 2, about one line per 80 years) | More lines (at 0.9, nearly every year) |
 | `CHRONICLE_MAX` | 60 | 20–300 | Most lines kept; older ones drop off | Longer memory | |
+| `CHRONICLE_LEAVES_OUT` | succession | any headline kinds | Kinds of news the chronicle skips (the banner still shows them). Ordinary deaths were about 40% of the chronicle | Add a kind to keep it out too | Empty = the chronicle keeps the year's top news whatever it is |
 | `BAND_MIN_HEIGHT` | 96 | 60–150 | With less height than this left below the map, the band shows nothing | Hides sooner on short windows | Shows even when cramped |
 
 ### 3D relief view

@@ -7,6 +7,7 @@ import { SIM } from "../sim/params";
 import { sideOf } from "../sim/warRecords";
 import { supplyStatus } from "../sim/supply";
 import { fallbackPath, portraitPath } from "./portraits";
+import { warName } from "./warStory";
 
 export type Tab = "wars" | "past" | "log" | "sandbox" | "play";
 
@@ -23,9 +24,10 @@ export function nationsOf(record: WarRecord): NationId[] {
   return [record.attacker, record.defender, ...record.allies.map((a) => a.nation)];
 }
 
-/** "The War of Kethar and Velmora". */
+/** "The Kethar–Velmora War", "The Third Kethar–Velmora War", "The Dolgrim Rising" (ui/warStory.ts). */
 export function warTitle(record: WarRecord, state: WorldState): string {
-  return `The War of ${nameOf(state, record.attacker)} and ${nameOf(state, record.defender)}`;
+  const name = warName(state, record);
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 const GOALS: Record<WarRecord["goal"], string> = { conquer: "Conquest", reclaim: "Reclaiming lost lands", raid: "Raid", support: "Support", independence: "Independence" };
