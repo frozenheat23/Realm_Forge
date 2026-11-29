@@ -774,7 +774,7 @@ onKey("v", () => void switchView());
  * (A `function` declaration, so `switchView` above can call it.)
  */
 function attachMapMouse(target: HTMLCanvasElement, cellAt: CellFinder): void {
-  showCellOnHover(target, infoPanel, () => state, cellAt);
+  showCellOnHover(target, infoPanel, () => state, cellAt, () => layers.cells);
   target.addEventListener("mousemove", (event) => {
     const cell = cellAt(event);
     rulerCard.hover((cell && state.nations.get(state.state.owner[cell.id]!)) ?? null);

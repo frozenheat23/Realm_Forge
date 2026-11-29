@@ -48,7 +48,7 @@ describe("realm titles", () => {
     const small = worldOf([realm], { 1: 10 }, 3 + TITLE_FALL_YEARS);
     const fall = titles.noteYear(small);
     expect(fall.map((c) => [c.from, c.to])).toEqual([[2, 1]]);
-    expect(rankNews(fall[0]!)).toBe("The Empire of Realm 1 is no more: it is a Kingdom again.");
+    expect(rankNews(fall[0]!)).toBe("Realm 1 shrinks from an Empire to a Kingdom.");
     expect(titles.rankOf(small, realm)).toBe(1);
   });
 });

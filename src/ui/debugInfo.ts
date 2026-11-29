@@ -67,8 +67,8 @@ export function rivalOf(state: WorldState, id: NationId): { id: NationId; opinio
   return rival === null ? null : { id: rival, opinion: worst };
 }
 
-/** " · vassal of W · vassals V · allies X, Y · rival Z (−0.62)" for a nation, or "" if it has none of them. */
-function diplomacyText(state: WorldState, id: NationId): string {
+/** " · vassal of W · vassals V · allies X, Y · rival Z" for a nation (with the rival's opinion as a number when `details`), or "" if it has none of them. */
+function diplomacyText(state: WorldState, id: NationId, details: boolean): string {
   const name = (other: NationId) => state.nations.get(other)?.name ?? "?";
   const allies = alliesOf(state, id);
   const rival = rivalOf(state, id);
@@ -78,7 +78,7 @@ function diplomacyText(state: WorldState, id: NationId): string {
     (overlord ? ` · vassal of ${overlord.name}` : "") +
     (vassals.length ? ` · vassals ${vassals.map((v) => v.name).join(", ")}` : "") +
     (allies.length ? ` · allies ${allies.map(name).join(", ")}` : "") +
-    (rival !== null ? ` · rival ${name(rival.id)} (${rival.opinion.toFixed(2)})` : "")
+    (rival !== null ? ` · rival ${name(rival.id)}${details ? ` (${rival.opinion.toFixed(2)})` : ""}` : "")
   );
 }
 
@@ -106,26 +106,48 @@ export function cellUnderMouse(canvas: HTMLCanvasElement, world: GeneratedWorld,
   return cellAtPoint(world, ...toWorld(camera, ...canvasPoint(canvas, event)));
 }
 
-/** Shows details of the cell under the mouse in `panel`. `cellAt` says which cell that is on this `canvas`. */
-export function showCellOnHover(canvas: HTMLCanvasElement, panel: HTMLElement, getState: () => WorldState, cellAt: CellFinder): void {
+/** "unrest 40%", or "" when there is none. */
+function shareText(word: string, value: number): string {
+  const percent = Math.round(value * 100);
+  return percent > 0 ? ` · ${word} ${percent}%` : "";
+}
+
+/** Each info panel's first text (the key list), kept from the first time a map is attached: the 3D view attaches later, maybe while a cell is shown. */
+const firstTexts = new WeakMap<HTMLElement, string>();
+
+/**
+ * Shows the cell under the mouse in `panel`: who rules it, its people, armies and land. The raw numbers
+ * behind it (development, moisture, capacity…) are shown only while `details()` is true (the cells layer, key C).
+ * When the mouse leaves the map, the panel shows its first text (the key list) again.
+ * `cellAt` says which cell is under the mouse on this `canvas`.
+ */
+export function showCellOnHover(canvas: HTMLCanvasElement, panel: HTMLElement, getState: () => WorldState, cellAt: CellFinder, details: () => boolean): void {
+  if (!firstTexts.has(panel)) firstTexts.set(panel, panel.textContent ?? "");
+  const hint = firstTexts.get(panel)!;
+  canvas.addEventListener("mouseleave", () => (panel.textContent = hint));
   canvas.addEventListener("mousemove", (event) => {
     const cell = cellAt(event);
-    if (!cell) return;
-
+    if (!cell) {
+      panel.textContent = hint;
+      return;
+    }
+    const more = details();
     const tags = [cell.coastal && "coastal", cell.mountain && "mountain", cell.river && "river"]
       .filter(Boolean)
       .join(", ");
     const state = getState();
-    const nation = state.nations.get(state.state.owner[cell.id]!);
-    const people = traits(state.state.race[cell.id]!).plural;
-    const ruler = nation ? traits(nation.race).plural : "";
-    const culture = state.nations.get(state.state.culture[cell.id]!);
-    const peopleOf = culture ? ` of ${culture.name}, followers of ${faithInfo(state.state.faith[cell.id]!).name}` : "";
-    const ownerText = nation
-      ? `${nation.name} (${ruler}, ${faithInfo(nation.faith).name}) · ${rulerText(state, nation)} · ${people}${peopleOf}, pop ${state.state.pop[cell.id]!.toFixed(2)} · ${soldierText(state, nation)}${diplomacyText(state, nation.id)}`
-      : "unowned";
     const s = state.state;
-    const deposit = cell.resource ? ` · ${RESOURCES[cell.resource as ResourceKind].name} (richness ${cell.richness.toFixed(2)})` : "";
+    const nation = state.nations.get(s.owner[cell.id]!);
+    const people = traits(s.race[cell.id]!).plural;
+    const ruler = nation ? traits(nation.race).plural : "";
+    const culture = state.nations.get(s.culture[cell.id]!);
+    const peopleOf = culture ? ` of ${culture.name}, followers of ${faithInfo(s.faith[cell.id]!).name}` : "";
+    const holy = nation?.holySee !== undefined ? ", a Holy See" : "";
+    const pop = more ? `, pop ${s.pop[cell.id]!.toFixed(2)}` : "";
+    const ownerText = nation
+      ? `${nation.name} (${ruler}, ${faithInfo(nation.faith).name}${holy}) · ${rulerText(state, nation)} · ${people}${peopleOf}${pop} · ${soldierText(state, nation)}${diplomacyText(state, nation.id, more)}`
+      : "unowned";
+    const deposit = cell.resource ? ` · ${RESOURCES[cell.resource as ResourceKind].name}${more ? ` (richness ${cell.richness.toFixed(2)})` : ""}` : "";
     const place = SETTLEMENT_NAMES[s.settlement[cell.id]!]!;
     const city = state.cityNames.get(cell.id);
     const placeText = place ? ` · ${place}${city && place === "city" ? ` of ${city}` : ""}` : "";
@@ -133,13 +155,12 @@ export function showCellOnHover(canvas: HTMLCanvasElement, panel: HTMLElement, g
     const siege = s.siege[cell.id]! > 0 ? ` · under siege ${Math.round(s.siege[cell.id]! * 100)}%` : "";
     const war = (heldBy ? ` · occupied by ${heldBy.name}` : "") + siege;
     const land = nation
-      ? `${war}${placeText} · development ${s.development[cell.id]!.toFixed(2)} · unrest ${s.unrest[cell.id]!.toFixed(2)}` +
-        ` · devastation ${s.devastation[cell.id]!.toFixed(2)} · held since year ${s.ownedSince[cell.id]}`
+      ? `${war}${placeText}${shareText("unrest", s.unrest[cell.id]!)}${shareText("devastation", s.devastation[cell.id]!)} · held since year ${s.ownedSince[cell.id]}`
       : "";
-    panel.textContent =
-      `${ownerText}${armyText(state, [cell.id, ...cell.neighbors])}${land}${deposit} · Cell ${cell.id} · ${BIOME_STATS[cell.biome].name} · province ${cell.province} · defense ${cell.defensibility.toFixed(2)}` +
-      ` · ${cell.temp.toFixed(0)}°C · moisture ${cell.moisture.toFixed(2)}` +
-      ` · elevation ${cell.elevation.toFixed(2)} · capacity ${cell.capacity.toFixed(2)}` +
-      (tags ? ` · ${tags}` : "");
+    const raw = more
+      ? ` · development ${s.development[cell.id]!.toFixed(2)} · cell ${cell.id} · province ${cell.province} · defense ${cell.defensibility.toFixed(2)}` +
+        ` · ${cell.temp.toFixed(0)}°C · moisture ${cell.moisture.toFixed(2)} · elevation ${cell.elevation.toFixed(2)} · capacity ${cell.capacity.toFixed(2)}`
+      : "";
+    panel.textContent = `${ownerText}${armyText(state, [cell.id, ...cell.neighbors])}${land}${deposit} · ${BIOME_STATS[cell.biome].name}${tags ? ` (${tags})` : ""}${raw}`;
   });
 }

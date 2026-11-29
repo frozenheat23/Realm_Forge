@@ -8,7 +8,7 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 |---|---|---|
 | **Time** | "in the Year 731" in small print inside the map's title cartouche | The most important number on screen is the hardest to read |
 | **Power** | Greatest crowns: five bars with share and vassal count | A crown's share counts its vassals, but vassals keep their own colors on the map, so a 32% crown looks like a small patch |
-| **Wars** | Wars tab: two portraits, goal, "year 5", troops, fallen, general, supply | A side with no army still reads "Supplied · morale 100%". "Year 5" means the war's fifth year but reads like the calendar year. One ruler's portrait was an empty box. The numbers run together in one grey line |
+| **Wars** | Wars tab: two portraits, goal, "year 5", troops, fallen, general, supply | "Year 5" means the war's fifth year but reads like the calendar year. One ruler's portrait was an empty box. The numbers run together in one grey line, so the other side's supply line is easy to read as belonging to the side with no army |
 | **Past wars** | List of pairs with years and outcome | Doesn't use the war names from story pass 1 ("the Fifth Krash Rising") |
 | **Empires and vassals** | Vassals' names in italics; vassal count in the crowns band | No way to see at a glance who serves whom |
 | **Peoples** | Peoples band: realms and land per race | Fine. The Races layer (key R) has no legend |
@@ -21,10 +21,10 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 
 ## Ranked fixes
 
-**A. Information that is wrong or misleading** (text and logic only, no mock-up needed)
-1. War cards: hide supply and morale for a side with no army; write "5th year" instead of "year 5"; find out why a portrait slot was empty.
-2. Past wars: use the war names ("the Fifth Krash Rising").
-3. Hover line: clear it when the mouse leaves the map; move the debug numbers behind the existing debug switch.
+**A. Information that is wrong or misleading** (built 2026-11-29)
+1. War cards say "Fifth year"; the war's name sits under the two faces. The empty portrait came from redrawing the list every year at speed before a new image could load, so drawn faces are now kept and reused (`drawnFaces`). The "Supplied" line was the other side's: the column layout makes it hard to tell, which is left for the layout work (item 12).
+2. Past wars show the war names ("The Fifth Krash Rising").
+3. Hover line: back to the key list when the mouse leaves the map. Unrest and devastation read as percentages; the raw numbers (development, moisture, capacity, pop, rival's opinion…) show only with the cells layer on (key C). A Holy See is named.
 4. Title-change line: "Elothe shrinks from a High Court to a Court."
 
 **B. The important things are hard to find** (mock-ups first)

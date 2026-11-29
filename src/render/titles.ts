@@ -132,6 +132,6 @@ export function createTitles(land: number): Titles {
 export function rankNews(change: RankChange): string | null {
   const { nation, from, to } = change;
   if (to === 2) return `${nation.name} is proclaimed ${withArticle(titleWord(nation, 2, false))}.`;
-  if (from === 2) return `The ${titleWord(nation, 2, false)} of ${nation.name} is no more: it is ${withArticle(titleWord(nation, to, false))} again.`;
+  if (from === 2) return `${nation.name} shrinks from ${withArticle(titleWord(nation, 2, false))} to ${withArticle(titleWord(nation, to, false))}.`;
   return null;
 }

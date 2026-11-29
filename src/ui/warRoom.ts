@@ -7,7 +7,7 @@ import { SIM } from "../sim/params";
 import { sideOf } from "../sim/warRecords";
 import { supplyStatus } from "../sim/supply";
 import { fallbackPath, portraitPath } from "./portraits";
-import { warName } from "./warStory";
+import { ordinal, warName } from "./warStory";
 
 export type Tab = "wars" | "past" | "log" | "sandbox" | "play";
 
@@ -61,16 +61,36 @@ function swatch(state: WorldState, id: NationId): HTMLElement {
   return s;
 }
 
+/** "Fifth year" of a war that began in `start`. */
+export function warYear(state: WorldState, start: number): string {
+  return `${ordinal(state.year - start + 1)} year`;
+}
+
+/**
+ * Faces already drawn, by war, realm and picture. At speed the war list is redrawn every year;
+ * a brand-new image had no time to load before the next redraw, so its frame stayed empty.
+ * Reusing the frame keeps the loaded picture.
+ */
+const drawnFaces = new Map<string, HTMLElement>();
+/** Past this many, the store of drawn faces starts again (old wars' faces are not needed). */
+const DRAWN_FACES_MAX = 200;
+
 /**
  * A small cutout of a realm's ruler, framed in the realm's color, so a war reads as one face against another.
  * Shows the ruler of today, so it is only used for wars still being fought.
  */
-function face(state: WorldState, id: NationId): HTMLElement {
+function face(state: WorldState, id: NationId, warId: number): HTMLElement {
   const nation = state.nations.get(id);
   if (!nation) return swatch(state, id);
+  const title = `${rulerName(nation.ruler, nation.race)} of ${nation.name}`;
+  const key = `${warId}|${id}|${portraitPath(nation.race, nation.ruler)}|${nation.color}|${title}`;
+  const drawn = drawnFaces.get(key);
+  if (drawn) return drawn;
+  if (drawnFaces.size >= DRAWN_FACES_MAX) drawnFaces.clear();
   // The frame is a small window; the picture inside is larger and shifted so only the face shows (sizes in index.html).
   const frame = el("span", "face");
-  frame.title = `${rulerName(nation.ruler, nation.race)} of ${nation.name}`;
+  drawnFaces.set(key, frame);
+  frame.title = title;
   frame.style.borderColor = nation.color;
   const img = el("img");
   img.alt = "";
@@ -86,7 +106,7 @@ function face(state: WorldState, id: NationId): HTMLElement {
 
 /** "Kethar ⚔ Velmora (+2 allies)" with color swatches, or with the rulers' faces (`faces`, for wars going on now). */
 export function sides(record: WarRecord, state: WorldState, faces = false): HTMLElement {
-  const mark = faces ? face : swatch;
+  const mark = (state: WorldState, id: NationId) => (faces ? face(state, id, record.id) : swatch(state, id));
   const row = el("div", faces ? "war-sides with-faces" : "war-sides");
   const allies = (side: "attack" | "defend") => record.allies.filter((a) => a.side === side).length;
   const more = (n: number) => (n > 0 ? el("span", "allies", `+${n}`) : el("span"));
@@ -294,7 +314,8 @@ export function createWarRoom(panel: HTMLElement, followed: () => number | null,
       const field = inTheField(state, record);
       row.append(
         sides(record, state, true),
-        el("div", "war-meta", `${GOALS[record.goal]} · year ${state.year - record.start + 1} · ${record.battles.length} battles`),
+        el("div", "war-name", warTitle(record, state)),
+        el("div", "war-meta", `${GOALS[record.goal]} · ${warYear(state, record.start)} · ${record.battles.length} battles`),
         scoreBar(state, record, war.score),
       );
       const numbers = el("div", "war-numbers");
@@ -337,7 +358,7 @@ export function createWarRoom(panel: HTMLElement, followed: () => number | null,
       const row = el("div", "war-row");
       row.title = "Read the report";
       row.addEventListener("click", () => room.showReport(record, state));
-      row.append(sides(record, state), el("div", "war-meta", `Years ${record.start}–${record.end} · ${sentence(record.outcome!.text)}`));
+      row.append(sides(record, state), el("div", "war-name", warTitle(record, state)), el("div", "war-meta", `Years ${record.start}–${record.end} · ${sentence(record.outcome!.text)}`));
       box.append(row);
     }
     if (over.length > PAST_SHOWN) box.append(el("div", "room-note", `${over.length - PAST_SHOWN} more not shown.`));
