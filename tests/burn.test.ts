@@ -21,9 +21,9 @@ describe("burning a fallen ruler's card", () => {
     expect(out).toEqual(clean);
   });
 
-  it("burns away the top edge, keeps the middle and the nameplate, and browns what's left", () => {
+  it("burns the edges first, the face next and the nameplate last, browning what's left", () => {
     const out = new Uint8ClampedArray(clean.length);
-    burnFrame(clean, out, order, 1);
+    burnFrame(clean, out, order, 0.4);
     expect(out[at(W / 2, 0) + 3]).toBe(0); // top edge: gone
     expect(out[at(0, H / 2) + 3]).toBe(0); // side edge: gone
     expect(out[at(W / 2, H / 2) + 3]).toBe(255); // the face: still there
@@ -31,6 +31,14 @@ describe("burning a fallen ruler's card", () => {
     const mid = at(W / 2, H / 2);
     expect(out[mid]!).toBeLessThan(200); // darker than before…
     expect(out[mid]!).toBeGreaterThan(out[mid + 2]!); // …and browner (more red than blue)
+    burnFrame(clean, out, order, 0.85);
+    expect(out[at(W / 2, H / 2) + 3]).toBe(0); // the face: gone
+  });
+
+  it("leaves nothing once the fire has burned out", () => {
+    const out = new Uint8ClampedArray(clean.length);
+    burnFrame(clean, out, order, 1);
+    for (let p = 0; p < W * H; p++) expect(out[p * 4 + 3]).toBe(0);
   });
 
   it("burns more as time goes on", () => {

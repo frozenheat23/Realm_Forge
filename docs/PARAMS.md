@@ -760,11 +760,11 @@ Animated layer (key E). Visual only: changing these never changes history. Times
 | `RULER_CARD_PLATES` | see file | — | Where the name is written on each frame's nameplate | — | — |
 | `RULER_CARD_NAME_FONT` / `RULER_CARD_SUB_FONT` | 28px IM Fell English SC / italic 20px IM Fell English | — | Name and dynasty fonts (shrunk to fit if too long) | — | — |
 | `RULER_CARD_TEXT` | #1d150d | — | Ink color on the nameplate | — | — |
-| `RULER_CARD_BURN_REACH` | 0.42 | 0.2–0.8 | How far into a fallen ruler's card the fire eats | Little left, the face goes | Only the rim is singed |
+| `RULER_CARD_BURN_REACH` | 1.02 | 0.2–1.1 | How far into a fallen ruler's card the fire eats; 1 or a little more burns the whole card, the nameplate last | The whole card burns away | Only the rim is singed (0.42 was the old value: the face survived) |
 | `RULER_CARD_BURN_BOTTOM` | 6 | 1–10 | How much harder the nameplate edge is to burn | Name always readable | Name burns away with the rest |
 | `RULER_CARD_BURN_SCORCH` | 0.45 | 0–0.8 | How brown the surviving card turns | Dark, smoked | Colors stay fresh |
 | `RULER_CARD_BURN_EMBER` / `RULER_CARD_BURN_CHAR` | #ff8a2a / #120b07 | — | The glowing front and the black behind it | — | — |
-| `RULER_CARD_BURN_SECONDS` | 2.2 | 1–5 | How long the burning takes (`src/ui/config.ts`) | Slow, solemn | Quick flash |
+| `RULER_CARD_BURN_SECONDS` | 3.5 | 1–5 | How long the burning takes (`src/ui/config.ts`). A fall or a great ruler's rise that comes meanwhile waits for it | Slow, solemn; more falls wait | Quick flash |
 | `RULER_CARD_FALL_SECONDS` | 4 | ≥ burn seconds | How long the fallen card stays up in all (`src/ui/config.ts`) | Lingers, blocks hover longer | Gone as soon as it's burned |
 
 ### Headlines
@@ -825,7 +825,7 @@ Two ruler cards facing each other when a realm is conquered (SPEC §5.4p).
 |---|---|---|---|---|---|
 | `VERSUS_MIN_SHARE` | 0.009 | 0–0.1 | The fallen realm must once have held this share of the land (`src/ui/config.ts`) | Rarer: at 0.03 only 2–5 a world | More often; 0 = every conquest (about 30 a world) |
 | `VERSUS_FACE_SECONDS` | 1.5 | 0.5–4 | How long the rulers face each other before the outcome and the burning | More suspense | Straight to the burn |
-| `VERSUS_SECONDS` | 5 | 3–10 | How long the whole screen stays; keep it above `VERSUS_FACE_SECONDS` + `RULER_CARD_BURN_SECONDS` | Lingers; more conquests fall back to the plain burn | Cut short |
+| `VERSUS_SECONDS` | 6 | 3–10 | How long the whole screen stays; keep it above `VERSUS_FACE_SECONDS` + `RULER_CARD_BURN_SECONDS` | Lingers; more conquests fall back to the plain burn | Cut short |
 | `VERSUS_CARD_WIDTH` | 132 | 90–200 | Width of each card in page pixels (`src/render/palette.ts`) | Easier to see, covers more map, fits below the map less often | |
 | `VERSUS_GAP` | 8 | 0–24 | Space kept above and below it in the band below the map | | |
 

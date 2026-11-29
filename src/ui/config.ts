@@ -16,7 +16,7 @@ export const FOLLOW_SPEED = 5;
 /** How long a newly risen great ruler's card stays up before hover takes over again. */
 export const RULER_CARD_SECONDS = 5;
 /** How long a fallen ruler's card takes to burn, and how long it stays up in all (seconds). */
-export const RULER_CARD_BURN_SECONDS = 2.2;
+export const RULER_CARD_BURN_SECONDS = 3.5;
 export const RULER_CARD_FALL_SECONDS = 4;
 
 // --- Map zoom (M19). See docs/PARAMS.md ("Zoom"). ---
@@ -86,7 +86,7 @@ export const HEADLINE_WEIGHTS = {
 /** How long the two rulers face each other before the outcome is told and the loser burns (seconds). */
 export const VERSUS_FACE_SECONDS = 1.5;
 /** How long the whole screen stays up (seconds). */
-export const VERSUS_SECONDS = 5;
+export const VERSUS_SECONDS = 6;
 /** Only a conquered realm that at its height held at least this share of the land gets a versus screen; smaller ones burn as before. */
 export const VERSUS_MIN_SHARE = 0.009;
 

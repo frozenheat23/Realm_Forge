@@ -489,8 +489,8 @@ export const RELIEF_FOV = 40;
 export const RELIEF_NEAR_FAR = [0.12, 1.6] as const;
 
 // --- A fallen ruler's card burns (SPEC §5.4k) ---
-/** How far in the fire eats before it dies: 0 = not at all, 1 = the whole card. */
-export const RULER_CARD_BURN_REACH = 0.42;
+/** How far in the fire eats before it dies: 0 = not at all, 1 or a little more = the whole card (the nameplate last). */
+export const RULER_CARD_BURN_REACH = 1.02;
 /** How much harder the bottom edge (the nameplate) is to burn than the top and sides. */
 export const RULER_CARD_BURN_BOTTOM = 6;
 /** How brown the heat leaves what survives, 0..1. */
