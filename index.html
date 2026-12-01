@@ -4,206 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Realm Forge</title>
-    <style>
-      /* Anything hidden stays hidden, whatever display its class gives it. */
-      [hidden] { display: none !important; }
-      body { margin: 0; background: #14181f; color: #e8e2d4; font-family: Georgia, serif; }
-      .wrap { max-width: 1600px; margin: 0 auto; }
-      /* The map is sized by fitMap() in main.ts; the ruler card floats over its right edge, just below the year counter. */
-      .map-area { min-width: 0; }
-      .map-box { position: relative; width: fit-content; margin: 0 auto; }
-      /* The ruler card sits at the top of the side panel, so it never covers the map (UI-IDEAS item 8). The slot keeps its height when the card is down. */
-      #ruler-slot { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px 8px; min-height: 225px; border-bottom: 1px solid #2c3340; }
-      #ruler-card { flex: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6)); }
-      /* With no card up, an empty dashed frame keeps its place. */
-      #ruler-card[hidden] { display: block; outline: 1px dashed #3a4252; border-radius: 6px; }
-      #ruler-card[hidden] canvas { visibility: hidden; }
-      #ruler-card canvas { display: block; height: auto; }
-      #ruler-note { font: 13px/1.5 system-ui, sans-serif; color: #b9b3a5; padding-top: 4px; }
-      #ruler-note .note-head { font: 16px/1.3 Georgia, serif; color: #f2e6c0; margin-bottom: 4px; }
-      #ruler-note .note-moment { font: italic 13px Georgia, serif; color: #c9b26b; margin-bottom: 2px; }
-      /* The realm card (ui/realmCard.ts): a note on the map where you clicked, and the Realm tab. */
-      #realm-popup { position: absolute; z-index: 4; box-sizing: border-box; padding: 8px 10px; background: rgba(243, 231, 198, 0.97); border: 1px solid #2a1c10; border-radius: 3px; color: #2a1c10; font: 12.5px/1.45 Georgia, serif; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
-      .realm-popup-title { font-size: 15px; margin-right: 18px; }
-      .realm-close { position: absolute; top: 2px; right: 4px; background: none; border: none; color: #2a1c10; font-size: 16px; padding: 0 4px; }
-      .realm-close:hover, .realm-more:hover { background: rgba(42, 28, 16, 0.1); }
-      .realm-more { margin-top: 5px; background: none; border: none; padding: 0; color: #6a5a40; font: 11.5px system-ui, sans-serif; }
-      .realm-sheet { padding: 10px 12px; font: 13px/1.5 system-ui, sans-serif; color: #d8d2c4; }
-      .realm-head { display: flex; align-items: center; gap: 8px; }
-      .realm-seal { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #c9b26b; flex: none; }
-      .realm-title { font: 18px Georgia, serif; color: #f2e6c0; }
-      .realm-sub { color: #b9b3a5; }
-      .realm-part { border-top: 1px solid #2c3340; margin-top: 8px; padding-top: 6px; }
-      .realm-key { color: #8e887a; }
-      .realm-meter { height: 6px; background: #2a303c; border-radius: 3px; margin: 3px 0 6px; overflow: hidden; }
-      .realm-meter i { display: block; height: 100%; }
-      /* The versus screen (ui/versus.ts): two ruler cards and the outcome. main.ts places it below the map, or over it when there's no room. */
-      #versus { position: fixed; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
-      #versus canvas { display: block; height: auto; }
-      .versus-cards { display: flex; align-items: center; justify-content: center; gap: 14px; }
-      .versus-swords { font-size: 34px; color: #e8d9a8; text-shadow: 0 2px 6px #000; }
-      .versus-line { margin-top: 4px; padding: 3px 12px; font: italic 15px 'IM Fell English', Georgia, serif; color: #2a1c10; background: rgba(239, 224, 189, 0.94); border: 1px solid #2a1c10; border-radius: 4px; display: inline-block; max-width: 560px; }
-      #map { display: block; }
-      /* The 3D relief view takes the flat map's place (main.ts switchView). */
-      #map3d { display: none; cursor: grab; }
-      #map.zoomed { cursor: grab; }
-      #map.dragging { cursor: grabbing; }
-      .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; }
-      .bar .spacer { flex: 1; }
-      /* Map layer buttons and their legend (ui/layerBar.ts). */
-      #layer-bar { position: relative; padding: 0 12px 6px; font: 12px/1.4 system-ui, sans-serif; color: #b9b3a5; }
-      .layer-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-      .layer-row button { font-size: 12px; padding: 2px 8px; }
-      .layer-group { margin: 0 2px 0 8px; color: #8e887a; }
-      .layer-group:first-child { margin-left: 0; }
-      .layer-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; min-height: 1.4em; }
-      .layer-legend i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
-      /* Floats over the band below, so opening it doesn't squeeze the band away. */
-      .layer-keys { position: absolute; z-index: 3; left: 12px; right: 12px; top: 100%; padding: 6px 10px; background: #1c212b; border: 1px solid #3a4252; border-radius: 4px; color: #b9b3a5; }
-      button, .bar input[type="text"], .bar select {
-        font: 13px system-ui, sans-serif; padding: 5px 12px; border-radius: 4px;
-        border: 1px solid #4a5160; background: #232a35; color: #e8e2d4;
-      }
-      button { cursor: pointer; }
-      button:hover { background: #2e3644; }
-      button.active { background: #c9b26b; color: #1b1b1b; border-color: #c9b26b; }
-      button.recording { background: #b8322b; border-color: #b8322b; }
-      .bar input[type="text"] { width: 140px; cursor: text; }
-      /* The band below the map (ui/worldBand.ts): standings and chronicle. On wide screens it takes the height the map leaves. */
-      #band { display: flex; gap: 16px; height: 170px; padding: 0 12px 6px; overflow: hidden; font: 13px/1.5 system-ui, sans-serif; color: #d8d2c4; }
-      #band.cramped > * { display: none; }
-      .band-part { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-      .band-part h4 { margin: 2px 0 4px; font: 600 12px system-ui, sans-serif; color: #c9b26b; text-transform: uppercase; letter-spacing: 0.06em; }
-      .band-standings { flex: 0 0 38%; max-width: 420px; }
-      .band-chronicle { flex: 1; }
-      .band-peoples { flex: 0 0 196px; }
-      .people { display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
-      .people:hover { background: #1f2530; }
-      .people-name { flex: 0 0 82px; font-family: Georgia, serif; }
-      .people-note { color: #a9a395; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-      .band-peoples .band-list { overflow-x: hidden; }
-      .people.gone { opacity: 0.45; }
-      .people.gone .people-name { text-decoration: line-through; }
-      @media (max-width: 720px) { .band-peoples { display: none; } }
-      .band-list { overflow-y: auto; min-height: 0; }
-      .standing { display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
-      .standing:hover, .chronicle-line:hover { background: #1f2530; }
-      .standing-name { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; font-family: Georgia, serif; }
-      .standing-bar { flex: 1; display: flex; height: 8px; background: #262c37; border-radius: 3px; overflow: hidden; }
-      .standing-vassals { opacity: 0.45; }
-      .standing-share { flex: 0 0 104px; color: #a9a395; font-size: 12px; }
-      .chronicle-line { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .chronicle-year { display: inline-block; width: 38px; color: #8f8a7e; font-size: 12px; }
-      .chronicle-line .sw { margin-right: 7px; }
-      #info { padding: 0 12px 8px; font: 13px/1.4 system-ui, sans-serif; color: #b9b3a5; min-height: 1.4em; }
-
-      #settings { margin: 0 12px 8px; font: 13px system-ui, sans-serif; }
-      #settings summary { cursor: pointer; color: #c9b26b; padding: 4px 0; }
-      .settings-row { display: flex; gap: 16px; padding: 6px 0; }
-      .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
-      .settings-grid fieldset { border: 1px solid #2c3340; border-radius: 4px; }
-      .settings-grid legend { color: #c9b26b; padding: 0 4px; }
-      .param { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font: 12px ui-monospace, monospace; }
-      .param input { width: 80px; background: #1b2029; color: #e8e2d4; border: 1px solid #3a4150; border-radius: 3px; }
-      .param input.changed { border-color: #c9b26b; color: #f3dd90; }
-
-      #log-filters { font: 12px system-ui, sans-serif; color: #b9b3a5; display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 12px; border-top: 1px solid #2c3340; }
-      #log {
-        margin-bottom: 16px; padding: 4px 12px; height: 180px; overflow-y: auto;
-        font: 13px/1.6 system-ui, sans-serif; color: #d8d2c4;
-      }
-      #log .event { cursor: pointer; }
-      #log .event:hover { background: #1f2530; }
-      #log .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
-      #log .event-rebellion { color: #e8c37a; }
-      #log .event-collapse, #log .event-annexed { color: #d99a8f; }
-      #log .event-war { color: #ef8a80; }
-      #log .event-peace { color: #9fc7a3; }
-      #log.hide-war .event-war, #log.hide-peace .event-peace, #log.hide-rebellion .event-rebellion,
-      #log.hide-founded .event-founded, #log.hide-collapse .event-collapse, #log.hide-annexed .event-annexed,
-      #log.hide-capital_moved .event-capital_moved, #log.hide-alliance .event-alliance,
-      #log.hide-alliance_ended .event-alliance_ended, #log.hide-city_founded .event-city_founded,
-      #log.hide-battle .event-battle, #log.hide-faith .event-faith, #log.hide-ruler .event-ruler,
-      #log.hide-general .event-general, #log.hide-vassal .event-vassal { display: none; }
-      #log .event-vassal { color: #c9b26b; }
-
-      /* Side panel (M16 War Room): beside the map on wide screens, below it on narrow ones. */
-      #panel { border-top: 1px solid #2c3340; display: flex; flex-direction: column; }
-      .tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid #2c3340; }
-      .tabs button { border-radius: 4px 4px 0 0; border-bottom: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-      .tab { display: none; height: 420px; overflow-y: auto; }
-      .tab.shown { display: block; }
-      #tab-log.shown { display: flex; flex-direction: column; }
-      #tab-log #log { flex: 1; height: auto; margin-bottom: 0; }
-      /* One page from MAP_BESIDE_WIDTH (src/ui/config.ts) up: the panel beside the map, and the map shrunk to fit the window's height. */
-      @media (min-width: 900px) {
-        .wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 400px); height: 100vh; }
-        main { display: flex; flex-direction: column; height: 100vh; min-width: 0; overflow-y: auto; }
-        #band { flex: 1; height: auto; min-height: 0; max-height: 210px; }
-        #settings[open] { max-height: 40vh; overflow-y: auto; }
-        #panel { border-top: none; border-left: 1px solid #2c3340; height: 100vh; min-height: 0; }
-        .tab { height: auto; flex: 1; min-height: 0; }
-      }
-
-      .wars-empty, .room-note { padding: 12px; font: 13px/1.5 system-ui, sans-serif; color: #8f8a7e; }
-      .room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; font: 13px system-ui, sans-serif; color: #c9b26b; border-bottom: 1px solid #2c3340; }
-      .war-row { padding: 8px 12px; border-bottom: 1px solid #222833; cursor: pointer; font: 13px/1.45 system-ui, sans-serif; }
-      .war-row:hover { background: #1f2530; }
-      .war-row.followed { background: #2a2a1e; box-shadow: inset 3px 0 0 #c9b26b; }
-      .war-sides { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: Georgia, serif; font-size: 14px; color: #e8e2d4; }
-      /* A ruler's face on a war going on now (ui/warRoom.ts): a square window framed in the realm's color.
-         The portraits all have the head in the same place (about 30–76% across, 7–38% down), so the picture
-         is shown at 218% of the window and shifted left and up until the head fills it. */
-      .war-sides .face { display: inline-block; flex: none; width: 32px; height: 32px; overflow: hidden; border: 2px solid; border-radius: 3px; background: #262c37; }
-      .war-sides .face img { display: block; width: 218%; margin-left: -65%; margin-top: -23%; }
-      .war-sides .vs { color: #8f8a7e; font-size: 12px; }
-      .war-sides .allies { color: #8f8a7e; font: 11px system-ui, sans-serif; }
-      .war-meta { color: #a9a395; font-size: 12px; }
-      .war-name { color: #c9b26b; font: italic 12px Georgia, serif; }
-      .score { position: relative; height: 6px; margin: 6px 0 4px; background: #262c37; border-radius: 3px; overflow: hidden; }
-      .score .fill { position: absolute; top: 0; bottom: 0; }
-      .score .mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #8f8a7e; }
-      .war-numbers { display: flex; justify-content: space-between; color: #a9a395; font-size: 12px; }
-      .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
-      .sort { display: flex; gap: 4px; padding: 8px 12px; flex-wrap: wrap; }
-      .sort button { font-size: 12px; padding: 3px 8px; }
-      .report { padding: 10px 14px 16px; font: 13px/1.55 system-ui, sans-serif; color: #d8d2c4; }
-      .report h3 { margin: 4px 0 2px; font: 18px Georgia, serif; color: #e8e2d4; }
-      .report .years { color: #a9a395; margin-bottom: 8px; }
-      .report dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0; }
-      .report dt { color: #8f8a7e; }
-      .report dd { margin: 0; }
-      .report h4 { margin: 12px 0 4px; font: 600 12px system-ui, sans-serif; color: #c9b26b; text-transform: uppercase; letter-spacing: 0.06em; }
-      .report ul { margin: 0; padding-left: 18px; }
-      .sandbox-part { padding: 8px 12px 12px; border-bottom: 1px solid #222833; font: 13px/1.5 system-ui, sans-serif; color: #d8d2c4; }
-      .sandbox-part h4 { margin: 4px 0 6px; font: 600 12px system-ui, sans-serif; color: #c9b26b; text-transform: uppercase; letter-spacing: 0.06em; }
-      .sandbox-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; color: #a9a395; }
-      .sandbox-field select, .sandbox-field input { width: 200px; background: #1b2029; color: #e8e2d4; border: 1px solid #3a4150; border-radius: 3px; padding: 2px 4px; }
-      .sandbox-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-      .sandbox-row button:disabled { opacity: 0.4; cursor: not-allowed; }
-      .sandbox-row progress { flex: 1; }
-      .sandbox-note { min-height: 1.5em; margin-top: 4px; color: #a9a395; font-size: 12px; }
-      .sandbox-odds p { margin: 6px 0; }
-      .sandbox-odds p:last-child { color: #8f8a7e; font-size: 12px; }
-      .play-dispatches { margin: 8px 12px; border: 1px solid #c9b26b; border-radius: 4px; background: #2a2a1e; }
-      .play-dispatches ul { margin: 6px 0 10px; padding: 0 14px 0 28px; font: 13px/1.5 system-ui, sans-serif; color: #e8e2d4; }
-      .play-dispatches .dispatch-fall, .play-dispatches .dispatch-battle { color: #ef8a80; }
-      .play-dispatches .dispatch-peace { color: #9fc7a3; }
-      .play-check { display: block; padding: 2px 0; color: #a9a395; font-size: 12px; }
-      .sandbox-part summary { cursor: pointer; color: #c9b26b; font: 600 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
-      .play-hint { margin: 0 0 6px; color: #a9a395; font-size: 12px; }
-      .play-fallen { padding: 8px 12px; color: #e8c37a; font: 13px/1.5 system-ui, sans-serif; }
-      .play-ruler { display: flex; gap: 10px; align-items: center; padding: 8px 12px 0; font: 13px/1.45 system-ui, sans-serif; }
-      .play-ruler img { border-radius: 4px; border: 1px solid #4a5160; }
-      .play-ruler-name { font: 16px Georgia, serif; color: #e8e2d4; }
-      .play-stats { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 12px 10px; font: 13px/1.45 system-ui, sans-serif; color: #d8d2c4; }
-      .play-stats dt { color: #8f8a7e; }
-      .play-stats dd { margin: 0; }
-      .report svg { display: block; width: 100%; height: 60px; background: #1b2029; border-radius: 4px; }
-    </style>
   </head>
   <body>
     <div class="wrap">
+      <!-- The title rail: the book's name, playback, and the Atlas and View menus (main.ts fills them). -->
+      <header id="rail">
+        <div class="brand">Realm Forge<small id="rail-sub"></small></div>
+        <div id="playback"></div>
+        <div class="grow"></div>
+        <div class="rail-menus">
+          <details class="menu"><summary>Atlas</summary><div class="menu-box" id="atlas-menu"></div></details>
+          <details class="menu"><summary>View</summary><div class="menu-box" id="view-menu"></div></details>
+        </div>
+      </header>
       <main>
         <div class="map-area" id="map-area">
           <div class="map-box">
@@ -212,7 +25,6 @@
             <div id="realm-popup" hidden></div>
           </div>
         </div>
-        <div id="bar" class="bar"></div>
         <div id="layer-bar"></div>
         <div id="band"></div>
         <div id="info">Hover the map to inspect a land · click a realm for its card · wheel or double-click to zoom, drag to move · click an event to highlight it, or a war to follow it</div>
@@ -225,8 +37,8 @@
         </div>
         <nav class="tabs">
           <button data-tab="wars">Wars</button>
-          <button data-tab="past">Past wars</button>
-          <button data-tab="log">Log</button>
+          <button data-tab="past" title="Wars that have ended">Annals</button>
+          <button data-tab="log" title="Everything that has happened, newest first">Chronicle</button>
           <button data-tab="sandbox" title="God powers over wars, and the odds of what happens next">Sandbox</button>
           <button data-tab="realm" title="The realm you last clicked on the map">Realm</button>
           <button data-tab="play" title="Play as a nation">Play</button>

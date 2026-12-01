@@ -1,0 +1,331 @@
+/*
+ * The look of everything around the map: one open atlas (SPEC §5.4w).
+ * The map is the chart; the panels are the written record kept beside it.
+ * Every color and font is a variable in :root, so the whole look changes in one place.
+ */
+:root {
+  /* Paper, from the page itself to the darker folds and rules. */
+  --paper: #f1e4c3;
+  --paper-2: #e9d8b0;
+  --paper-3: #d8c193;
+  /* Ink, from full black-brown to faded. */
+  --ink: #2b1d12;
+  --ink-2: #5a4430;
+  --ink-3: #85704f;
+  /* Red ink: war, death, the year, and whatever is chosen now. */
+  --rubric: #9a2b1f;
+  /* Gold: rulers and greatness only. */
+  --gilt: #94721f;
+  /* Green ink: peace. Ochre: risings. */
+  --peace: #3f6b3a;
+  --ochre: #8a5a12;
+  /* The atlas's leather binding, around the pages. */
+  --leather: #3b2416;
+  --leather-2: #24160d;
+  --leather-3: #6b4528;
+  /* Display letters (the map's own), small capitals, and a book face for reading. */
+  --display: "IM Fell English", Georgia, serif;
+  --caps: "IM Fell English SC", Georgia, serif;
+  --body: "EB Garamond", Georgia, serif;
+  /* A faint paper grain, drawn by the browser from noise (no picture file). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Anything hidden stays hidden, whatever display its class gives it. */
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { background: var(--leather-2); }
+body {
+  margin: 0; padding: 8px; min-height: 100vh;
+  background: var(--leather) radial-gradient(ellipse at 50% 40%, #4a2e1c, var(--leather-2));
+  color: var(--ink); font: 15px/1.45 var(--body);
+  font-variant-numeric: oldstyle-nums;
+  scrollbar-color: var(--paper-3) transparent;
+}
+
+/* ---------- The book: a title rail across the top, two pages below ---------- */
+.wrap {
+  max-width: 1700px; margin: 0 auto; border-radius: 3px;
+  background: var(--paper) var(--grain);
+  box-shadow: 0 0 0 2px var(--leather-2), 0 0 0 4px var(--leather-3), 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 70px rgba(120, 80, 30, 0.22);
+}
+main { min-width: 0; }
+#rail { grid-column: 1 / -1; }
+
+/* ---------- Title rail ---------- */
+#rail {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+  padding: 5px 16px; border-bottom: 1px solid var(--ink-3);
+  background: var(--paper-2) var(--grain);
+}
+.brand { font: 21px/1.1 var(--caps); letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+.brand small { display: block; font: italic 12.5px var(--display); letter-spacing: 0; color: var(--ink-2); }
+#rail .grow { flex: 1; }
+#playback { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pace { font: italic 13.5px var(--display); color: var(--ink-3); margin-left: 6px; }
+/* Speeds read as printed figures; the one in use is underlined in red ink. */
+#playback button.speed { border: none; box-shadow: none; background: none; padding: 2px 5px; font: 15px var(--caps); color: var(--ink-2); border-bottom: 2px solid transparent; border-radius: 0; }
+#playback button.speed:hover { color: var(--ink); background: none; }
+#playback button.speed.active { color: var(--rubric); border-bottom-color: var(--rubric); background: none; }
+#playback button.play { min-width: 84px; font-size: 15.5px; }
+
+/* Drop-down menus on the rail (Atlas, View): a slip of paper under the word. */
+.rail-menus { display: flex; gap: 14px; margin-left: auto; }
+.menu { position: relative; }
+.menu summary { list-style: none; cursor: pointer; font: 16px var(--caps); letter-spacing: 0.04em; color: var(--ink); padding: 2px 4px; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: " ▾"; font-size: 12px; color: var(--ink-3); }
+.menu[open] summary { color: var(--rubric); }
+.menu-box {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 250px;
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: var(--paper) var(--grain); border: 1px solid var(--ink-2);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink-3), 0 8px 18px rgba(40, 20, 5, 0.35);
+}
+.menu-box button, .menu-box select, .menu-box input { width: 100%; text-align: left; }
+.menu-box .menu-note { font: italic 12.5px var(--display); color: var(--ink-3); margin: 2px 0 -2px; }
+.menu-box hr { width: 100%; border: none; border-top: 1px solid var(--paper-3); margin: 2px 0; }
+
+/* ---------- Buttons and fields: printed labels in a ruled box ---------- */
+button, select, input[type="text"], input[type="number"] {
+  font: 14px var(--caps); letter-spacing: 0.03em; color: var(--ink);
+  padding: 3px 10px 4px; border-radius: 1px; border: 1px solid var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px rgba(43, 29, 18, 0.28);
+}
+button { cursor: pointer; }
+button:hover { background: rgba(43, 29, 18, 0.07); }
+/* What is on is stamped in ink. */
+button.active { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--paper-3); }
+button.recording { background: var(--rubric); border-color: var(--rubric); color: var(--paper); box-shadow: inset 0 0 0 2px var(--rubric), inset 0 0 0 3px var(--paper-3); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+select, input[type="text"], input[type="number"] { font: 14.5px var(--body); letter-spacing: 0; background: rgba(255, 250, 235, 0.45); box-shadow: none; padding: 3px 6px; }
+input[type="text"] { cursor: text; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--rubric); outline-offset: 1px; }
+input[type="checkbox"] { accent-color: var(--rubric); }
+progress { accent-color: var(--ink-2); height: 8px; }
+
+/* Section headings in small capitals with a fleuron under them. */
+.band-part h4, .sandbox-part h4, .report h4 {
+  margin: 0 0 3px; font: 15.5px var(--caps); letter-spacing: 0.08em; color: var(--ink); text-align: center; text-transform: none;
+}
+.band-part h4::before, .band-part h4::after, .sandbox-part h4::before, .sandbox-part h4::after, .report h4::before, .report h4::after { content: "❦"; font: 11px var(--display); color: var(--ink-3); margin: 0 7px; }
+.band-part h4::before, .sandbox-part h4::before, .report h4::before { display: inline-block; transform: scaleX(-1); }
+
+/* ---------- The map plate ---------- */
+/* The map is sized by fitMap() in main.ts: margins, not padding, so its width sum stays right. */
+.map-area { min-width: 0; margin: 12px 18px 7px; }
+.map-box { position: relative; width: fit-content; margin: 0 auto; }
+#map, #map3d { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--paper), 0 0 0 5px var(--ink-2); }
+#map { display: block; }
+/* The 3D relief view takes the flat map's place (main.ts switchView). */
+#map3d { display: none; cursor: grab; }
+#map.zoomed { cursor: grab; }
+#map.dragging { cursor: grabbing; }
+
+/* Map layers (ui/layerBar.ts): a printed legend. "Color by" choices underline in red; "Show" switches tick in a box. */
+#layer-bar { position: relative; margin: 4px 18px 0; padding: 3px 2px 4px; border-top: 1px solid var(--ink-3); border-bottom: 1px solid var(--ink-3); font-size: 14.5px; color: var(--ink-2); }
+.layer-row { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+.layer-group { font: italic 13.5px var(--display); color: var(--ink-3); margin: 0 -6px 0 8px; }
+.layer-group:first-child { margin-left: 0; }
+.layer-row button { border: none; box-shadow: none; background: none; padding: 0; font: 14.5px var(--body); letter-spacing: 0; color: var(--ink-2); border-radius: 0; }
+.layer-row button:hover { color: var(--ink); background: none; }
+.layer-row button.choice.active { color: var(--ink); background: none; box-shadow: none; text-decoration: underline 1.5px var(--rubric); text-underline-offset: 3px; }
+.layer-row button.switch::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 1px solid var(--ink-2); vertical-align: -1px; font: 10px/9px sans-serif; text-align: center; color: var(--rubric); }
+.layer-row button.switch.active { color: var(--ink); background: none; box-shadow: none; }
+.layer-row button.switch.active::before { content: "✕"; }
+.layer-row button.help { font: 13px var(--caps); padding: 0 6px; border: 1px solid var(--ink-3); border-radius: 50%; }
+.layer-row button.help.active { background: var(--ink); color: var(--paper); }
+.layer-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 1.2em; font-size: 13.5px; color: var(--ink-2); }
+.layer-legend i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--ink-2); }
+/* Floats over the band below, so opening it doesn't squeeze the band away. */
+.layer-keys { position: absolute; z-index: 3; left: 0; right: 0; top: 100%; padding: 6px 10px; background: var(--paper) var(--grain); border: 1px solid var(--ink-2); color: var(--ink-2); box-shadow: 0 6px 14px rgba(40, 20, 5, 0.3); }
+
+/* ---------- The band below the map (ui/worldBand.ts): three registers ---------- */
+#band { display: flex; gap: 0; height: 170px; margin: 6px 18px 2px; overflow: hidden; font-size: 14.5px; color: var(--ink); }
+#band.cramped > * { display: none; }
+.band-part { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 14px; border-left: 1px solid var(--paper-3); }
+.band-part:first-child { padding-left: 0; border-left: none; }
+.band-standings { flex: 0 0 36%; max-width: 400px; }
+.band-chronicle { flex: 1; padding-right: 0; }
+.band-peoples { flex: 0 0 228px; }
+.band-list { overflow-y: auto; min-height: 0; }
+.standing, .people { display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; line-height: 1.6; }
+.standing:hover, .people:hover, .chronicle-line:hover { background: rgba(43, 29, 18, 0.06); }
+.standing-name { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; font-family: var(--display); }
+.standing-bar { flex: 1; display: flex; height: 9px; border: 1px solid var(--ink-2); background: rgba(255, 250, 235, 0.35); }
+/* A vassal's share is hatched in ink over its overlord's color, as on the map. */
+.standing-vassals { background-image: repeating-linear-gradient(135deg, rgba(43, 29, 18, 0.45) 0 1px, transparent 1px 4px) !important; }
+.standing-share { flex: 0 0 104px; color: var(--ink-2); font-size: 13.5px; }
+.people-name { flex: 0 0 80px; font-family: var(--display); }
+.people-note { color: var(--ink-2); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+.band-peoples .band-list { overflow-x: hidden; }
+.people.gone { opacity: 0.5; }
+.people.gone .people-name { text-decoration: line-through var(--rubric); }
+@media (max-width: 720px) { .band-peoples { display: none; } }
+/* Chronicle lines wrap under themselves, with the year hanging in the margin in red. */
+.chronicle-line { cursor: pointer; padding-left: 42px; text-indent: -42px; line-height: 1.35; margin-bottom: 3px; }
+.chronicle-year { display: inline-block; width: 42px; text-indent: 0; color: var(--rubric); font: italic 14px var(--display); }
+.chronicle-line .sw { margin-right: 6px; }
+.sw, .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink-2); vertical-align: -1px; }
+
+#info { margin: 2px 18px 4px; font: italic 14px/1.4 var(--display); color: var(--ink-3); min-height: 1.4em; }
+
+/* ---------- Settings: the laws of this world ---------- */
+#settings { margin: 0 18px 10px; }
+#settings summary { cursor: pointer; font: 15px var(--caps); letter-spacing: 0.05em; color: var(--ink-2); padding: 4px 0; }
+#settings summary:hover { color: var(--ink); }
+.settings-row { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 0; }
+.settings-row label { display: inline-flex; gap: 5px; align-items: center; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
+.settings-grid fieldset { border: 1px solid var(--ink-3); border-radius: 0; }
+.settings-grid legend { font: 14.5px var(--caps); letter-spacing: 0.05em; color: var(--ink); padding: 0 6px; }
+.param { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 1px 0; font-size: 13.5px; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
+.param input { width: 80px; padding: 1px 5px; font-size: 13.5px; }
+.param input.changed { border-color: var(--rubric); color: var(--rubric); }
+
+/* ---------- The right-hand page: ruler, then tabs ---------- */
+#panel { display: flex; flex-direction: column; border-top: 1px solid var(--ink-3); }
+/* The ruler card sits at the top of the side panel, so it never covers the map (UI-IDEAS item 8). The slot keeps its height when the card is down. */
+#ruler-slot { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px 8px; min-height: 225px; border-bottom: 1px solid var(--ink-3); margin: 0 4px; }
+#ruler-card { flex: none; filter: drop-shadow(0 2px 4px rgba(60, 35, 10, 0.4)); }
+/* With no card up, an empty ruled frame keeps its place. */
+#ruler-card[hidden] { display: block; outline: 1px solid var(--paper-3); outline-offset: -1px; filter: none; }
+#ruler-card[hidden] canvas { visibility: hidden; }
+#ruler-card canvas { display: block; height: auto; }
+#ruler-note { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); padding-top: 2px; }
+#ruler-note .note-head { font: 22px/1.15 var(--display); color: var(--ink); margin-bottom: 5px; }
+#ruler-note .note-moment { font: italic 14px var(--display); color: var(--gilt); margin-bottom: 1px; }
+
+/* Tabs as page tabs cut into the paper; the open one carries a red ribbon. */
+.tabs { display: flex; flex-wrap: wrap; gap: 0; padding: 10px 10px 0; border-bottom: 1px solid var(--ink-2); }
+.tabs button { border: 1px solid transparent; border-bottom: none; box-shadow: none; background: none; border-radius: 0; white-space: nowrap; padding: 3px 6px 2px; font-size: 13.5px; letter-spacing: 0.02em; color: var(--ink-3); }
+.tabs button:hover { color: var(--ink); background: none; }
+.tabs button.active { position: relative; margin-bottom: -1px; color: var(--ink); background: var(--paper); border-color: var(--ink-2); box-shadow: inset 0 3px 0 var(--rubric); }
+.tab { display: none; height: 420px; overflow-y: auto; }
+.tab.shown { display: block; }
+#tab-log.shown { display: flex; flex-direction: column; }
+#tab-log #log { flex: 1; height: auto; margin-bottom: 0; }
+
+/* ---------- Wars (ui/warRoom.ts): each war a ledger entry ---------- */
+.wars-empty, .room-note { padding: 14px 16px; font: italic 15px var(--display); color: var(--ink-3); text-align: center; }
+.room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; font: 15px var(--caps); color: var(--ink); border-bottom: 1px solid var(--paper-3); }
+.war-row { padding: 10px 16px 12px; border-bottom: 1px solid var(--paper-3); cursor: pointer; }
+.war-row:hover { background: rgba(43, 29, 18, 0.04); }
+.war-row.followed { background: rgba(154, 43, 31, 0.06); box-shadow: inset 3px 0 0 var(--rubric); }
+.war-name { color: var(--rubric); font: italic 17px/1.25 var(--display); text-align: center; }
+.war-meta { color: var(--ink-2); font-size: 13.5px; text-align: center; margin-bottom: 4px; }
+.war-sides { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 15.5px var(--display); color: var(--ink); }
+.war-sides.with-faces { flex-wrap: nowrap; }
+/* A ruler's face on a war going on now: a square window framed in the realm's color.
+   The portraits all have the head in the same place (about 30–76% across, 7–38% down), so the picture
+   is shown at 218% of the window and shifted left and up until the head fills it. */
+.war-sides .face { display: inline-block; flex: none; width: 34px; height: 34px; overflow: hidden; border: 2px solid; background: var(--paper-2); box-shadow: 0 0 0 1px var(--ink-2); }
+.war-sides .face img { display: block; width: 218%; margin-left: -65%; margin-top: -23%; }
+.war-sides .vs { color: var(--ink-3); font: italic 13px var(--display); margin: 0 2px; }
+.war-sides .allies { color: var(--ink-3); font-size: 12.5px; }
+/* The two sides face each other: the defender's half is mirrored to the right edge. */
+.war-sides.with-faces .vs { margin: 0 auto; }
+.score { position: relative; height: 7px; margin: 7px 0 4px; border: 1px solid var(--ink-2); background: rgba(255, 250, 235, 0.35); }
+.score .fill { position: absolute; top: 0; bottom: 0; }
+.score .mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+/* Each side's numbers in its own column, ruled down the middle. */
+.ledger { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14px; font-variant-numeric: oldstyle-nums tabular-nums; }
+.ledger td { padding: 1px 6px; border-bottom: 1px dotted var(--paper-3); vertical-align: top; }
+.ledger td.what { width: 62px; padding-left: 0; font: italic 13px var(--display); color: var(--ink-3); }
+.ledger td.side-a { text-align: right; border-right: 1px solid var(--ink-3); width: 44%; }
+.ledger td.bad { color: var(--rubric); }
+.ledger small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.sort { display: flex; gap: 4px; padding: 10px 16px; flex-wrap: wrap; }
+.sort button { font-size: 13px; padding: 2px 8px; }
+
+/* A war's full report (also past wars, the Annals). */
+.report { padding: 12px 18px 18px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.report h3 { margin: 4px 0 2px; font: italic 21px/1.2 var(--display); color: var(--rubric); text-align: center; }
+.report .years { color: var(--ink-2); margin-bottom: 8px; text-align: center; }
+.report .war-sides { justify-content: center; }
+.report dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0; }
+.report dt { font: italic 14px var(--display); color: var(--ink-3); }
+.report dd { margin: 0; }
+.report h4 { margin-top: 14px; }
+.report ul { margin: 0; padding-left: 18px; }
+.report svg { display: block; width: 100%; height: 60px; border: 1px solid var(--ink-3); background: rgba(255, 250, 235, 0.35); }
+.report svg line { stroke: var(--ink-3); }
+.report svg polyline { stroke: var(--rubric); }
+
+/* ---------- The chronicle in full (ui/eventLog.ts) ---------- */
+#log-filters { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 16px; border-bottom: 1px solid var(--paper-3); font-size: 13.5px; color: var(--ink-2); }
+#log-filters label { display: inline-flex; gap: 4px; align-items: center; }
+#log { margin-bottom: 16px; padding: 6px 16px; height: 180px; overflow-y: auto; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+#log .event { cursor: pointer; padding-left: 42px; text-indent: -42px; margin-bottom: 3px; line-height: 1.35; }
+#log .event:hover { background: rgba(43, 29, 18, 0.06); }
+#log .swatch { margin-right: 6px; text-indent: 0; }
+#log .event-war, #log .event-battle { color: var(--rubric); }
+#log .event-peace { color: var(--peace); }
+#log .event-rebellion { color: var(--ochre); }
+#log .event-collapse, #log .event-annexed { color: #7a3b2e; }
+#log .event-vassal, #log .event-ruler { color: var(--gilt); }
+#log.hide-war .event-war, #log.hide-peace .event-peace, #log.hide-rebellion .event-rebellion,
+#log.hide-founded .event-founded, #log.hide-collapse .event-collapse, #log.hide-annexed .event-annexed,
+#log.hide-capital_moved .event-capital_moved, #log.hide-alliance .event-alliance,
+#log.hide-alliance_ended .event-alliance_ended, #log.hide-city_founded .event-city_founded,
+#log.hide-battle .event-battle, #log.hide-faith .event-faith, #log.hide-ruler .event-ruler,
+#log.hide-general .event-general, #log.hide-vassal .event-vassal { display: none; }
+
+/* ---------- Sandbox (ui/sandbox.ts) and Play (ui/play.ts) ---------- */
+.sandbox-part { padding: 10px 16px 12px; border-bottom: 1px solid var(--paper-3); font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.sandbox-part summary { cursor: pointer; font: 15px var(--caps); letter-spacing: 0.05em; color: var(--ink); }
+.sandbox-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; color: var(--ink-2); }
+.sandbox-field select, .sandbox-field input { width: 200px; }
+.sandbox-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.sandbox-row progress { flex: 1; }
+.sandbox-note { min-height: 1.5em; margin-top: 4px; font: italic 13.5px var(--display); color: var(--ink-3); }
+.sandbox-odds p { margin: 6px 0; }
+.sandbox-odds p:last-child { color: var(--ink-3); font-size: 13.5px; }
+.play-dispatches { margin: 10px 16px; padding: 4px 0 0; border: 1px solid var(--gilt); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(148, 114, 31, 0.5); background: rgba(255, 250, 235, 0.3); }
+.play-dispatches ul { margin: 6px 0 10px; padding: 0 14px 0 28px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.play-dispatches .dispatch-fall, .play-dispatches .dispatch-battle { color: var(--rubric); }
+.play-dispatches .dispatch-peace { color: var(--peace); }
+.play-check { display: block; padding: 2px 0; color: var(--ink-2); font-size: 13.5px; }
+.play-hint { margin: 0 0 6px; font: italic 13.5px var(--display); color: var(--ink-3); }
+.play-fallen { padding: 10px 16px; font: italic 15px var(--display); color: var(--rubric); }
+.play-ruler { display: flex; gap: 10px; align-items: center; padding: 10px 16px 0; font-size: 14.5px; }
+.play-ruler img { border: 1px solid var(--ink-2); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink-3); }
+.play-ruler-name { font: 19px var(--display); color: var(--ink); }
+.play-stats { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 16px 10px; font-size: 14.5px; color: var(--ink); }
+.play-stats dt { font: italic 14px var(--display); color: var(--ink-3); }
+.play-stats dd { margin: 0; }
+
+/* ---------- The realm card (ui/realmCard.ts): a note on the map where you clicked, and the Realm tab ---------- */
+#realm-popup { position: absolute; z-index: 4; padding: 8px 10px; background: var(--paper) var(--grain); border: 1px solid var(--ink); color: var(--ink); font: 14px/1.45 var(--body); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink-3), 0 6px 14px rgba(40, 20, 5, 0.45); }
+.realm-popup-title { font: 17px var(--display); margin-right: 18px; }
+.realm-close { position: absolute; top: 2px; right: 4px; border: none; box-shadow: none; background: none; font: 18px var(--body); padding: 0 4px; }
+.realm-close:hover, .realm-more:hover { background: rgba(43, 29, 18, 0.08); }
+.realm-more { margin-top: 5px; border: none; box-shadow: none; background: none; padding: 0; font: italic 13px var(--display); color: var(--ink-2); }
+.realm-sheet { padding: 12px 16px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.realm-head { display: flex; align-items: center; gap: 8px; }
+.realm-seal { width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--gilt); flex: none; }
+.realm-title { font: 22px var(--display); color: var(--ink); }
+.realm-sub { color: var(--ink-2); font-style: italic; }
+.realm-part { border-top: 1px solid var(--paper-3); margin-top: 8px; padding-top: 6px; }
+.realm-key { font-family: var(--display); font-style: italic; color: var(--ink-3); }
+.realm-meter { height: 7px; border: 1px solid var(--ink-2); background: rgba(255, 250, 235, 0.35); margin: 3px 0 6px; overflow: hidden; }
+.realm-meter i { display: block; height: 100%; }
+
+/* ---------- The versus screen (ui/versus.ts): two ruler cards and the outcome. main.ts places it below the map, or over it when there's no room ---------- */
+#versus { position: fixed; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; filter: drop-shadow(0 4px 10px rgba(40, 20, 5, 0.55)); }
+#versus canvas { display: block; height: auto; }
+.versus-cards { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.versus-swords { font-size: 34px; color: var(--rubric); text-shadow: 0 1px 0 var(--paper); }
+.versus-line { margin-top: 4px; padding: 3px 12px; font: italic 15px var(--display); color: var(--ink); background: var(--paper) var(--grain); border: 1px solid var(--ink); display: inline-block; max-width: 560px; }
+
+/* ---------- One page from MAP_BESIDE_WIDTH (src/ui/config.ts) up: the map's page and the record's page side by side, in the window's height ---------- */
+@media (min-width: 900px) {
+  body { height: 100vh; overflow: hidden; }
+  .wrap { max-width: none; height: calc(100vh - 16px); display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 420px); grid-template-rows: auto minmax(0, 1fr); }
+  main { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; box-shadow: inset -20px 0 22px -18px rgba(80, 50, 20, 0.35); border-right: 1px solid var(--paper-3); }
+  #band { flex: 1; height: auto; min-height: 0; max-height: 210px; }
+  #settings[open] { max-height: 40vh; overflow-y: auto; }
+  #panel { border-top: none; min-height: 0; box-shadow: inset 20px 0 22px -18px rgba(80, 50, 20, 0.35); }
+  .tab { height: auto; flex: 1; min-height: 0; }
+}

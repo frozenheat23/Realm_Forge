@@ -159,7 +159,7 @@ export function realmSheet(facts: RealmFacts): HTMLElement {
   const land = el("div", "realm-part");
   land.append(el("div", "realm-line", landText(facts)), meter(facts.share, facts.color));
   if (facts.alive) {
-    land.append(el("div", "realm-line", `Stability ${percentText(facts.stability)}`), meter(facts.stability, "#c9b26b"));
+    land.append(el("div", "realm-line", `Stability ${percentText(facts.stability)}`), meter(facts.stability, "var(--gilt)"));
     land.append(el("div", "realm-line", `${percentText(facts.foreignShare)} of its people are of another race`));
   }
   box.append(land);

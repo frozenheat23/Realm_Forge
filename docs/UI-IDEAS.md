@@ -22,7 +22,7 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 ## Ranked fixes
 
 **A. Information that is wrong or misleading** (built 2026-11-29)
-1. War cards say "Fifth year"; the war's name sits under the two faces. The empty portrait came from redrawing the list every year at speed before a new image could load, so drawn faces are now kept and reused (`drawnFaces`). The "Supplied" line was the other side's: the column layout makes it hard to tell, which is left for the layout work (item 12).
+1. War cards say "Fifth year"; the war's name sits under the two faces. The empty portrait came from redrawing the list every year at speed before a new image could load, so drawn faces are now kept and reused (`drawnFaces`). The "Supplied" line was the other side's: the column layout made it hard to tell. Fixed 2026-12-01: each war is now a ledger with one column per side (SPEC §5.4w).
 2. Past wars show the war names ("The Fifth Krash Rising").
 3. Hover line: back to the key list when the mouse leaves the map. Unrest and devastation read as percentages; the raw numbers (development, moisture, capacity, pop, rival's opinion…) show only with the cells layer on (key C). A Holy See is named.
 4. Title-change line: "Elothe shrinks from a High Court to a Court."
@@ -36,5 +36,8 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 
 **C. Layout** (mock-ups first)
 10. A Faiths column beside Peoples: each faith's share of all people and its realms.
-11. Chronicle lines wrap to a second line instead of being cut off.
+11. Chronicle lines wrap to a second line instead of being cut off. (Built 2026-12-01 with the atlas look, SPEC §5.4w.)
 12. Use the side panel's empty space (Wars at peace is one line) for the realm card.
+
+**D. One look** (built 2026-12-01, SPEC §5.4w; the user chose "Folio" from the mock-up `docs/mockups/ui-parchment.html`)
+13. Everything around the map as one open atlas: parchment pages in a leather binding, ink and red-ink colors, the map's own letters, a title rail with Atlas and View menus, wars as ledgers.

@@ -35,13 +35,14 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
   let speed = DEFAULT_SPEED;
 
   const updatePlay = () => {
-    playButton.textContent = playing ? "Pause" : "Play";
+    playButton.textContent = playing ? "❚❚ Pause" : "▶ Play";
   };
   const togglePlay = () => {
     playing = !playing;
     updatePlay();
   };
   const playButton = makeButton("Play", "Play / pause (Space)", togglePlay);
+  playButton.className = "play";
   const stepButton = makeButton("Step", "Advance one year (→)", () => {
     playing = false;
     updatePlay();
@@ -54,6 +55,7 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
       speed = s;
       showSpeed();
     });
+    b.classList.add("speed");
     b.classList.toggle("active", s === speed);
     return b;
   });
@@ -69,7 +71,11 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
   });
 
   updatePlay();
-  bar.append(playButton, stepButton, ...speedButtons);
+  // "pace" labels the speeds, which read as plain figures (styles in ui/style.css).
+  const pace = document.createElement("span");
+  pace.className = "pace";
+  pace.textContent = "pace";
+  bar.append(playButton, stepButton, pace, ...speedButtons);
 
   return {
     get playing() {

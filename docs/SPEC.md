@@ -877,7 +877,7 @@ When a realm is conquered outright in war, its last ruler's card faces the conqu
 
 The space between the controls and the hints (`#band`, `src/ui/worldBand.ts`) shows three things, updated as history plays. Clicking any line lights up its realms on the map for a few seconds, like the log.
 
-- **Greatest crowns:** the `STANDINGS_COUNT` largest crowns (a realm with its vassals), largest first (`standings()`). Each has a bar for its share of all land; the paler end of the bar is land held through vassals. Ties go to the older realm so the order doesn't flicker.
+- **The Roll of Crowns** (was "Greatest crowns"): the `STANDINGS_COUNT` largest crowns (a realm with its vassals), largest first (`standings()`). Each has a bar for its share of all land; the hatched end of the bar is land held through vassals. Ties go to the older realm so the order doesn't flicker.
 - **Peoples:** each of the five races with the realms it rules and their share of the land (§5.4t). Hidden below 720 px.
 - **Chronicle:** each year's top news (the headline score of §5.4o, leaving out the kinds in `CHRONICLE_LEAVES_OUT`, §5.4u) if it scores at least `CHRONICLE_MIN_SCORE`, newest first, at most `CHRONICLE_MAX` lines. It is stricter than the headline banner, so it keeps about one line per 8 years: a record to read back, where the banner is a passing notice.
 - **Size:** on wide screens the band takes only the height the map and controls leave over (it never makes the map smaller) up to 210 px, and shows nothing with less than `BAND_MIN_HEIGHT`. On narrow screens it is 170 px high.
@@ -1010,3 +1010,17 @@ Built 2026-12-01 (tier B of [`UI-IDEAS.md`](UI-IDEAS.md), from mock-ups the user
 - **A crown's reach**: a vassal's land is hatched with diagonal lines in its overlord's color (`VASSAL_HATCH_*`), inside the band along its borders, so a crown's share (which counts its vassals) matches what the map shows.
 - **Realm card** (`src/ui/realmCard.ts`): click a realm for a small parchment note beside the mouse (title, ruler and year of reign, people and faith, land, overlord, wars), kept up to date each year; Escape, × or clicking the sea closes it. "More in the side panel" opens the **Realm** tab: also its stability, share of other peoples, vassals, allies, every war it leads, and when it was founded (and fell). `realmFacts` is pure and tested. Playing, a click still picks your war target too.
 - **Ruler card** moved into the side panel (§5.4k).
+
+### 5.4w The atlas look (one book around the map)
+
+Built 2026-12-01 from a mock-up (`docs/mockups/ui-parchment.html`); the user chose "Folio" over "Desk". Screen only; history is unchanged.
+
+The whole page is one open atlas: a leather binding, and two parchment pages. The left page holds the map, its legend and the band; the right page holds the ruler and the tabs. The map is the chart; everything else is the written record kept beside it.
+
+- **One stylesheet** (`src/ui/style.css`, imported by `main.ts`) holds every color and font as CSS variables in `:root`: paper (`--paper`, `--paper-2`, `--paper-3`), ink (`--ink`, `--ink-2`, `--ink-3`), red ink `--rubric` (war, losses, the speed in use, the open tab), gold `--gilt` (rulers and greatness only), `--peace`, `--ochre`, and the leather. Fonts: IM Fell English for names and headings (the map's own), IM Fell English SC for labels and buttons, EB Garamond for reading, with old-style figures. Paper grain is drawn from noise in CSS, with no image file.
+- **Title rail** across the top: the name and seed, playback (Play, Step, and the speeds as figures with the one in use underlined in red), and two menus: **Atlas** (seed, new or random world, how history opens, save, load, record) and **View** (whole map, Classic or Parchment map, 3D). A menu closes on any click outside it.
+- **Buttons** are printed labels in a ruled box; what is on is stamped in ink. The map layers read as a printed legend: *Color by* choices underlined in red, *Show* switches ticked in a box.
+- **Band**: "The Roll of Crowns" (vassal shares hatched in ink, as on the map), "The Peoples", "Chronicle". Chronicle lines wrap, with the year hanging in the margin in red; the Chronicle tab does the same.
+- **Wars** are ledger entries: the war's name in red, its goal and age, the two faces, the balance bar, then a table with one row per matter (strength, fallen, general, supply, morale, siege) and one column per side, so every number sits under its own side.
+- **Tabs** are page tabs with a red ribbon on the open one. "Past wars" is now **Annals** and "Log" is **Chronicle**.
+- The Classic map keeps its own colors inside the frame; the pages around it stay parchment.
