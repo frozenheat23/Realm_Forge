@@ -4,6 +4,10 @@
 import "@fontsource/im-fell-english/400.css";
 import "@fontsource/im-fell-english/400-italic.css";
 import "@fontsource/im-fell-english-sc/400.css";
+import "@fontsource/eb-garamond/400.css";
+import "@fontsource/eb-garamond/400-italic.css";
+import "@fontsource/eb-garamond/500.css";
+import "./ui/style.css";
 import { createRng } from "./core/rng";
 import type { FaithKind, Nation, NationId, SimEvent, WorldState } from "./core/types";
 import { FAITHS, RACES } from "./gen/params";
@@ -63,7 +67,9 @@ function element<T extends HTMLElement>(selector: string): T {
   return el;
 }
 const canvas = element<HTMLCanvasElement>("#map");
-const bar = element("#bar");
+const playback = element("#playback");
+const atlasMenu = element("#atlas-menu");
+const viewMenu = element("#view-menu");
 const infoPanel = element("#info");
 const settingsPanel = element("#settings");
 const logFilters = element("#log-filters");
@@ -627,7 +633,7 @@ function advanceYear(): void {
   }
 }
 
-const controls = createControls(bar, () => {
+const controls = createControls(playback, () => {
   advanceYear();
   redrawNations();
   draw();
@@ -732,8 +738,6 @@ function goTo(newSeed: string, newStyle: string = style, newStart: string = star
   location.search = params.toString();
 }
 
-const spacer = document.createElement("span");
-spacer.className = "spacer";
 const seedBox = document.createElement("input");
 seedBox.type = "text";
 seedBox.value = seed;
@@ -762,12 +766,22 @@ for (const value of ["5", "6", "7", "8", "9", "10", "open"]) {
 startPicker.value = startToText(start);
 startPicker.addEventListener("change", () => goTo(seed, style, startPicker.value));
 
-bar.append(
-  spacer,
-  startPicker,
+/** A short italic line in a menu, saying what the controls under it are for. */
+function menuNote(text: string): HTMLElement {
+  const note = document.createElement("div");
+  note.className = "menu-note";
+  note.textContent = text;
+  return note;
+}
+// The Atlas menu: which world, how it opens, and saving or recording it.
+atlasMenu.append(
+  menuNote("World seed: same seed, same history"),
   seedBox,
   makeButton("New world", "Generate the world for the seed in the box", () => goTo(seedBox.value.trim() || seed)),
-  makeButton("Random", "Generate a world from a new random seed", () => goTo(`world-${Date.now().toString(36)}`)),
+  makeButton("Random world", "Generate a world from a new random seed", () => goTo(`world-${Date.now().toString(36)}`)),
+  menuNote("How history opens"),
+  startPicker,
+  document.createElement("hr"),
   makeButton("Save", "Download this moment in history as a file", () => saveSnapshot(state)),
   makeButton("Load", "Continue from a saved file", async () => {
     try {
@@ -778,11 +792,20 @@ bar.append(
       alert(`Couldn't read that file: ${(error as Error).message}`);
     }
   }),
-  makeButton("Whole map", "Zoom out to show the whole map (key 0). Zoom in with the mouse wheel, double-click or +, and drag to move.", () => setCamera(WHOLE_MAP)),
   recordButton,
+);
+// The View menu: how the map is shown.
+viewMenu.append(
+  makeButton("Whole map", "Zoom out to show the whole map (key 0). Zoom in with the mouse wheel, double-click or +, and drag to move.", () => setCamera(WHOLE_MAP)),
   styleButton,
   viewButton,
 );
+element("#rail-sub").textContent = `A chronicle of the world “${seed}”`;
+// A rail menu closes when you click anywhere outside it, and opening one closes the other.
+const menus = [...document.querySelectorAll<HTMLDetailsElement>("#rail .menu")];
+document.addEventListener("click", (event) => {
+  for (const menu of menus) if (!menu.contains(event.target as Node)) menu.open = false;
+});
 
 // --- Settings, keys, hover ---
 createSettings(settingsPanel, layers, () => {

@@ -67,13 +67,13 @@ export function peopleNote(realms: number, share: number, fell: number | undefin
 export function createWorldBand(container: HTMLElement, land: number, onPick: (nations: NationId[]) => void, watch?: PeoplesWatch): WorldBand {
   const standingsBox = make("div", "band-part band-standings");
   const standingsList = make("div", "band-list");
-  standingsBox.append(make("h4", "", "Greatest crowns"), standingsList);
+  standingsBox.append(make("h4", "", "The Roll of Crowns"), standingsList);
   const chronicleBox = make("div", "band-part band-chronicle");
   const chronicleList = make("div", "band-list");
   chronicleBox.append(make("h4", "", "Chronicle"), chronicleList);
   const peoplesBox = make("div", "band-part band-peoples");
   const peoplesList = make("div", "band-list");
-  peoplesBox.append(make("h4", "", "Peoples"), peoplesList);
+  peoplesBox.append(make("h4", "", "The Peoples"), peoplesList);
   container.append(standingsBox, peoplesBox, chronicleBox);
 
   // The band takes the height left over below the map: with too little, it shows nothing.

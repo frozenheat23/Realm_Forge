@@ -87,7 +87,7 @@ function face(state: WorldState, id: NationId, warId: number): HTMLElement {
   const drawn = drawnFaces.get(key);
   if (drawn) return drawn;
   if (drawnFaces.size >= DRAWN_FACES_MAX) drawnFaces.clear();
-  // The frame is a small window; the picture inside is larger and shifted so only the face shows (sizes in index.html).
+  // The frame is a small window; the picture inside is larger and shifted so only the face shows (sizes in ui/style.css).
   const frame = el("span", "face");
   drawnFaces.set(key, frame);
   frame.title = title;
@@ -142,27 +142,65 @@ function inTheField(state: WorldState, record: WarRecord): { attack: number; def
   return field;
 }
 
-/** "led by Arvel (12 victories)" for `nation`'s army in war `warId`, or "no army in the field". */
-function leaderText(state: WorldState, warId: number, nation: NationId): string {
-  const general = state.armies.find((a) => a.war === warId && a.owner === nation)?.general;
-  if (!general) return "no army in the field";
-  const wins = general.wins === 0 ? "" : ` (${general.wins} victor${general.wins === 1 ? "y" : "ies"})`;
-  const confidence = general.boldness ?? 1;
-  const temperament = confidence < 1 ? "cautious" : confidence > 1 ? "bold" : "measured";
-  return `led by ${general.name}${wins} · ${temperament}`;
+/** What the ledger shows of one side's army in a war; null when it has no army in the field. */
+interface ArmyFacts {
+  general: string;
+  /** "12 victories", or "" before its first. */
+  wins: string;
+  supplied: boolean;
+  morale: string;
+  /** "64%, assaulting", or "" when it besieges nothing. */
+  siege: string;
 }
-
-/** Campaign conditions visible to the observer, rather than a prediction of victory. */
-function campaignText(state: WorldState, warId: number, nation: NationId): string {
+function armyFacts(state: WorldState, warId: number, nation: NationId): ArmyFacts | null {
   const army = state.armies.find((a) => a.war === warId && a.owner === nation);
-  if (!army) return "";
-  const supply = supplyStatus(state, army);
-  const food = supply.connected ? "Supplied" : "Cut off · foraging";
-  const morale = `morale ${Math.round(army.morale * 100)}%`;
+  if (!army) return null;
+  const general = army.general;
+  const confidence = general?.boldness ?? 1;
+  const temperament = confidence < 1 ? "cautious" : confidence > 1 ? "bold" : "measured";
+  const wins = general && general.wins > 0 ? `${general.wins} victor${general.wins === 1 ? "y" : "ies"}` : "";
   const progress = state.state.siege[army.cell]!;
   const siege = progress > 0 && state.state.owner[army.cell] !== nation
-    ? ` · siege ${Math.round(progress * 100)}% (${army.siegeMode === "assault" ? "assaulting" : "waiting"})` : "";
-  return `${food} · ${morale}${siege}`;
+    ? `${Math.round(progress * 100)}%, ${army.siegeMode === "assault" ? "assaulting" : "waiting"}` : "";
+  return {
+    general: general ? `${general.name}, ${temperament}` : "none",
+    wins,
+    supplied: supplyStatus(state, army).connected,
+    morale: `${Math.round(army.morale * 100)}%`,
+    siege,
+  };
+}
+
+/**
+ * A war going on now as a ledger: one row per matter, the attacker's side in the left column
+ * and the defender's in the right, so each number sits under its own side.
+ */
+function ledger(state: WorldState, warId: number, record: WarRecord, field: { attack: number; defend: number }): HTMLTableElement {
+  const table = el("table", "ledger");
+  const a = armyFacts(state, warId, record.attacker);
+  const d = armyFacts(state, warId, record.defender);
+  /** One row: what it is, then each side's cell (text, an optional small second line, red when it's bad news). */
+  type Cell = { text: string; small?: string; bad?: boolean };
+  const row = (what: string, left: Cell, right: Cell) => {
+    const tr = el("tr");
+    const cell = (c: Cell, className: string) => {
+      const td = el("td", `${className}${c.bad ? " bad" : ""}`, c.text);
+      if (c.small) td.append(el("small", "", c.small));
+      return td;
+    };
+    tr.append(el("td", "what", what), cell(left, "side-a"), cell(right, "side-d"));
+    table.append(tr);
+  };
+  const none: Cell = { text: "no army in the field" };
+  row("Strength", { text: menText(field.attack) }, { text: menText(field.defend) });
+  row("Fallen", { text: menText(record.fallen.attack), bad: record.fallen.attack > record.fallen.defend }, { text: menText(record.fallen.defend), bad: record.fallen.defend > record.fallen.attack });
+  if (!a && !d) return table;
+  row("General", a ? { text: a.general, small: a.wins } : none, d ? { text: d.general, small: d.wins } : none);
+  const supply = (f: ArmyFacts | null): Cell => (f ? (f.supplied ? { text: "supplied" } : { text: "cut off, foraging", bad: true }) : { text: "" });
+  row("Supply", supply(a), supply(d));
+  row("Morale", { text: a?.morale ?? "" }, { text: d?.morale ?? "" });
+  if (a?.siege || d?.siege) row("Siege", { text: a?.siege ?? "" }, { text: d?.siege ?? "" });
+  return table;
 }
 
 /** The score line of a war, drawn small. */
@@ -178,7 +216,6 @@ function sparkline(scores: number[]): SVGSVGElement {
   mid.setAttribute("x2", String(width));
   mid.setAttribute("y1", String(height / 2));
   mid.setAttribute("y2", String(height / 2));
-  mid.setAttribute("stroke", "#4a5160");
   const line = document.createElementNS(ns, "polyline");
   const points = [0, ...scores].map((s, i, all) => {
     const x = (i / Math.max(1, all.length - 1)) * width;
@@ -186,8 +223,7 @@ function sparkline(scores: number[]): SVGSVGElement {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   line.setAttribute("points", points.join(" "));
-  line.setAttribute("fill", "none");
-  line.setAttribute("stroke", "#c9b26b");
+  line.setAttribute("fill", "none"); // colors from ui/style.css
   line.setAttribute("stroke-width", "2");
   line.setAttribute("vector-effect", "non-scaling-stroke");
   svg.append(mid, line);
@@ -313,21 +349,12 @@ export function createWarRoom(panel: HTMLElement, followed: () => number | null,
       row.addEventListener("click", () => onFollow(war.id));
       const field = inTheField(state, record);
       row.append(
-        sides(record, state, true),
         el("div", "war-name", warTitle(record, state)),
         el("div", "war-meta", `${GOALS[record.goal]} · ${warYear(state, record.start)} · ${record.battles.length} battles`),
+        sides(record, state, true),
         scoreBar(state, record, war.score),
       );
-      const numbers = el("div", "war-numbers");
-      numbers.append(
-        el("span", "", `${menText(field.attack)} strong · ${menText(record.fallen.attack)} fallen`),
-        el("span", "", `${menText(field.defend)} strong · ${menText(record.fallen.defend)} fallen`),
-      );
-      const leaders = el("div", "war-numbers");
-      leaders.append(el("span", "", leaderText(state, war.id, record.attacker)), el("span", "", leaderText(state, war.id, record.defender)));
-      const conditions = el("div", "war-numbers");
-      conditions.append(el("span", "", campaignText(state, war.id, record.attacker)), el("span", "", campaignText(state, war.id, record.defender)));
-      row.append(numbers, leaders, conditions);
+      row.append(ledger(state, war.id, record, field));
       box.append(row);
     }
   }

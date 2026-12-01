@@ -33,13 +33,15 @@ export function createLayerBar(container: HTMLElement, colorBy: LayerButton[], s
   row.className = "layer-row";
   const buttons = new Map<LayerButton, HTMLButtonElement>();
 
-  const group = (title: string, list: LayerButton[]) => {
+  // `kind` styles the buttons: "choice" (pick one way to color the land) or "switch" (show or hide a thing).
+  const group = (title: string, list: LayerButton[], kind: "choice" | "switch") => {
     const name = document.createElement("span");
     name.className = "layer-group";
     name.textContent = title;
     row.append(name);
     for (const layer of list) {
       const b = document.createElement("button");
+      b.className = kind;
       b.textContent = layer.label;
       b.title = `${layer.title} (key ${layer.key.toUpperCase()})`;
       b.addEventListener("click", () => {
@@ -50,14 +52,15 @@ export function createLayerBar(container: HTMLElement, colorBy: LayerButton[], s
       row.append(b);
     }
   };
-  group("Color by", colorBy);
-  group("Show", show);
+  group("Color by", colorBy, "choice");
+  group("Show", show, "switch");
 
   const keys = document.createElement("div");
   keys.className = "layer-keys";
   keys.textContent = keysText;
   keys.hidden = true;
   const help = document.createElement("button");
+  help.className = "help";
   help.textContent = "?";
   help.title = "Show every key";
   help.addEventListener("click", () => {

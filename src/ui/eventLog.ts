@@ -93,7 +93,12 @@ export function createEventLog(
         swatch.className = "swatch";
         swatch.style.background = state.nations.get(actors[0]!)?.color ?? "transparent";
 
-        line.append(swatch, `${ICONS[type]} ${text}`);
+        // The year hangs in the margin, as in the chronicle under the map ("Year 412: …" loses its start).
+        const dated = /^Year (-?\d+): /.exec(text);
+        const year = document.createElement("span");
+        year.className = "chronicle-year";
+        year.textContent = dated ? dated[1]! : "";
+        line.append(year, swatch, `${ICONS[type]} ${dated ? text.slice(dated[0].length) : text}`);
         list.prepend(line);
       };
       // Wars are told with their names, and how the last one between the same realms ended.

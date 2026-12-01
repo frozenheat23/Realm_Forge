@@ -887,7 +887,7 @@ Standings and chronicle (SPEC §5.4q), in `src/ui/config.ts`.
 | `FOLLOW_ZOOM_MAX` | 3 | 1–4 | Following a war zooms to fit its two capitals, but no closer than this |
 | `MARK_ZOOM_GROWTH` | 0.5 | 0–1 | Zoomed in, markers, names, rivers, terrain symbols and inked lines grow on screen as zoom ^ this (×2 at 4×). 1 = they grow with the map; 0 = they stay the same size (`render/palette.ts`) |
 | `PLAYER_MOBILIZE_CHOICES` | [0.25, 0.5, 0.8, 1] | — | The Play tab's "Raise for a new war" choices, as shares of the reserve (`src/ui/config.ts`); the current policy is listed too if it isn't one of them |
-| `MAP_BESIDE_WIDTH` | 900 | 700–1600 | From this window width (px) up, the side panel sits beside the map and the map shrinks to fit the window's height, so it's all one page. Must match the `@media` rule in `index.html` |
+| `MAP_BESIDE_WIDTH` | 900 | 700–1600 | From this window width (px) up, the side panel sits beside the map and the map shrinks to fit the window's height, so it's all one page. Must match the `@media` rule in `src/ui/style.css` |
 | `CLICK_SLOP` | 4 | 2–10 | A press on the map that moves further than this (screen pixels) is a drag, not a click on a realm |
 | `REALM_POPUP_WIDTH`, `REALM_POPUP_HEIGHT`, `REALM_POPUP_GAP` | 250, 190, 14 | — | The realm note that opens where you click a realm (SPEC §5.4v): its width, about its tallest height (to keep it inside the map), and its distance from the mouse, in screen pixels |
 | `PLAY_LIST_MAX` | 40 | 10–200 | Most realms listed when choosing a nation to play, largest first |
