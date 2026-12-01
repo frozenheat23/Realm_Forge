@@ -2,6 +2,21 @@
 
 A note for Astra, picking up from Fable's sessions of 2026-11-15 to 2026-11-17. The user will start you from here. Read `CLAUDE.md` first (rules, how the user likes to work), then this note.
 
+## December 1 iteration
+
+Large succession crises can produce a named faith-backed claimant. A connected, restless religious minority can now unite across cultures. Try the full-size, ten-kingdom seed [world-validation-full-3](https://frozenheat23.github.io/Realm_Forge/?seed=world-validation-full-3&start=10). In year 26 the Radiant Covenant rallied to Queen Ysolda of House Khan in North Urkhul. Urkhul annexed its 123 remaining provinces in year 105.
+
+| Across 24 worlds at year 1,000 | Tuning | Validation | Previously unused claimant seeds |
+|---|---:|---:|---:|
+| Worlds with at least one faith-backed rising | 14 | 18 | 18 |
+| Worlds with a claimant realm independent for 50 consecutive years | 4 | 5 | 5 |
+| Independent for 50 years, out of all faith-backed risings | 4/19 | 8/29 | 5/29 |
+| Worlds with a crown above 60% at the end | 11 | 10 | 9 |
+
+On tuning, a support multiplier of 0.8 produced lasting successors in two worlds. At 1.4 there were six on tuning and nine on validation. We settled on 1.05, then checked the previously unused set. The earlier Holy See defaults had 10 dominant worlds on tuning and 11 on validation.
+
+**Try it.** Replay Queen Ysolda’s seed with `FAITH_CLAIM_SUPPORT` set to 0 in Settings before pressing Play. Watch who takes the breakaway land during the same succession crisis. Reset to defaults and restart the seed to restore the faith-backed claim.
+
 ## November 27 iteration
 
 The current target is about 10 dominant endings per 24 worlds at year 1,000 (confirmed by the user on 2026-11-28; it replaces the earlier 6–7/24, or 25–30%). A crown includes its living vassals and must hold strictly more than 60% of all land. We tested several combinations on the familiar sets, froze the defaults, then ran a third set of 24 previously unused seeds with the same mix of map sizes and starts.

@@ -281,6 +281,8 @@ export interface Nation {
   founded: number;
   /** Set if born from a rebellion. */
   parent?: NationId;
+  /** The named founder of a realm born from a faith-backed succession claim. */
+  faithFounder?: string;
   /** The realm it serves as a vassal (docs/systems/vassalage.md); missing if independent. */
   overlord?: NationId;
   /** The year it last lost a war (missing = never). Its vassals may rise for some years after (docs/systems/empire-cycle.md). */
@@ -393,6 +395,8 @@ export interface LoggedCommand {
 }
 
 export interface War {
+  /** Founder whose rising this war was declared to suppress. */
+  faithClaimant?: string;
   id: number;
   attacker: NationId;
   defender: NationId;
@@ -472,6 +476,8 @@ export interface Alliance {
 }
 
 export interface SimEvent {
+  /** A viable minority considered backing a claimant at this succession crisis. */
+  faithPetition?: { faith: FaithId; seat: CellId; backed: boolean };
   year: number;
   type: "founded" | "war" | "peace" | "rebellion" | "collapse" | "annexed" | "capital_moved" | "alliance" | "alliance_ended" | "city_founded" | "battle" | "faith" | "ruler" | "general" | "vassal";
   actors: NationId[];

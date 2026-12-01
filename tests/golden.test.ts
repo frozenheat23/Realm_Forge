@@ -53,8 +53,9 @@ async function fingerprint(seed: string, years: number, width?: number, height?:
 // Re-recorded 2026-11-28 for words only (story pass 1): successors keep their parent's name ("East Urkhul")
 // and a Schemer's first victim is logged. A wordless fingerprint of three worlds showed history unchanged.
 // Re-recorded 2026-11-28 for the Holy See and faith-line revolts (docs/systems/faith.md): history changes on purpose.
+// 2026-12-01: a faith-backed claimant changes the full-size history. Both small worlds retain their fingerprints.
 const GOLDEN = {
-  full: "d5914efc",
+  full: "5d960c38",
   smallA: "a89bb11c",
   smallB: "754f8daf",
 };

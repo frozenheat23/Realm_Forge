@@ -698,6 +698,8 @@ On 20 unseen seeds: ~17 realms reborn and ~5 realm conversions per run, ~8 of 9 
 
 ### 4.15 Rulers and dynasties
 
+A large succession crisis can draw one named claimant from a connected religious minority. Its supporters keep their local cultures and fight under their founding ruler. Each rising uses one existing civil-war split. The cause and founder appear in the log, and the report follows independence for 50 years. [Selection and outcomes](systems/faith.md#faith-backed-claimants)
+
 > Built in M13. The full description is in [`systems/rulers.md`](systems/rulers.md), so this doc stays short. Numbers are in `PARAMS.md` → "Rulers and dynasties".
 
 Every nation has a named ruler and dynasty. A few rulers are great (Conqueror, Lawgiver, Builder, Prophet, Schemer): each race leans toward one type, and bigger realms draw them more often. When a reign ends, a crisis can strike, and big nations fall into civil war, worst after a great ruler. One new tick step: 7b Succession. Golden ages are designed in the same file but not built.

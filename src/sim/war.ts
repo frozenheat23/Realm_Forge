@@ -292,6 +292,13 @@ export function askSubjugation(state: WorldState, war: War, controllers: Control
 /** Without a controller to ask (the gods' peace): a held capital makes a vassal, otherwise land. */
 const byRule: Subjugator = (_winner, _loser, capitalHeld) => (capitalHeld ? "vassal" : "land");
 
+/** Name the founder even when the realm has changed rulers during the war. */
+function claimantPeace(war: War, rebels: Nation, text: string): string {
+  if (!war.faithClaimant) return text;
+  const fate = !rebels.alive ? "has fallen" : rebels.overlord === undefined ? "remains independent" : "now serves another crown";
+  return `${text} ${rebels.name}, founded by ${war.faithClaimant}, ${fate}.`;
+}
+
 /**
  * Makes peace in `war`: the winner (null = white peace) takes land, or tribute after a raid,
  * and a truce follows. Returns the peace event, or null for an ally's war that ends
@@ -342,6 +349,7 @@ export function concludeWar(state: WorldState, war: War, winner: Nation | null, 
       : submitted ? submitEvent(state.year, loser, winner, taken.length, capitalHeld, prizeName)
       : peaceEvent(state.year, attacker, defender, winner, taken.length, prizeName);
   }
+  event.text = claimantPeace(war, defender, event.text);
   closeRecord(state, war, { how, ...(winner ? { winner: winner.id } : {}), raid: raided, cells: taken.length, wholeRealm: !loser.alive, text: event.text });
   return event;
 }
@@ -456,12 +464,16 @@ export function endWars(state: WorldState, controllers: Controllers, rng: Rng = 
     // A side has died (conquered or collapsed): the war simply ends.
     if (!attacker.alive || !defender.alive) {
       const fallen = !attacker.alive ? attacker : defender;
-      closeRecord(state, war, { how: "side fell", raid: false, cells: 0, wholeRealm: false, text: `${fallen.name} fell, and the war with it.` });
+      const text = claimantPeace(war, defender, `${fallen.name} fell, and the war with it.`);
+      closeRecord(state, war, { how: "side fell", raid: false, cells: 0, wholeRealm: false, text });
+      if (war.faithClaimant) events.push({ year: state.year, type: "peace", actors: [attacker.id, defender.id], text });
       continue;
     }
     // Realms that have come to serve one crown stop fighting each other, quietly (but not a war of independence).
     if (war.goal !== "independence" && sameCrown(state, war.attacker, war.defender)) {
-      closeRecord(state, war, { how: "one crown", raid: false, cells: 0, wholeRealm: false, text: `${attacker.name} and ${defender.name} now serve one crown, and lay down their arms.` });
+      const text = claimantPeace(war, defender, `${attacker.name} and ${defender.name} now serve one crown, and lay down their arms.`);
+      closeRecord(state, war, { how: "one crown", raid: false, cells: 0, wholeRealm: false, text });
+      if (war.faithClaimant) events.push({ year: state.year, type: "peace", actors: [attacker.id, defender.id], text });
       continue;
     }
     // An invasion that takes nothing is failing: each year of it counts for the defender.

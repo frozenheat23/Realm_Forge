@@ -373,6 +373,10 @@ export const SIM = {
   CIVIL_WAR_MAX_SPLITS: 4,
   /** Largest share of the land one pretender can take. */
   CIVIL_WAR_SHARE: 0.25,
+  /** Multiplier on local unrest times the square root of the heartland's population share. */
+  FAITH_CLAIM_SUPPORT: 1.05,
+  /** Multiplier at a succession with no heir. */
+  FAITH_CLAIM_DISPUTED: 2,
 
   // --- Collapse ---
   MIN_AREA: 6,

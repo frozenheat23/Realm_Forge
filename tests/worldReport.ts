@@ -21,6 +21,8 @@ export const BROKEN_SHARE = 0.125;
 export const SUCCESSOR_SHARE = 0.05;
 /** A Conqueror's realm is watched this many years after the death, to see if it loses half its land. */
 export const CONQUEROR_AFTER = 50;
+/** Observe independence and changes of state faith for a generation after a crisis. */
+const CLAIM_FOLLOWUP = 50;
 
 /** How a vassal's service ended. */
 export type ServiceEnd = "revolt" | "overlordFell" | "absorbed" | "changedCrown" | "letGo";
@@ -141,11 +143,57 @@ export async function measureWorld(spec: WorldSpec): Promise<Record<string, numb
   let halved = 0;
   let watched = 0;
   let realmsConquered = 0;
+  const faithClaims = new Map<number, number>();
+  const loyalRegions: { crown: number; faith: number; seat: number; adopted: boolean; until: number }[] = [];
+  let eligibleCrises = 0;
+  let faithRisings = 0;
+  let claimsLasted50 = 0;
+  let claimsLostBefore50 = 0;
+  let loyalSeatsAt50 = 0;
+  let loyalCrownConversions = 0;
+  let firstClaim = "";
+  let firstLastingClaim = "";
 
   await runYears(YEARS, () => {
     const t = performance.now();
     const events = tick(state, rng);
     tickMs += performance.now() - t;
+    for (const event of events) {
+      const petition = event.faithPetition;
+      if (petition) {
+        eligibleCrises++;
+        if (!petition.backed) loyalRegions.push({ crown: event.actors[0]!, faith: petition.faith, seat: petition.seat, adopted: false, until: state.year + CLAIM_FOLLOWUP });
+      }
+      if (event.type !== "rebellion") continue;
+      const realm = state.nations.get(event.actors[0]!)!;
+      if (realm.founded !== state.year || !realm.faithFounder) continue;
+      faithRisings++;
+      firstClaim ||= event.text;
+      faithClaims.set(realm.id, state.year + CLAIM_FOLLOWUP);
+    }
+    for (const [id, until] of faithClaims) {
+      const realm = state.nations.get(id)!;
+      if (!realm.alive || realm.overlord !== undefined) claimsLostBefore50++;
+      else if (state.year >= until) {
+        claimsLasted50++;
+        firstLastingClaim ||= `In year ${state.year}, ${realm.name}, founded by ${realm.faithFounder} in ${realm.founded}, had held its independence for 50 years.`;
+      }
+      else continue;
+      faithClaims.delete(id);
+    }
+    for (let i = loyalRegions.length - 1; i >= 0; i--) {
+      const region = loyalRegions[i]!;
+      const crown = state.nations.get(region.crown)!;
+      if (crown.alive && state.state.owner[region.seat] === crown.id) {
+        if (!region.adopted && crown.faith === region.faith) {
+          region.adopted = true;
+          loyalCrownConversions++;
+        }
+        if (state.year < region.until) continue;
+        loyalSeatsAt50++;
+      }
+      loyalRegions.splice(i, 1);
+    }
     const shares = crownShares(state, land);
     for (const n of state.nations.values()) if (n.alive) peakRealm = Math.max(peakRealm, n.area / land);
     for (const [crown, share] of shares) {
@@ -260,6 +308,16 @@ export async function measureWorld(spec: WorldSpec): Promise<Record<string, numb
     partialConquestWins: partialWins.length,
     partialConquestCells: sum(partialWins.map((w) => w.outcome!.cells)),
     largeRealmsConquered: largeRealmsConquered(state.warRecords, land),
+    faithClaimEligibleCrises: eligibleCrises,
+    faithPetitionsDeclined: eligibleCrises - faithRisings,
+    declinedSeatsHeld50: loyalSeatsAt50,
+    declinedCrownAdoptions: loyalCrownConversions,
+    faithRisings,
+    faithClaimsLasted50: claimsLasted50,
+    faithClaimsLostBefore50: claimsLostBefore50,
+    faithClaimsStillUnder50: faithClaims.size,
+    firstFaithClaim: firstClaim,
+    firstLastingFaithClaim: firstLastingClaim,
     // Breaking apart
     rebellionsPerCentury: events((_, type) => type === "rebellion") / centuries,
     civilWarsPerCentury: events((text) => text.includes("civil war tears")) / centuries,

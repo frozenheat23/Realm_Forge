@@ -8,7 +8,9 @@ import { opinion } from "./diplomacy";
 import { civilWarEvent, crisisEvent, greatDiesEvent, greatRisesEvent, schemeEvent } from "./events";
 import { livingNations, neighborPairs } from "./helpers";
 import { SIM } from "./params";
-import { uprising } from "./rebellion";
+import { bestCapital } from "./newNation";
+import { claimantLands, faithHeartland } from "./faithClaimant";
+import { faithUprising, uprising } from "./rebellion";
 import { crown, rollGreatness } from "./rulers";
 import { TEMPLE_DYNASTY } from "../gen/params";
 
@@ -18,7 +20,7 @@ export function crisisChance(nation: Nation, wasGreat: boolean): number {
 }
 
 /** Pretenders of the ruling people rise, each taking a piece of the realm. Returns what happened. */
-function civilWar(state: WorldState, nation: Nation, rng: Rng, controllers: Controllers): SimEvent[] {
+function civilWar(state: WorldState, nation: Nation, rng: Rng, controllers: Controllers, heir: boolean): SimEvent[] {
   const events = [civilWarEvent(state.year, nation)];
   const owner = state.state.owner;
   let cells: number[] = [];
@@ -26,7 +28,21 @@ function civilWar(state: WorldState, nation: Nation, rng: Rng, controllers: Cont
 
   const pretenders = clamp(Math.floor(cells.length / SIM.CIVIL_WAR_CELLS_PER_SPLIT), 1, SIM.CIVIL_WAR_MAX_SPLITS);
   const mostCells = Math.floor(cells.length * SIM.CIVIL_WAR_SHARE);
-  for (let i = 0; i < pretenders; i++) {
+  let raised = 0;
+  const heartland = SIM.FAITH_CLAIM_SUPPORT > 0 && mostCells >= SIM.MIN_AREA ? faithHeartland(state, nation, cells) : null;
+  if (heartland) {
+    const odds = heartland.support * SIM.FAITH_CLAIM_SUPPORT * (heir ? 1 : SIM.FAITH_CLAIM_DISPUTED);
+    const claimRng = rng.fork("faith-claim");
+    const backed = claimRng.chance(Math.min(1, odds));
+    const seat = bestCapital(state, heartland.cells);
+    events[0]!.faithPetition = { faith: heartland.faith, seat, backed };
+    if (backed) {
+      events.push(...faithUprising(state, nation, claimantLands(state, heartland, seat, mostCells), heartland.faith, claimRng, controllers));
+      cells = cells.filter(c => owner[c] === nation.id);
+      raised++;
+    }
+  }
+  for (let i = raised; i < pretenders; i++) {
     const happened = uprising(state, nation, cells, rng.fork(`pretender-${i}`), controllers, mostCells, "pretender");
     if (!happened) break;
     events.push(...happened);
@@ -36,10 +52,10 @@ function civilWar(state: WorldState, nation: Nation, rng: Rng, controllers: Cont
 }
 
 /** The crown has passed badly: the realm shakes, and a large one breaks. */
-function crisis(state: WorldState, nation: Nation, rng: Rng, controllers: Controllers): SimEvent[] {
+function crisis(state: WorldState, nation: Nation, rng: Rng, controllers: Controllers, heir: boolean): SimEvent[] {
   nation.stability = Math.max(0, nation.stability - SIM.CRISIS_STAB_HIT);
   if (nation.area < SIM.CIVIL_WAR_MIN_AREA) return [crisisEvent(state.year, nation)];
-  return civilWar(state, nation, rng, controllers);
+  return civilWar(state, nation, rng, controllers, heir);
 }
 
 /** Each Schemer works against its most hated neighbor. The log names the first one of each reign. */
@@ -87,7 +103,7 @@ export function succession(state: WorldState, rng: Rng, controllers: Controllers
     rollGreatness(nation.ruler, nation, nationRng.fork("great"));
     if (nation.ruler.great !== undefined) events.push(greatRisesEvent(state.year, nation));
     const crisisOdds = crisisChance(nation, wasGreat) * (holy ? SIM.HOLY_SEE_CRISIS : 1);
-    if (nationRng.chance(crisisOdds)) events.push(...crisis(state, nation, nationRng.fork("crisis"), controllers));
+    if (nationRng.chance(crisisOdds)) events.push(...crisis(state, nation, nationRng.fork("crisis"), controllers, heir));
   }
   return events;
 }

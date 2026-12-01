@@ -67,6 +67,14 @@ On 7 tuning worlds, 0–4 Holy Sees rose per world. Two of them ended: one by co
 
 All of these are within the spread of 24 worlds, except fewer civil wars, which follows from priests never fighting over heirs.
 
+## Faith-backed claimants
+
+Once during an existing large civil-war crisis, find the connected minority-faith region with the highest total restless population. Each cell contributes population times unrest. Adjacent cells can belong to different cultures. The capital and land within the usual rebel distance are excluded. An eligible region must be large enough to found a realm.
+
+Its chance to back a claimant is `FAITH_CLAIM_SUPPORT × population-weighted local unrest × √(region population / directly ruled population)`. A succession without an heir multiplies this by `FAITH_CLAIM_DISPUTED`. The priests' normal handover counts as orderly. A calm minority stays out. One successful roll uses one of the existing pretender slots and takes at most the normal civil-war share, starting from the best local seat.
+
+The coalition preserves each cell's people and culture. The seat supplies the new realm's ruling culture and race, the region supplies its faith, and the named claimant is crowned at the breakaway. The parent decides whether to try to retake the new state. Its rebel war and settlement remember the founder even if a later ruler signs the peace.
+
 ## What stays out (next steps)
 
 - **Schism on conversion:** when a ruler takes up a new faith, the old faith's heartland may rise under a pretender.

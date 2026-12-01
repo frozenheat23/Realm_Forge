@@ -106,6 +106,8 @@ So a great empire can shatter into warring successor states, the way Alexander's
 
 A nation's first ruler has no heir question. A nation that dies takes its ruler with it.
 
+In a large succession crisis a [faith-backed claimant](faith.md#faith-backed-claimants) can take one pretender slot. The rival’s support may cross cultural boundaries, and a succession without an heir doubles the default chance.
+
 **In a Holy See** (since 2026-11-28, [faith.md](faith.md)) the priests choose the next ruler: the throne stays in "the Temple", with no lost-dynasty hit, and crises are rarer (`HOLY_SEE_CRISIS`). A great Prophet's death is remembered (`prophetDied`) because it opens the way to a Holy See.
 
 ## Golden ages (not built)

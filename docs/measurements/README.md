@@ -4,6 +4,8 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 
 ## The world report (from 2026-11-09)
 
+The December 1 reports use the tag `faith-claimants`. Run `npm run report -- claimants --tag faith-claimants` to replay the additional 24 seeds reserved for this change.
+
 `npm run report -- tuning` or `npm run report -- validation` runs **24 worlds × 1,000 years** in parallel shards (about 1 minute per set on the Mac; `--shards 4` on a smaller machine) and saves `world-<set>-<date>.json` here.
 
 - **Worlds per set:** 16 small settled starts (320×180, 10 kingdoms), 4 full-size settled starts, 4 small open starts. Seeds are `world-tuning-…` and `world-validation-…`.
@@ -13,6 +15,9 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 
 | Measure | Meaning |
 |---|---|
+| `faithClaimEligibleCrises`, `faithPetitionsDeclined`, `faithRisings` | Viable opportunities, declined religious claims, and realms founded. Ordinary pretenders can still rise in a declined crisis. |
+| `faithClaimsLasted50`, `faithClaimsLostBefore50`, `faithClaimsStillUnder50` | Of the founded realms, how many stayed alive and independent through their 50th anniversary, lost either condition first, or were still too young at the cutoff. Measured at year-end. |
+| `declinedSeatsHeld50`, `declinedCrownAdoptions` | Of declined opportunities, how many seats stayed under the same ruler’s realm for 50 years, and how many saw that realm adopt the local faith within 50 years while it still held the seat. Counts opportunities, including repeated crises in one crown. |
 | `warsPerCentury`, `averageWarYears`, `battlesPerWar` | How much war, and how long |
 | `warsStartedInFinalCentury`, `rebellionsInFinalCentury`, `independenceWinsInFinalCentury` | Wars declared, rebellion events and successful independence wars in years 901 through 1,000 |
 | `attackerWinShare` | Of wars with a winner, the share the attacker won (target 55–75%) |

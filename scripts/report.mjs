@@ -19,7 +19,7 @@ if (args[0] === "show") {
   printSummary(after, before);
 } else {
   const set = args[0] ?? "tuning";
-  if (!["tuning", "validation", "holdout"].includes(set)) throw new Error("Use tuning, validation, holdout or show.");
+  if (!["tuning", "validation", "holdout", "claimants"].includes(set)) throw new Error("Use tuning, validation, holdout, claimants or show.");
   const shardsAt = args.indexOf("--shards");
   const shards = shardsAt >= 0 ? Number(args[shardsAt + 1]) : 6;
   const paramsAt = args.indexOf("--params");

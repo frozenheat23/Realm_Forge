@@ -5,6 +5,8 @@ import { traits } from "../gen/races";
 import { raiseArmy } from "./armies";
 import { carryOut, done, refuse, type Controllers } from "./ai/controller";
 import type { CommandOf, CommandResult } from "./commands";
+import { faithInfo } from "../gen/faiths";
+import { rulerName } from "../gen/rulers";
 import { commonFaith } from "./faith";
 import { pretenderEvent, rebellionEvent, rebornEvent, warEvent } from "./events";
 import { cellsByNation, hopsFromCapital, livingNations, pairKey, setOwner, takenNames, weightedPick } from "./helpers";
@@ -144,6 +146,25 @@ export function rebel(state: WorldState, nation: Nation, cells: CellId[], rng: R
   return rebelNation;
 }
 
+/** A faith coalition keeps the race and culture of every province. Its court comes from its seat. */
+export function faithUprising(state: WorldState, parent: Nation, lands: CellId[], faith: FaithId, rng: Rng, controllers: Controllers): SimEvent[] {
+  const seat = lands[0]!;
+  const race = state.state.race[seat]! as RaceId;
+  const realm = addNation(state, rng.fork("name"), seat, SIM.REBEL_START_STABILITY, race, parent.id,
+    { culture: state.state.culture[seat]!, name: successorName(state, parent, seat, "pretender") });
+  realm.faith = faith;
+  realm.faithFounder = rulerName(realm.ruler, race);
+  for (const cell of lands) {
+    setOwner(state, cell, realm.id);
+    state.state.unrest[cell] = 0;
+  }
+  state.relations.set(pairKey(realm.id, parent.id), SIM.REBEL_OPINION);
+  const text = `Year ${state.year}: Followers of ${faithInfo(faith).name} rally to ${realm.faithFounder} of ${realm.ruler.dynasty}, who challenges the succession in ${parent.name} and rules ${realm.name}.`;
+  const rose: SimEvent = { year: state.year, type: "rebellion", actors: [realm.id, parent.id], text };
+  const war = takeUpArms(state, parent, realm, rng.fork("arms"), controllers);
+  return war ? [rose, war] : [rose];
+}
+
 /** The "crushRevolt" command: the old nation goes to war to take back land that broke away, and the rebels stand up an army of their own. */
 export function applyCrushRevolt(state: WorldState, cmd: CommandOf<"crushRevolt">): CommandResult {
   const nation = state.nations.get(cmd.nation);
@@ -155,8 +176,11 @@ export function applyCrushRevolt(state: WorldState, cmd: CommandOf<"crushRevolt"
 
   const region = claimedCells(state, nation, rebels);
   const war = startWar(state, nation, rebels, "reclaim", region);
-  // Only a pretender's realm shares its old rulers' culture (other rebels are another people, or a new one).
-  const why = rebels.culture === nation.culture ? " to put down the pretender" : " to crush the rebellion";
+  let why = rebels.culture === nation.culture ? " to put down the pretender" : " to crush the rebellion";
+  if (rebels.faithFounder) {
+    war.faithClaimant = rebels.faithFounder;
+    why = ` to retake the realm founded by ${rebels.faithFounder}`;
+  }
   const { pop, race } = state.state;
   const levy = region.reduce((sum, c) => sum + pop[c]! * traits(race[c]!).martial, 0) * SIM.REBEL_LEVY;
   rebels.reserve += levy;
