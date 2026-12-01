@@ -38,6 +38,10 @@ export const PLAYER_MOBILIZE_CHOICES = [0.25, 0.5, 0.8, 1];
 export const PLAY_LIST_MAX = 40;
 /** A press that moves further than this (screen pixels) is a drag, not a click on the map. */
 export const CLICK_SLOP = 4;
+/** The realm note that opens where you click a realm (UI-IDEAS item 9): its width, about its tallest height, and its distance from the mouse, in screen pixels. */
+export const REALM_POPUP_WIDTH = 250;
+export const REALM_POPUP_HEIGHT = 190;
+export const REALM_POPUP_GAP = 14;
 
 // --- Headlines on the map (SPEC §5.4o). See docs/PARAMS.md ("Headlines"). ---
 /** How long a headline stays on the map (real seconds), and how long its fade at the end takes. */

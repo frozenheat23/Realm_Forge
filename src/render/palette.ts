@@ -108,6 +108,13 @@ export const HIGHLIGHT_DIM = 0.2;
 export const VASSAL_BAND_WIDTH = 3;
 /** How solid that band is, 0..1. */
 export const VASSAL_BAND_ALPHA = 0.8;
+/** Across a vassal's land, diagonal hatching in its overlord's color shows the crown's reach: a line VASSAL_HATCH_WIDTH pixels wide every VASSAL_HATCH_SPACING pixels. */
+export const VASSAL_HATCH_SPACING = 7;
+export const VASSAL_HATCH_WIDTH = 2;
+/** How solid the hatching is, 0..1. */
+export const VASSAL_HATCH_ALPHA = 0.6;
+/** The hatching's sample in the layer bar's legend (a CSS background). */
+export const VASSAL_HATCH_LEGEND = "repeating-linear-gradient(135deg, #8fa9d6 0 2px, transparent 2px 5px)";
 /**
  * Tint per race in the Races map layer (SPEC §5.4b), indexed by RaceId (0 = nobody, unused).
  * Each is the middle of that race's family of realm colors (RACE_HUES in gen/params.ts): keep the two in step.
@@ -392,8 +399,10 @@ export const ATLAS_FRAME_WIDTH = 12;
 export const ATLAS_FRAME_CHECK = 50;
 export const ATLAS_TITLE_FONT = "34px 'IM Fell English SC', Georgia, serif";
 export const ATLAS_NOTE_FONT = "italic 16px 'IM Fell English', Georgia, serif";
+/** The year, the largest words in the title panel (SPEC §5.1b). */
+export const ATLAS_YEAR_FONT = "50px 'IM Fell English SC', Georgia, serif";
 /** Bundled with the game; the map redraws once they've loaded. */
-export const ATLAS_FONTS = [ATLAS_TITLE_FONT, ATLAS_NOTE_FONT, "italic 13px 'IM Fell English'"];
+export const ATLAS_FONTS = [ATLAS_TITLE_FONT, ATLAS_NOTE_FONT, ATLAS_YEAR_FONT, "italic 13px 'IM Fell English'"];
 /** Size of the castle on capitals and the spire on cities (1 = as drawn). */
 export const ATLAS_CASTLE_SCALE = 1.15;
 export const ATLAS_CITY_SCALE = 1.1;
@@ -448,7 +457,7 @@ export const FOCUS_HELD_SIZE = 5;
 export const FOCUS_EDGE = "rgba(30, 24, 18, 0.85)";
 // --- Ruler card (SPEC §5.4k): portrait in a parchment frame, its wax seal in the nation's color ---
 /** Card width on the page, in CSS pixels. It is drawn at 512 × 768 and shrunk, so it stays sharp. */
-export const RULER_CARD_WIDTH = 180;
+export const RULER_CARD_WIDTH = 150;
 /** Where the portrait shows through each frame, as shares of the frame: [left, top, right, bottom]. Measured by scripts/portraits.py. */
 export const RULER_CARD_OPENINGS = { ordinary: [0.076, 0.092, 0.926, 0.887], great: [0.119, 0.105, 0.881, 0.822] } as const;
 /** Each frame's nameplate (the great frame's is the scroll between its rolls), in the same shares. */

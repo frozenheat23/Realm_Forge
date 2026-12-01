@@ -816,7 +816,7 @@ A fourth side-panel tab: god commands that start or end wars (logged and saved, 
 
 ### 5.4k Ruler card
 
-A portrait card floats at the map's top right (`src/ui/rulerCard.ts`), toggled with key P. Hovering over a nation shows its ruler; unowned land hides it. When a great ruler rises, the card shows them and stays up for `RULER_CARD_SECONDS`, ignoring hover meanwhile.
+A portrait card sits at the top of the side panel (`src/ui/rulerCard.ts`), toggled with key P; it moved there from the map's top right on 2026-12-01 so it never covers the map. Beside it a note says whose realm it is, why the card is up ("A great ruler rises", "The realm falls"), and the realm's people, faith and land. With no card up, an empty dashed frame keeps its place, so the panel below doesn't jump. Hovering over a nation shows its ruler; unowned land hides it. When a great ruler rises, the card shows them and stays up for `RULER_CARD_SECONDS`, ignoring hover meanwhile.
 
 - **Portrait:** `public/portraits/{race}-{m|f}-{ordinary|conqueror|lawgiver|builder|prophet|schemer}.webp`, 48 files. Orcs and Dwarves have no women, so they always use `m`. `portraitPath()` in `src/ui/portraits.ts` picks the file, and a test checks every one exists.
 - **Frame:** `public/frames/ordinary.png` or `great.png`, aged parchment to match the map, drawn as they are. Only the wax seal at the top takes the nation's color: `{kind}-seal.png` is the seal alone in light grey, multiplied by the color. Text is dark ink in the map's IM Fell fonts. The portrait is clipped to the frame's opening (`RULER_CARD_OPENINGS`). Name, then dynasty and nation, go on the nameplate (`RULER_CARD_PLATES`).
@@ -1001,3 +1001,12 @@ Built 2026-11-28 from the brainstorm in [`STORY-IDEAS.md`](STORY-IDEAS.md) (tier
 - **Breakups** say how great the realm was: *"Thil, once 22% of the land, breaks apart; eight realms rise from its lands."* This and the screen's other news (empires proclaimed, peoples falling) now go into the log as well as the chronicle; like the chronicle, they are not kept in saves.
 - **Measured on two full-size worlds** (`world-validation-full-2` and `-3`, ten kingdoms): 213 and 310 named war lines in 1,000 years, 4–5 successors keeping a parent's name, 5 Schemers' victims, and the chronicle's ordinary deaths down from 65 of 151 lines to none.
 
+### 5.4v Layer bar, crown reach and realm card
+
+Built 2026-12-01 (tier B of [`UI-IDEAS.md`](UI-IDEAS.md), from mock-ups the user chose). Screen only; history is unchanged.
+
+- **The year** is the largest line of the parchment map's title panel (`ATLAS_YEAR_FONT`), under a small "A Chart of the Known World". The Classic map keeps its year at the top right.
+- **Layer bar** (`src/ui/layerBar.ts`), under the playback buttons: *Color by* Realms, Peoples, Faiths, Cultures (one at a time) and *Show* Armies, War effects, Alliances, Towns, Resources, Heatmap (cycles). Each button has its key; both run the same code (one table in `main.ts`), so they always agree. Under the buttons a legend explains what's on: the peoples' or faiths' colors, the heatmap's ramp, and the vassal hatching. "?" opens the full key list over the band. The hint line under the band now only says how to use the mouse.
+- **A crown's reach**: a vassal's land is hatched with diagonal lines in its overlord's color (`VASSAL_HATCH_*`), inside the band along its borders, so a crown's share (which counts its vassals) matches what the map shows.
+- **Realm card** (`src/ui/realmCard.ts`): click a realm for a small parchment note beside the mouse (title, ruler and year of reign, people and faith, land, overlord, wars), kept up to date each year; Escape, × or clicking the sea closes it. "More in the side panel" opens the **Realm** tab: also its stability, share of other peoples, vassals, allies, every war it leads, and when it was founded (and fell). `realmFacts` is pure and tested. Playing, a click still picks your war target too.
+- **Ruler card** moved into the side panel (§5.4k).

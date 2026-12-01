@@ -12,8 +12,31 @@
       /* The map is sized by fitMap() in main.ts; the ruler card floats over its right edge, just below the year counter. */
       .map-area { min-width: 0; }
       .map-box { position: relative; width: fit-content; margin: 0 auto; }
-      #ruler-card { position: absolute; top: 9%; right: 12px; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
+      /* The ruler card sits at the top of the side panel, so it never covers the map (UI-IDEAS item 8). The slot keeps its height when the card is down. */
+      #ruler-slot { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px 8px; min-height: 225px; border-bottom: 1px solid #2c3340; }
+      #ruler-card { flex: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6)); }
+      /* With no card up, an empty dashed frame keeps its place. */
+      #ruler-card[hidden] { display: block; outline: 1px dashed #3a4252; border-radius: 6px; }
+      #ruler-card[hidden] canvas { visibility: hidden; }
       #ruler-card canvas { display: block; height: auto; }
+      #ruler-note { font: 13px/1.5 system-ui, sans-serif; color: #b9b3a5; padding-top: 4px; }
+      #ruler-note .note-head { font: 16px/1.3 Georgia, serif; color: #f2e6c0; margin-bottom: 4px; }
+      #ruler-note .note-moment { font: italic 13px Georgia, serif; color: #c9b26b; margin-bottom: 2px; }
+      /* The realm card (ui/realmCard.ts): a note on the map where you clicked, and the Realm tab. */
+      #realm-popup { position: absolute; z-index: 4; box-sizing: border-box; padding: 8px 10px; background: rgba(243, 231, 198, 0.97); border: 1px solid #2a1c10; border-radius: 3px; color: #2a1c10; font: 12.5px/1.45 Georgia, serif; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+      .realm-popup-title { font-size: 15px; margin-right: 18px; }
+      .realm-close { position: absolute; top: 2px; right: 4px; background: none; border: none; color: #2a1c10; font-size: 16px; padding: 0 4px; }
+      .realm-close:hover, .realm-more:hover { background: rgba(42, 28, 16, 0.1); }
+      .realm-more { margin-top: 5px; background: none; border: none; padding: 0; color: #6a5a40; font: 11.5px system-ui, sans-serif; }
+      .realm-sheet { padding: 10px 12px; font: 13px/1.5 system-ui, sans-serif; color: #d8d2c4; }
+      .realm-head { display: flex; align-items: center; gap: 8px; }
+      .realm-seal { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #c9b26b; flex: none; }
+      .realm-title { font: 18px Georgia, serif; color: #f2e6c0; }
+      .realm-sub { color: #b9b3a5; }
+      .realm-part { border-top: 1px solid #2c3340; margin-top: 8px; padding-top: 6px; }
+      .realm-key { color: #8e887a; }
+      .realm-meter { height: 6px; background: #2a303c; border-radius: 3px; margin: 3px 0 6px; overflow: hidden; }
+      .realm-meter i { display: block; height: 100%; }
       /* The versus screen (ui/versus.ts): two ruler cards and the outcome. main.ts places it below the map, or over it when there's no room. */
       #versus { position: fixed; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
       #versus canvas { display: block; height: auto; }
@@ -27,6 +50,16 @@
       #map.dragging { cursor: grabbing; }
       .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; }
       .bar .spacer { flex: 1; }
+      /* Map layer buttons and their legend (ui/layerBar.ts). */
+      #layer-bar { position: relative; padding: 0 12px 6px; font: 12px/1.4 system-ui, sans-serif; color: #b9b3a5; }
+      .layer-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+      .layer-row button { font-size: 12px; padding: 2px 8px; }
+      .layer-group { margin: 0 2px 0 8px; color: #8e887a; }
+      .layer-group:first-child { margin-left: 0; }
+      .layer-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; min-height: 1.4em; }
+      .layer-legend i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+      /* Floats over the band below, so opening it doesn't squeeze the band away. */
+      .layer-keys { position: absolute; z-index: 3; left: 12px; right: 12px; top: 100%; padding: 6px 10px; background: #1c212b; border: 1px solid #3a4252; border-radius: 4px; color: #b9b3a5; }
       button, .bar input[type="text"], .bar select {
         font: 13px system-ui, sans-serif; padding: 5px 12px; border-radius: 4px;
         border: 1px solid #4a5160; background: #232a35; color: #e8e2d4;
@@ -97,7 +130,7 @@
       /* Side panel (M16 War Room): beside the map on wide screens, below it on narrow ones. */
       #panel { border-top: 1px solid #2c3340; display: flex; flex-direction: column; }
       .tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid #2c3340; }
-      .tabs button { border-radius: 4px 4px 0 0; border-bottom: none; }
+      .tabs button { border-radius: 4px 4px 0 0; border-bottom: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
       .tab { display: none; height: 420px; overflow-y: auto; }
       .tab.shown { display: block; }
       #tab-log.shown { display: flex; flex-direction: column; }
@@ -175,21 +208,27 @@
         <div class="map-area" id="map-area">
           <div class="map-box">
             <canvas id="map"></canvas>
-            <div id="ruler-card" hidden></div>
             <div id="versus" hidden></div>
+            <div id="realm-popup" hidden></div>
           </div>
         </div>
         <div id="bar" class="bar"></div>
+        <div id="layer-bar"></div>
         <div id="band"></div>
-        <div id="info">Hover the map to inspect a cell and see its ruler · wheel or double-click to zoom, drag to move, 0 whole map · Space play/pause · → step · C cells · N nations · R races · A alliances · M resources · T towns · H heatmaps · E effects · W armies · P ruler card · V 3D map · click an event to highlight it, or a war to follow it</div>
+        <div id="info">Hover the map to inspect a land · click a realm for its card · wheel or double-click to zoom, drag to move · click an event to highlight it, or a war to follow it</div>
         <details id="settings"><summary>Settings</summary></details>
       </main>
       <aside id="panel">
+        <div id="ruler-slot">
+          <div id="ruler-card" hidden></div>
+          <div id="ruler-note"></div>
+        </div>
         <nav class="tabs">
           <button data-tab="wars">Wars</button>
           <button data-tab="past">Past wars</button>
           <button data-tab="log">Log</button>
           <button data-tab="sandbox" title="God powers over wars, and the odds of what happens next">Sandbox</button>
+          <button data-tab="realm" title="The realm you last clicked on the map">Realm</button>
           <button data-tab="play" title="Play as a nation">Play</button>
         </nav>
         <section id="tab-wars" class="tab"></section>
@@ -199,6 +238,7 @@
           <div id="log"></div>
         </section>
         <section id="tab-sandbox" class="tab"></section>
+        <section id="tab-realm" class="tab"></section>
         <section id="tab-play" class="tab"></section>
       </aside>
     </div>

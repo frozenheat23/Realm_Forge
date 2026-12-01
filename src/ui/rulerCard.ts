@@ -133,7 +133,11 @@ export function burnCanvas(g: CanvasRenderingContext2D, name: string, stillMine:
   requestAnimationFrame(step);
 }
 
-export function createRulerCard(container: HTMLElement): RulerCard {
+/** Why a card is up: the mouse is over the realm, a great ruler rose, or the realm fell. */
+export type CardMoment = "hover" | "rise" | "fall";
+
+/** `onShow` hears which ruler the card shows and why, or null when it goes down (the side panel writes a note beside it). */
+export function createRulerCard(container: HTMLElement, onShow: (nation: Nation | null, moment: CardMoment) => void = () => {}): RulerCard {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -147,13 +151,20 @@ export function createRulerCard(container: HTMLElement): RulerCard {
   let drawId = 0;
 
   /** Draws the nation's card. Resolves to false if a newer card took its place while images loaded. */
-  async function draw(nation: Nation): Promise<boolean> {
+  async function draw(nation: Nation, moment: CardMoment): Promise<boolean> {
     const id = ++drawId;
     const paint = await prepareCard(nation);
     if (id !== drawId) return false;
     paint(g);
     container.hidden = !enabled;
+    if (enabled) onShow(nation, moment);
     return true;
+  }
+
+  /** Takes the card down. */
+  function hide(): void {
+    container.hidden = true;
+    onShow(null, "hover");
   }
 
   // While a card burns, the next fall and the next rise wait; only the latest of each is kept.
@@ -166,18 +177,18 @@ export function createRulerCard(container: HTMLElement): RulerCard {
     burningUntil = performance.now() + RULER_CARD_BURN_SECONDS * 1000;
     holdUntil = performance.now() + RULER_CARD_FALL_SECONDS * 1000;
     setTimeout(showWaiting, RULER_CARD_BURN_SECONDS * 1000);
-    if (!(await draw(nation)) || !enabled) return;
+    if (!(await draw(nation, "fall")) || !enabled) return;
     const id = drawId;
     burnCanvas(g, nation.name, () => id === drawId);
     setTimeout(() => {
-      if (id === drawId) container.hidden = true;
+      if (id === drawId) hide();
     }, RULER_CARD_FALL_SECONDS * 1000);
   }
 
   /** A great ruler who rose: the card stays up a while. */
   function rise(nation: Nation): void {
     holdUntil = performance.now() + RULER_CARD_SECONDS * 1000;
-    void draw(nation);
+    void draw(nation, "rise");
   }
 
   /** After a burn: the fall that waited burns next, else the rise that waited is shown (if it still reigns). */
@@ -202,10 +213,10 @@ export function createRulerCard(container: HTMLElement): RulerCard {
       if (performance.now() < holdUntil) return;
       if (!nation) {
         drawId++; // cancel any image still loading
-        container.hidden = true;
+        hide();
         return;
       }
-      void draw(nation);
+      void draw(nation, "hover");
     },
     announce(nation) {
       if (burning()) nextRise = nation;
@@ -217,7 +228,7 @@ export function createRulerCard(container: HTMLElement): RulerCard {
     },
     toggle() {
       enabled = !enabled;
-      if (!enabled) container.hidden = true;
+      if (!enabled) hide();
     },
   };
 }

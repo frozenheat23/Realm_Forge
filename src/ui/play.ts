@@ -110,7 +110,7 @@ function peopleShare(nation: Nation, foreignShare: number): string {
 }
 
 /** "Conqueror" for a great ruler's type. */
-function greatName(nation: Nation): string | null {
+export function greatName(nation: Nation): string | null {
   const type = nation.ruler.great;
   return type === undefined ? null : (Object.entries(RulerType).find(([, id]) => id === type)?.[0] ?? null);
 }

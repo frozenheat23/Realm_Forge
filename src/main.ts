@@ -5,7 +5,9 @@ import "@fontsource/im-fell-english/400.css";
 import "@fontsource/im-fell-english/400-italic.css";
 import "@fontsource/im-fell-english-sc/400.css";
 import { createRng } from "./core/rng";
-import type { NationId, SimEvent, WorldState } from "./core/types";
+import type { FaithKind, Nation, NationId, SimEvent, WorldState } from "./core/types";
+import { FAITHS, RACES } from "./gen/params";
+import { PLAYABLE_RACES } from "./gen/races";
 
 import { drawAlliances } from "./render/alliances";
 import { drawArmies } from "./render/armies";
@@ -22,7 +24,8 @@ import { drawLabels, planNameLabels } from "./render/labels";
 import { markScale, zoomOf } from "./render/marks";
 import { createSeams } from "./render/seams";
 import { createTitles, rankNews } from "./render/titles";
-import { ATLAS_FONTS, LOOK_ATLAS, LOOK_STANDARD } from "./render/palette";
+import { ATLAS_FONTS, FAITH_COLORS, HEAT_RAMP, LOOK_ATLAS, LOOK_STANDARD, RACE_COLORS, VASSAL_HATCH_LEGEND } from "./render/palette";
+import { createLayerBar, type LayerButton, type LegendItem } from "./ui/layerBar";
 import { createNationOverlay, type NationOverlay, type OverlayTint } from "./render/overlay";
 import { drawResources } from "./render/resources";
 import { drawSettlements } from "./render/settlements";
@@ -35,14 +38,15 @@ import type { ReliefView } from "./render3d/relief";
 import { fromSnapshot, type Snapshot } from "./sim/snapshot";
 import { createWorld, startFromText, startToText } from "./sim/start";
 import { tick } from "./sim/tick";
-import { FOLLOW_SPEED, FOLLOW_ZOOM_MAX, CLICK_SLOP, HIGHLIGHT_SECONDS, MAP_BESIDE_WIDTH, MAX_ZOOM, SIM_YEARS, ZOOM_SHARP_DELAY } from "./ui/config";
+import { FOLLOW_SPEED, FOLLOW_ZOOM_MAX, CLICK_SLOP, REALM_POPUP_GAP, REALM_POPUP_HEIGHT, REALM_POPUP_WIDTH, HIGHLIGHT_SECONDS, MAP_BESIDE_WIDTH, MAX_ZOOM, SIM_YEARS, ZOOM_SHARP_DELAY } from "./ui/config";
 import { createControls, makeButton } from "./ui/controls";
 import { cellAtPoint, cellUnderMouse, onKey, showCellOnHover, type CellFinder } from "./ui/debugInfo";
 import { dispatchesFor, watchRealm } from "./ui/dispatches";
 import { createEventLog } from "./ui/eventLog";
 import { createRecorder, pickSnapshot, saveSnapshot } from "./ui/files";
 import { createHeadlines, headlineText, type ExtraNews } from "./ui/headlines";
-import { createRulerCard } from "./ui/rulerCard";
+import { createRealmTab, landText, percentText, realmFacts, realmPopup, type RealmContext } from "./ui/realmCard";
+import { createRulerCard, type CardMoment } from "./ui/rulerCard";
 import { createVersus, pickDuel } from "./ui/versus";
 import { createPeoplesWatch, peopleExtra } from "./ui/peoples";
 import { createWorldBand } from "./ui/worldBand";
@@ -434,7 +438,49 @@ const playTab = createPlayTab(element("#tab-play"), {
   follow: (war) => follow(war),
   resume: () => controls.play(),
 });
+// The realm card (UI-IDEAS item 9): a note on the map where you click, and the full card in the Realm tab.
+const realmContext: RealmContext = { land: landCells, rankOf: titles.rankOf, peakOf: headlines.peakOf };
+const factsOf = (current: WorldState, id: NationId) => realmFacts(current, id, realmContext);
+const realmTab = createRealmTab(element("#tab-realm"), factsOf);
+const popupBox = element("#realm-popup");
+/** The realm whose note is open on the map, and where (pixels inside the map box). */
+let popup: { id: NationId; x: number; y: number } | null = null;
+function drawPopup(): void {
+  const facts = popup && factsOf(state, popup.id);
+  if (!popup || !facts) {
+    popupBox.hidden = true;
+    return;
+  }
+  const { id } = popup;
+  popupBox.replaceChildren(realmPopup(facts, () => {
+    realmTab.show(id, state);
+    warRoom.showTab("realm");
+  }, closePopup));
+  popupBox.style.width = `${REALM_POPUP_WIDTH}px`;
+  popupBox.style.left = `${popup.x}px`;
+  popupBox.style.top = `${popup.y}px`;
+  popupBox.hidden = false;
+}
+function closePopup(): void {
+  popup = null;
+  drawPopup();
+}
+onKey("escape", closePopup);
+/** Opens realm `id`'s note beside the mouse, kept inside the map box. */
+function openPopup(id: NationId, event: MouseEvent): void {
+  const box = popupBox.parentElement!.getBoundingClientRect();
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  const gap = REALM_POPUP_GAP;
+  popup = {
+    id,
+    x: x + gap + REALM_POPUP_WIDTH < box.width ? x + gap : Math.max(0, x - gap - REALM_POPUP_WIDTH),
+    y: Math.max(0, Math.min(y - gap, box.height - REALM_POPUP_HEIGHT)),
+  };
+  drawPopup();
+}
 const warRoom = createWarRoom(panel, () => followed, follow, {
+  realm: realmTab,
   sandbox: { update: sandbox.update, opened: () => controls.pause() },
   // Opening it pauses only to choose a nation; a player keeps it open while time runs.
   play: { update: playTab.update, opened: () => state.player === undefined && controls.pause() },
@@ -488,7 +534,30 @@ const simRng = createRng(seed).fork("sim");
 let yearStart = 0;
 
 // Hover a nation to see its ruler; a great ruler's rise shows on its own.
-const rulerCard = createRulerCard(rulerCardBox);
+const rulerNote = element("#ruler-note");
+const RULER_NOTE_EMPTY = "Hover a realm to see its ruler; click it for its card.";
+rulerNote.textContent = RULER_NOTE_EMPTY;
+/** The words beside the ruler card at the top of the side panel: whose realm it is, and why the card is up. */
+function writeRulerNote(nation: Nation | null, moment: CardMoment): void {
+  const facts = nation && factsOf(state, nation.id);
+  if (!facts) {
+    rulerNote.textContent = RULER_NOTE_EMPTY;
+    return;
+  }
+  const line = (className: string, text: string) => {
+    const div = document.createElement("div");
+    div.className = className;
+    div.textContent = text;
+    return div;
+  };
+  const lines: HTMLElement[] = [];
+  if (moment === "rise") lines.push(line("note-moment", "A great ruler rises"));
+  if (moment === "fall") lines.push(line("note-moment", "The realm falls"));
+  lines.push(line("note-head", facts.title), line("", facts.ruler), line("", facts.people));
+  lines.push(line("", facts.alive ? landText(facts) : `At its height ${percentText(facts.peak)} of the land. ${facts.history}`));
+  rulerNote.replaceChildren(...lines);
+}
+const rulerCard = createRulerCard(rulerCardBox, writeRulerNote);
 // The versus screen measures the page when it opens: the map shown, and where the controls below it end.
 const versus = createVersus(
   element("#versus"),
@@ -526,6 +595,7 @@ function advanceYear(): void {
   const greatNews = headlines.noteYear(state, events, performance.now(), extra);
   if (greatNews) worldBand.addNews(greatNews);
   watchFollowed();
+  if (popup) drawPopup(); // the realm note on the map keeps up with the year
   // Playing (M20): pause on what happened to your realm, and say what it was.
   const news = dispatchesFor(state, events, realmBefore).filter((d) => playTab.wants(d.kind));
   if (news.length > 0) {
@@ -727,43 +797,69 @@ function toggleTint(layer: "races" | "cultures" | "faiths"): void {
   redrawNations();
   draw();
 }
-onKey("r", () => toggleTint("races"));
-onKey("k", () => toggleTint("cultures"));
-onKey("f", () => toggleTint("faiths"));
-// H: no heatmap → each heatmap in turn → none again.
-onKey("h", () => {
-  const next = heat === null ? 0 : HEAT_KINDS.indexOf(heat) + 1;
-  heat = HEAT_KINDS[next] ?? null;
-  redrawNations();
-  draw();
-});
-onKey("e", () => {
-  layers.effects = !layers.effects;
-  if (layers.effects) effects.refresh(state);
-  present(performance.now());
-});
-onKey("w", () => {
-  layers.armies = !layers.armies;
-  present(performance.now());
-});
-onKey("t", () => {
-  layers.settlements = !layers.settlements;
-  draw();
-});
-onKey("m", () => {
-  layers.resources = !layers.resources;
-  draw();
-});
-onKey("a", () => {
-  layers.alliances = !layers.alliances;
-  draw();
-});
+// The layer bar (UI-IDEAS item 6): each button and its key do the same thing.
+const HEAT_NAMES: Record<HeatKind, string> = { unrest: "Unrest", control: "Control", devastation: "Devastation", development: "Development" };
+const colorByButtons: LayerButton[] = [
+  { label: "Realms", key: "n", title: "Each realm in its own color; N alone hides them", isOn: () => layers.nations && overlayTint() === "nation", toggle: () => {
+    if (overlayTint() !== "nation") layers.races = layers.cultures = layers.faiths = false;
+    else layers.nations = !layers.nations;
+    redrawNations();
+    draw();
+  } },
+  { label: "Peoples", key: "r", title: "Land tinted by the people who live there", isOn: () => layers.races, toggle: () => toggleTint("races") },
+  { label: "Faiths", key: "f", title: "Land tinted by faith", isOn: () => layers.faiths, toggle: () => toggleTint("faiths") },
+  { label: "Cultures", key: "k", title: "Land tinted by culture", isOn: () => layers.cultures, toggle: () => toggleTint("cultures") },
+];
+const showButtons: LayerButton[] = [
+  { label: "Armies", key: "w", title: "Army camps and marches", isOn: () => layers.armies, toggle: () => {
+    layers.armies = !layers.armies;
+    present(performance.now());
+  } },
+  { label: "War effects", key: "e", title: "War fronts, battles, smoke and unrest", isOn: () => layers.effects, toggle: () => {
+    layers.effects = !layers.effects;
+    if (layers.effects) effects.refresh(state);
+    present(performance.now());
+  } },
+  { label: "Alliances", key: "a", title: "Lines between allied capitals", isOn: () => layers.alliances, toggle: () => {
+    layers.alliances = !layers.alliances;
+    draw();
+  } },
+  { label: "Towns", key: "t", title: "Towns and cities", isOn: () => layers.settlements, toggle: () => {
+    layers.settlements = !layers.settlements;
+    draw();
+  } },
+  { label: "Resources", key: "m", title: "Gold, timber, iron and other deposits", isOn: () => layers.resources, toggle: () => {
+    layers.resources = !layers.resources;
+    draw();
+  } },
+  // H: no heatmap → each heatmap in turn → none again.
+  { label: "Heatmap", key: "h", title: "Unrest, control, devastation or development, in turn", isOn: () => heat !== null, toggle: () => {
+    const next = heat === null ? 0 : HEAT_KINDS.indexOf(heat) + 1;
+    heat = HEAT_KINDS[next] ?? null;
+    redrawNations();
+    draw();
+  } },
+];
+/** What the legend under the layer bar shows for the layers that are on. */
+function layerLegend(): LegendItem[] {
+  const items: LegendItem[] = [];
+  if (layers.races) for (const race of PLAYABLE_RACES) items.push({ label: RACES[race].plural, swatch: RACE_COLORS[race]! });
+  if (layers.faiths) for (const faith of Object.keys(FAITHS).map(Number) as FaithKind[]) items.push({ label: FAITHS[faith].name.replace(/^the /, ""), swatch: FAITH_COLORS[faith]! });
+  if (layers.cultures) items.push({ label: "Each culture in the color of the realm it began in", swatch: "transparent" });
+  if (layers.nations && overlayTint() === "nation") items.push({ label: "Hatched: a vassal's land, in its overlord's color", swatch: VASSAL_HATCH_LEGEND });
+  if (heat) items.push({ label: `${HEAT_NAMES[heat]}: low → high`, swatch: `linear-gradient(90deg, ${HEAT_RAMP.map((stop) => stop.color).join(", ")})` });
+  return items;
+}
+const KEYS_TEXT = "Keys: Space play/pause · → step a year · + − 0 zoom (or wheel, double-click, drag) · N realms · R peoples · F faiths · K cultures · W armies · E war effects · A alliances · T towns · M resources · H heatmaps · C cell outlines and numbers · P ruler card · V 3D map";
+const layerBar = createLayerBar(element("#layer-bar"), colorByButtons, showButtons, layerLegend, KEYS_TEXT);
+for (const button of [...colorByButtons, ...showButtons]) {
+  onKey(button.key, () => {
+    button.toggle();
+    layerBar.refresh();
+  });
+}
 onKey("c", () => {
   layers.cells = !layers.cells;
-  draw();
-});
-onKey("n", () => {
-  layers.nations = !layers.nations;
   draw();
 });
 onKey("p", () => rulerCard.toggle());
@@ -780,14 +876,20 @@ function attachMapMouse(target: HTMLCanvasElement, cellAt: CellFinder): void {
     rulerCard.hover((cell && state.nations.get(state.state.owner[cell.id]!)) ?? null);
   });
   target.addEventListener("mouseleave", () => rulerCard.hover(null));
-  // Playing (M20): click a realm to pick it as your war target. A drag to move the map isn't a click.
+  // Click a realm for its card; playing (M20), it's also your war target. A drag to move the map isn't a click.
   let pressedAt: [number, number] = [0, 0];
   target.addEventListener("mousedown", (event) => (pressedAt = [event.clientX, event.clientY]));
   target.addEventListener("click", (event) => {
-    if (!state.player || Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > CLICK_SLOP) return;
+    if (Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > CLICK_SLOP) return;
     const cell = cellAt(event);
     const owner = cell ? state.state.owner[cell.id]! : 0;
-    if (owner === 0) return;
+    if (owner === 0) {
+      closePopup();
+      return;
+    }
+    openPopup(owner, event);
+    realmTab.show(owner, state);
+    if (!state.player) return;
     warRoom.showTab("play");
     playTab.pickTarget(owner);
   });

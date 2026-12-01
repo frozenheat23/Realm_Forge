@@ -656,6 +656,7 @@ An old chart: aged paper, pale sea, thin ink outlines, drawn terrain symbols. Co
 | `LOOK_ATLAS.tintShare` | 0.22 | 0–0.7 | How far realm colors lean toward sepia | Calmer, realms look alike | Brighter colors |
 | `LOOK_ATLAS.borderAlpha` | 0.88 | 0.3–1 | Darkness of border lines | Crisper | Softer |
 | `playedBorderWidth`, `playedBorder` | 3, ink (gold `#f3dd90` on the classic maps) | 1–5 | The played realm's border (M20): width in pixels and color, in `LOOK_ATLAS` and `LOOK_STANDARD`. Keep ≤ 5, or redraws can miss it | Bolder outline | Like any other border |
+| `ATLAS_YEAR_FONT` | 50 px IM Fell English SC | 30–60 px | The year in the title panel, its largest words (SPEC §5.4v) | Easier to read | Quieter |
 | `ATLAS_HILL_CHANCE` | 0.3 | 0–1 | Share of hill cells with a symbol | Busier | Calmer |
 | `ATLAS_FOREST_CHANCE` | 0.3 | 0–1 | Share of forest cells with trees | Busier | Calmer |
 | `ATLAS_PEAK_SIZE` | 13 | 8–20 | Mountain symbol size in pixels | Taller peaks | Smaller peaks |
@@ -701,6 +702,8 @@ Flat biome colors on the low bands, rock/snow colors on high bands, 3-tone shadi
 | `HIGHLIGHT_DIM` | 0.2 | 0–0.6 | How faded other nations get when you click an event | Others stay visible | Only the highlighted nations show |
 | `VASSAL_BAND_WIDTH` | 3 | 0–6 | Width in pixels of the band inside a vassal's borders, in its overlord's color | Crowns read as blocks | Vassals look independent (0) |
 | `VASSAL_BAND_ALPHA` | 0.8 | 0.3–1 | How solid that band is | Bold | Faint |
+| `VASSAL_HATCH_SPACING`, `VASSAL_HATCH_WIDTH` | 7, 2 | 4–14, 1–4 | Diagonal hatching across a vassal's land, in its overlord's color: a line this many pixels wide every so many pixels (SPEC §5.4v) | Sparser / bolder lines | Denser / finer lines |
+| `VASSAL_HATCH_ALPHA` | 0.6 | 0.2–1 | How solid the hatching is (`VASSAL_HATCH_LEGEND` is its sample in the layer bar's legend) | A crown's reach stands out | Vassals look independent |
 | `CAPITAL_RADIUS` | 3 | 2–6 | Capital dot size (pixels) | Bigger dots | Smaller dots |
 | `RACE_COLORS` | Humans #2f64da, Light Elves #2fda61, Dark Elves #7d2fda, Dwarves #dab52f, Orcs #da492f | — | Tint per race in the **Races** map layer: the middle of each race's `RACE_HUES` family, so both views agree | — | — |
 | `ALLIANCE_COLOR` / `ALLIANCE_OUTLINE` | light cream / dark brown, see code | — | Dashed line between allied capitals and its outline | — | — |
@@ -755,7 +758,7 @@ Animated layer (key E). Visual only: changing these never changes history. Times
 
 | Parameter | Default | Range | What it controls | Up ↑ | Down ↓ |
 |---|---|---|---|---|---|
-| `RULER_CARD_WIDTH` | 180 | 120–300 | Card width on screen (pixels) | Big, covers more map | Small, harder to see the face |
+| `RULER_CARD_WIDTH` | 150 | 120–200 | Card width at the top of the side panel (pixels) | Big, pushes the wars list down | Small, harder to see the face |
 | `RULER_CARD_OPENINGS` | see file | — | Where the portrait shows inside each frame | — | — |
 | `RULER_CARD_PLATES` | see file | — | Where the name is written on each frame's nameplate | — | — |
 | `RULER_CARD_NAME_FONT` / `RULER_CARD_SUB_FONT` | 28px IM Fell English SC / italic 20px IM Fell English | — | Name and dynasty fonts (shrunk to fit if too long) | — | — |
@@ -883,7 +886,8 @@ Standings and chronicle (SPEC §5.4q), in `src/ui/config.ts`.
 | `MARK_ZOOM_GROWTH` | 0.5 | 0–1 | Zoomed in, markers, names, rivers, terrain symbols and inked lines grow on screen as zoom ^ this (×2 at 4×). 1 = they grow with the map; 0 = they stay the same size (`render/palette.ts`) |
 | `PLAYER_MOBILIZE_CHOICES` | [0.25, 0.5, 0.8, 1] | — | The Play tab's "Raise for a new war" choices, as shares of the reserve (`src/ui/config.ts`); the current policy is listed too if it isn't one of them |
 | `MAP_BESIDE_WIDTH` | 900 | 700–1600 | From this window width (px) up, the side panel sits beside the map and the map shrinks to fit the window's height, so it's all one page. Must match the `@media` rule in `index.html` |
-| `CLICK_SLOP` | 4 | 2–10 | A press on the map that moves further than this (screen pixels) is a drag, not a click picking a war target |
+| `CLICK_SLOP` | 4 | 2–10 | A press on the map that moves further than this (screen pixels) is a drag, not a click on a realm |
+| `REALM_POPUP_WIDTH`, `REALM_POPUP_HEIGHT`, `REALM_POPUP_GAP` | 250, 190, 14 | — | The realm note that opens where you click a realm (SPEC §5.4v): its width, about its tallest height (to keep it inside the map), and its distance from the mouse, in screen pixels |
 | `PLAY_LIST_MAX` | 40 | 10–200 | Most realms listed when choosing a nation to play, largest first |
 | `ODDS_RUNS` | 20 | 5–100 | Futures the Sandbox's odds run (`src/sim/params.ts`, not in Settings or saves). More = finer percentages, but slower (~1.5 s each in the browser) |
 | `ODDS_YEARS` | 50 | 1–500 | Years each future runs by default; the tab's Years box can change it per run |

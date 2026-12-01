@@ -5,7 +5,7 @@ import type { CellId, NationId, WorldState } from "../core/types";
 import { hexToRgb, lookTint, scaleRgb, type Rgb } from "./color";
 import type { CellPixels } from "./displayCells";
 import { pairKey } from "../sim/war";
-import { BORDER_DARKEN, FAITH_COLORS, HIGHLIGHT_DIM, LOOK_STANDARD, RACE_COLORS, VASSAL_BAND_ALPHA, VASSAL_BAND_WIDTH, type MapLook } from "./palette";
+import { BORDER_DARKEN, FAITH_COLORS, HIGHLIGHT_DIM, LOOK_STANDARD, RACE_COLORS, VASSAL_BAND_ALPHA, VASSAL_BAND_WIDTH, VASSAL_HATCH_ALPHA, VASSAL_HATCH_SPACING, VASSAL_HATCH_WIDTH, type MapLook } from "./palette";
 
 /** Packs a color and alpha into one 32-bit number, the way ImageData stores a pixel. */
 function packPixel(rgb: Rgb, alpha: number): number {
@@ -79,6 +79,8 @@ export function createNationOverlay(world: Pick<GeneratedWorld, "width" | "heigh
     const border = new Uint32Array(maxId + 1);
     // A vassal's band, in its overlord's color (0 = not a vassal).
     const band = new Uint32Array(maxId + 1);
+    // And the hatching across its land, also in its overlord's color.
+    const hatch = new Uint32Array(maxId + 1);
     const overlords = new Map<NationId, NationId>();
     const fillAlpha = Math.round(look.overlayAlpha * 255);
     const edgeAlpha = Math.round(look.overlayEdgeAlpha * 255);
@@ -93,6 +95,7 @@ export function createNationOverlay(world: Pick<GeneratedWorld, "width" | "heigh
       const overlord = nation.alive && nation.overlord !== undefined ? state.nations.get(nation.overlord) : undefined;
       if (overlord?.alive) {
         band[nation.id] = packPixel(tinted(overlord.color), Math.round(VASSAL_BAND_ALPHA * 255 * fade));
+        hatch[nation.id] = packPixel(tinted(overlord.color), Math.round(VASSAL_HATCH_ALPHA * 255 * fade));
         overlords.set(nation.id, overlord.id);
       }
     }
@@ -162,6 +165,7 @@ export function createNationOverlay(world: Pick<GeneratedWorld, "width" | "heigh
           : tint === "culture" ? fill[culture[cell]!]!
           : tint === "faith" ? faithFill[faith[cell]!]!
           : band[me] !== 0 && nearOtherLand(me, i, x, y, VASSAL_BAND_WIDTH) ? band[me]!
+          : band[me] !== 0 && (x + y) % VASSAL_HATCH_SPACING < VASSAL_HATCH_WIDTH ? hatch[me]!
           : edge > 0 && nearAnotherRealm(me, i, x, y) ? edgeFill[me]!
           : fill[me]!;
         pixels[i] = nearEnemy2 ? warFront : inside;

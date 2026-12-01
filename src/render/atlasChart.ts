@@ -18,6 +18,7 @@ import {
   ATLAS_SAILING_RAYS,
   ATLAS_SAILING_RED,
   ATLAS_TITLE_FONT,
+  ATLAS_YEAR_FONT,
   CASTLE_WALL,
 } from "./palette";
 import { distanceToCoast } from "./terrainCel";
@@ -215,13 +216,13 @@ export function drawTitlePanel(ctx: CanvasRenderingContext2D, chart: AtlasChart,
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = ATLAS_NOTE_FONT;
-  ctx.fillText("A Chart of", middle, y + 38);
-  ctx.font = ATLAS_TITLE_FONT;
+  ctx.fillText("A Chart of the Known World", middle, y + 36);
+  // The year is the most important number on screen, so it is the largest.
+  ctx.font = ATLAS_YEAR_FONT;
   ctx.letterSpacing = "1px";
-  ctx.fillText("The Known World", middle, y + 73);
+  ctx.fillText(`Year ${year}`, middle, y + 82);
   ctx.letterSpacing = "0px";
   ctx.font = ATLAS_NOTE_FONT;
-  ctx.fillText(`in the Year ${year}`, middle, y + 108);
   if (heatmap) ctx.fillText(`Heatmap: ${heatmap} (low → high)`, middle, y + 127);
   ctx.restore();
 }

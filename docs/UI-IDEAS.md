@@ -27,12 +27,12 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 3. Hover line: back to the key list when the mouse leaves the map. Unrest and devastation read as percentages; the raw numbers (development, moisture, capacity, pop, rival's opinion…) show only with the cells layer on (key C). A Holy See is named.
 4. Title-change line: "Elothe shrinks from a High Court to a Court."
 
-**B. The important things are hard to find** (mock-ups first)
-5. A large year counter beside the playback buttons.
-6. A row of layer buttons (Realms, Peoples, Faiths, Unrest, Alliances, Resources…) with a small legend for the active layer, instead of the hint line. Keys still work; a "?" opens the key list.
-7. A crown's reach on the map: vassal land hatched or outlined in its overlord's color.
-8. Ruler card and versus cards: dock them in a corner, or fade them out after a few seconds and when paused.
-9. Click a realm to open a realm card in the side panel: ruler, people, faith (Holy See or crown), overlord and vassals, stability, current wars, share of the land now and at its peak.
+**B. The important things are hard to find** (built 2026-12-01 from mock-ups, SPEC §5.4v; the user's pick in brackets)
+5. A large year [in the map's title panel, not the playback bar].
+6. A row of layer buttons with a small legend for what's on, instead of the hint line. Keys still work; a "?" opens the key list [a "Color by / Show" row].
+7. A crown's reach on the map [vassal land hatched in its overlord's color, not ringed].
+8. Ruler card [moved into the side panel, with a note beside it; not docked small or faded]. The versus screen is unchanged: it already sits below the map when there's room.
+9. Click a realm for its card [both: a note on the map and a Realm tab in the side panel].
 
 **C. Layout** (mock-ups first)
 10. A Faiths column beside Peoples: each faith's share of all people and its realms.
