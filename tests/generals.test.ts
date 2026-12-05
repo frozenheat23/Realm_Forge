@@ -90,7 +90,7 @@ describe("peace offers", () => {
     war.battleScore = SIM.WIN_SCORE * 2;
     const [event] = endWars(state, () => eager);
     expect(state.wars).toHaveLength(0);
-    expect(event!.text).toContain("Nation2 sues for peace and cedes 1 province to Nation1");
+    expect(event!.text).toContain("Nation2 sues for peace and cedes 1 land cell to Nation1");
     expect(state.state.owner[5]).toBe(1);
     expect(state.state.owner[7]).toBe(2);
     expect(state.warRecords[0]!.outcome?.how).toBe("terms");

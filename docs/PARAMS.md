@@ -454,6 +454,7 @@ Measured after step 5, the finished milestone (same 5 seeds, vs step 4): ~113 wa
 | Parameter | Default | Range | What it controls | Up ↑ | Down ↓ |
 |---|---|---|---|---|---|
 | `SIEGE_STEPS` | 0.5 | 0.25–4 | Steps to occupy an empty cell (× defensibility) | Slow conquest | Armies sweep through |
+| `CITY_SURRENDER_STEPS` | 2 | 0–4 whole steps | How far open countryside can follow a captured noncapital city within its district. Zero restores the original immediate-neighbor rule. | More of a district can fall at once | More countryside needs a separate occupation |
 | `SIEGE_SETTLEMENT_K` | 1.5 | 0–4 | Extra siege time per settlement level (city = 5.5 × base) | Cities hold out for years | Cities fall like villages |
 | `CAPITAL_SIEGE_MULT` | 2 | 1–4 | Capitals take this much longer | Capitals almost never fall | Capitals fall quickly |
 | `SIEGE_GARRISON_SHARE` | 0.1 | 0.02–0.3 | Population share representing local resistance, multiplied by walls, terrain and capital status | Small hosts struggle, assaults are riskier | Strongholds fall more easily |
@@ -715,6 +716,10 @@ Flat biome colors on the low bands, rock/snow colors on high bands, 3-tone shadi
 | `RESOURCE_COLORS` / `RESOURCE_LETTERS` | see code | — | Marker color and letter per resource (G grain, T timber, I iron, $ gold, H horses, M mithril) | — | — |
 | `RESOURCE_RADIUS` / `RESOURCE_RICH_GROWTH` | 4 / 2 | 2–6 / 0–4 | Marker size, and extra size for the richest deposits | Bigger markers | Smaller markers |
 | `TOWN_RADIUS`, `CITY_SIZE`, `CITY_FONT` | 1.8, 5, italic 10px | — | Town dot, city square and city name | — | — |
+| `OVERVIEW_CITY_NAMES` | 6 | ≥0 | Number of noncapital city names shown at overview scale, ranked by population | More labels | Fewer labels |
+| `SETTLEMENT_DETAIL_ZOOM` / `VILLAGE_DETAIL_ZOOM` | 1.6 / 3.2 | ≥1 | Zoom at which towns and all city names, then villages, appear | Detail appears later | Detail appears earlier |
+| `VILLAGE_RADIUS` / `CITY_SELECTION_RING` | 0.75 / 10 | pixels | Radius of a village dot and the ring at the selected city | Larger marks | Smaller marks |
+| `CITY_DISTRICT_INK` / `CITY_DISTRICT_WASH` | see palette | RGBA | Boundary ink and selected district fill | — | — |
 
 ### War and unrest effects
 

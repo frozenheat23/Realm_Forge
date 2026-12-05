@@ -4,6 +4,8 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 
 ## The world report (from 2026-11-09)
 
+The December 5 reports use `city-districts` for tuning, validation and holdout. The matching validation baseline uses `city-baseline`, with `CITY_SURRENDER_STEPS` set to zero so the original occupation rules run alongside the new counters.
+
 The December 1 reports use the tag `faith-claimants`. Run `npm run report -- claimants --tag faith-claimants` to replay the additional 24 seeds reserved for this change.
 
 `npm run report -- tuning` or `npm run report -- validation` runs **24 worlds × 1,000 years** in parallel shards (about 1 minute per set on the Mac; `--shards 4` on a smaller machine) and saves `world-<set>-<date>.json` here.
@@ -15,6 +17,8 @@ The December 1 reports use the tag `faith-claimants`. Run `npm run report -- cla
 
 | Measure | Meaning |
 |---|---|
+| `cityOccupations`, `countrysideFollowingCities` | Recorded captures of named cities (including capitals), and additional countryside cells that fell at those captures. Recaptures count again. |
+| `limitedCityPeaces` | Main-war treaties in which a surviving independent realm ceded a named city and its capital was never recorded captured in that war. Counts treaties, even if several cities were ceded. |
 | `faithClaimEligibleCrises`, `faithPetitionsDeclined`, `faithRisings` | Viable opportunities, declined religious claims, and realms founded. Ordinary pretenders can still rise in a declined crisis. |
 | `faithClaimsLasted50`, `faithClaimsLostBefore50`, `faithClaimsStillUnder50` | Of the founded realms, how many stayed alive and independent through their 50th anniversary, lost either condition first, or were still too young at the cutoff. Measured at year-end. |
 | `declinedSeatsHeld50`, `declinedCrownAdoptions` | Of declined opportunities, how many seats stayed under the same ruler’s realm for 50 years, and how many saw that realm adopt the local faith within 50 years while it still held the seat. Counts opportunities, including repeated crises in one crown. |

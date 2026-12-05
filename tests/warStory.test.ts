@@ -33,7 +33,7 @@ describe("war names", () => {
     expect(warName(state, state.warRecords[0]!)).toBe("the Kethar–Velmora War");
     expect(warName(state, state.warRecords[1]!)).toBe("the Second Kethar–Velmora War");
     expect(warName(state, state.warRecords[2]!)).toBe("the Dolgrim Rising");
-    expect(lastTime(state, state.warRecords[1]!)).toBe("Velmora took 4 provinces from Kethar in the last, in 15.");
+    expect(lastTime(state, state.warRecords[1]!)).toBe("Velmora took 4 land cells from Kethar in the last, in 15.");
   });
 
   it("tells a declaration with its name and the last war, and a peace with its cost", () => {
@@ -45,7 +45,7 @@ describe("war names", () => {
     );
     const declared: SimEvent = { year: 40, type: "war", actors: [1, 2], text: "Year 40: Kethar declares war on Velmora to reclaim its lost lands." };
     expect(tellEvent(state, declared)).toBe(
-      "Year 40: Kethar declares war on Velmora to reclaim its lost lands: the Second Kethar–Velmora War. Velmora took 4 provinces from Kethar in the last, in 15.",
+      "Year 40: Kethar declares war on Velmora to reclaim its lost lands: the Second Kethar–Velmora War. Velmora took 4 land cells from Kethar in the last, in 15.",
     );
     expect(tellEvent(state, declared, true)).toBe("Year 40: Kethar declares war on Velmora to reclaim its lost lands: the Second Kethar–Velmora War.");
     // The first war of a pair is not named on its own; its peace still says what it cost.

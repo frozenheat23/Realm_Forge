@@ -1,6 +1,7 @@
 // Sieges and occupation (SPEC §4.13): armies take enemy cells by force during a war.
 // The owner doesn't change until peace; `occupier` records who holds the cell for now.
 import { Settlement, type Army, type CellId, type NationId, type War, type WorldState } from "../core/types";
+import { cityDistricts, citySeats } from "./cityDistricts";
 import { createRng, type Rng } from "../core/rng";
 import { friendly } from "./diplomacy";
 import { pairKey, warPairs } from "./helpers";
@@ -30,7 +31,8 @@ export function siegeResistance(state: WorldState, cell: CellId): number {
 }
 
 /** `id` takes the cell. Taking a town or city also brings in the open country around it. */
-function occupy(state: WorldState, cell: CellId, id: NationId): void {
+function occupy(state: WorldState, cell: CellId, army: Army): void {
+  const id = army.owner;
   const { owner, occupier, siege, settlement, devastation } = state.state;
   occupier[cell] = id;
   siege[cell] = 0;
@@ -44,12 +46,35 @@ function occupy(state: WorldState, cell: CellId, id: NationId): void {
   }
 
   if (settlement[cell]! < Settlement.Town) return;
-  for (const n of state.cells[cell]!.neighbors) {
-    if (owner[n] === holder.id && occupier[n] === 0 && settlement[n]! < Settlement.Town && n !== holder.capital &&
-        !state.armies.some((a) => a.size > 0 && a.cell === n && a.owner === holder.id)) {
-      occupier[n] = id;
-      siege[n] = 0;
+  const city = settlement[cell] === Settlement.City && state.cityNames.has(cell);
+  const expand = city && cell !== holder.capital && SIM.CITY_SURRENDER_STEPS > 0;
+  const district = expand ? cityDistricts(state, citySeats(state, state.cells[cell]!.province)) : null;
+  const reach = expand ? SIM.CITY_SURRENDER_STEPS : 1;
+  let frontier = [cell];
+  let surrendered = 0;
+  const seen = new Set([cell]);
+  for (let step = 0; step < reach && frontier.length; step++) {
+    const next: number[] = [];
+    for (const from of frontier) for (const n of state.cells[from]!.neighbors) {
+      if (seen.has(n)) continue;
+      seen.add(n);
+      if (owner[n] !== holder.id || settlement[n]! >= Settlement.Town || n === holder.capital) continue;
+      if (district && district[n] !== cell) continue;
+      if (occupier[n] !== 0 && occupier[n] !== id) continue;
+      if (state.armies.some(a => a.size > 0 && a.cell === n && (expand ? a.owner !== id : a.owner === holder.id))) continue;
+      if (occupier[n] === 0) {
+        occupier[n] = id;
+        siege[n] = 0;
+        surrendered++;
+      }
+      next.push(n);
     }
+    frontier = next;
+  }
+  if (city) {
+    const record = recordOf(state, army.war);
+    const country = surrendered ? ` with ${surrendered} surrounding land ${surrendered === 1 ? "cell" : "cells"}` : "";
+    record?.moments.push({ year: state.year, kind: "city", countryside: surrendered, text: `${state.nations.get(id)!.name} occupies ${state.cityNames.get(cell)}${country}.` });
   }
 }
 
@@ -75,7 +100,7 @@ export function besiege(state: WorldState, hostile: Set<number>, rng: Rng = crea
     const provisions = 1 - supplyStatus(state, army).shortage / 2;
     siege[cell] = Math.min(1, siege[cell]! + strength * provisions / Math.max(siegeSteps(state, cell), 1e-6));
     if (siege[cell]! >= 1) {
-      occupy(state, cell, army.owner);
+      occupy(state, cell, army);
       continue;
     }
     const fortified = state.state.settlement[cell]! >= Settlement.Town || state.nations.get(owner[cell]!)?.capital === cell;
@@ -87,7 +112,7 @@ export function besiege(state: WorldState, hostile: Set<number>, rng: Rng = crea
     army.morale = Math.max(0, Math.min(1, army.morale + (won ? SIM.MORALE_GAIN : -SIM.MORALE_LOSS)));
     const place = state.cityNames.get(cell) ?? `the stronghold of ${state.nations.get(owner[cell]!)!.name}`;
     recordOf(state, army.war)?.moments.push({ year: state.year, kind: "assault", text: `${state.nations.get(army.owner)!.name} ${won ? "storms" : "fails to storm"} ${place}.` });
-    if (won) occupy(state, cell, army.owner);
+    if (won) occupy(state, cell, army);
   }
   // Relief or withdrawal lets the garrison recover; an abandoned siege cannot be banked forever.
   for (let cell = 0; cell < siege.length; cell++) {

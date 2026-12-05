@@ -291,6 +291,9 @@ export async function measureWorld(spec: WorldSpec): Promise<Record<string, numb
     kind: spec.kind,
     ending: leader ? `In year ${state.year}, the crown of ${leader.name} held ${Math.round(finalCrown * 100)}% of the land and ${rulers}.` : `In year ${state.year}, no realm survived.`,
     // Wars
+    cityOccupations: state.warRecords.reduce((n, w) => n + w.moments.filter(m => m.kind === "city").length, 0),
+    countrysideFollowingCities: state.warRecords.reduce((n, w) => n + w.moments.reduce((cells, m) => cells + (m.countryside ?? 0), 0), 0),
+    limitedCityPeaces: ended.filter(w => w.outcome?.limitedCityGains?.length).length,
     warsPerCentury: state.warRecords.length / centuries,
     warsStartedInFinalCentury: state.warRecords.filter((w) => w.start > lastCenturyStart).length,
     rebellionsInFinalCentury: lateEvents.filter((e) => e.type === "rebellion").length,

@@ -436,6 +436,8 @@ export interface WarOutcome {
   cells: number;
   /** The loser's whole realm fell with its capital. */
   wholeRealm: boolean;
+  /** Named cities ceded by a surviving independent loser whose capital never fell in this war. */
+  limitedCityGains?: string[];
   /** How the end read in the log. */
   text: string;
 }
@@ -462,7 +464,7 @@ export interface WarRecord {
   /** Soldiers lost by each side, allies included. */
   fallen: { attack: number; defend: number };
   /** Turning points worth stopping for. */
-  moments: { year: number; kind: "joined" | "rout" | "capital" | "assault"; text: string }[];
+  moments: { year: number; kind: "joined" | "rout" | "capital" | "assault" | "city"; capitalOf?: NationId; countryside?: number; text: string }[];
   outcome?: WarOutcome;
 }
 

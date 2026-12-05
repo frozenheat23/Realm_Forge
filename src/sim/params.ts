@@ -211,6 +211,8 @@ export const SIM = {
   DEVASTATION_MARCH: 0.05,
   /** Seasons to occupy an empty cell (× defensibility). */
   SIEGE_STEPS: 0.5,
+  /** Open land that follows a besieged city, in steps inside its district. Zero uses the old town rule. */
+  CITY_SURRENDER_STEPS: 2,
   /** Extra siege time per settlement level. */
   SIEGE_SETTLEMENT_K: 1.5,
   CAPITAL_SIEGE_MULT: 2,

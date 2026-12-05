@@ -1,6 +1,6 @@
 // Steps 5 and 6b (SPEC §4.5): neighbors go to war (allies may join), and wars end in peace and a truce.
 import { createRng, type Rng } from "../core/rng";
-import type { CellId, Nation, NationId, ResourceKind, SimEvent, Subjugation, War, WarGoal, WarOutcome, WorldState } from "../core/types";
+import { Settlement, type CellId, type Nation, type NationId, type ResourceKind, type SimEvent, type Subjugation, type War, type WarGoal, type WarOutcome, type WorldState } from "../core/types";
 import { RESOURCES } from "../gen/params";
 import { traits } from "../gen/races";
 import { carryOut, done, refuse, type Controllers, type WarContext } from "./ai/controller";
@@ -321,6 +321,7 @@ export function concludeWar(state: WorldState, war: War, winner: Nation | null, 
   }
   // Losing a war of its own (not an ally's) is a moment of weakness its vassals may use.
   if (winner && war.joined === undefined) loser.humbled = state.year;
+  const capitalOccupied = winner !== null && state.state.occupier[loser.capital] === winner.id;
   const taken = winner && !raided ? takeLand(state, war, winner, loser, sued, choice) : [];
   // Joined wars have no separate outcome, even when their peace swallows a whole realm.
   if (war.joined !== undefined && taken.length > 0 && !loser.alive) {
@@ -349,8 +350,14 @@ export function concludeWar(state: WorldState, war: War, winner: Nation | null, 
       : submitted ? submitEvent(state.year, loser, winner, taken.length, capitalHeld, prizeName)
       : peaceEvent(state.year, attacker, defender, winner, taken.length, prizeName);
   }
+  const cededCities = winner && loser.alive
+    ? taken.filter(c => state.state.owner[c] === winner.id && state.state.settlement[c] === Settlement.City && state.cityNames.has(c)).map(c => state.cityNames.get(c)!)
+    : [];
+  if (cededCities.length) event.text += ` ${winner!.name} gains ${new Intl.ListFormat("en").format(cededCities)}.`;
+  const limitedCityPeace = cededCities.length > 0 && loser.overlord === undefined && !capitalOccupied &&
+    !recordOf(state, war.id)?.moments.some(m => m.kind === "capital" && (m.capitalOf === undefined || m.capitalOf === loser.id));
   event.text = claimantPeace(war, defender, event.text);
-  closeRecord(state, war, { how, ...(winner ? { winner: winner.id } : {}), raid: raided, cells: taken.length, wholeRealm: !loser.alive, text: event.text });
+  closeRecord(state, war, { how, ...(winner ? { winner: winner.id } : {}), raid: raided, cells: taken.length, wholeRealm: !loser.alive, ...(limitedCityPeace ? { limitedCityGains: cededCities } : {}), text: event.text });
   return event;
 }
 

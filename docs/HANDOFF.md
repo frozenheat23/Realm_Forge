@@ -2,6 +2,24 @@
 
 A note for Astra, picking up from Fable's sessions of 2026-11-15 to 2026-11-17. The user will start you from here. Read `CLAUDE.md` first (rules, how the user likes to work), then this note.
 
+## December 5 iteration
+
+The Cities layer gives named cities districts inside their original provinces. Select a city to see its district and ownership history. When a noncapital city falls in a siege, its connected, undefended countryside can yield up to two land steps away. A garrison or another town on the route can hold the line. The peace treaty decides ownership.
+
+In [Zeran’s seed](https://frozenheat23.github.io/Realm_Forge/?seed=world-validation-full-1&start=10), Aervanor defeated Khandi in year 692. The settlement transferred seven land cells, including Zeran. Khandi retained its capital and independence. Zeran’s geographic district comprised 24 cells that year.
+
+| Across 24 worlds, each run for 1,000 years | Previous validation rules | City tuning | City validation | City holdout |
+|---|---:|---:|---:|---:|
+| Dominant endings (one crown above 60%) | 10 | 7 | 10 | 10 |
+| Worlds with a faith-backed claimant independent for 50 years | 5 | 3 | 6 | 5 |
+| Named-city treaties where the loser kept its capital and independence | 32 | 24 | 42 | 17 |
+| Worlds with at least one such treaty | 16 | 14 | 16 | 12 |
+| Countryside cells occupied alongside city captures | 631 | 841 | 905 | 822 |
+
+On tuning, surrender distances of two, three and four steps each gave seven dominant endings. We kept two so a single successful siege could shift a frontier while leaving more distant countryside to contest. The holdout was reserved until this rule was fixed. The validation gain was in repeat treaties within worlds. The number of worlds with at least one stayed at 16.
+
+**Try it.** Open the Zeran seed with ten kingdoms, advance to year 692, and click Zeran. Compare its highlighted district with the realm colors and the seven cells in the treaty. Press Escape to dismiss the note and T to toggle Cities.
+
 ## December 1 iteration
 
 Large succession crises can produce a named faith-backed claimant. A connected, restless religious minority can now unite across cultures. Try the full-size, ten-kingdom seed [world-validation-full-3](https://frozenheat23.github.io/Realm_Forge/?seed=world-validation-full-3&start=10). In year 26 the Radiant Covenant rallied to Queen Ysolda of House Khan in North Urkhul. Urkhul annexed its 123 remaining provinces in year 105.

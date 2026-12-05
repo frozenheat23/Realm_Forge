@@ -127,7 +127,7 @@ describe("endWars", () => {
     expect(state.state.unrest[5]).toBeCloseTo(SIM.UNREST_CONQUEST);
     expect(state.state.occupier[5]).toBe(0);
     expect(state.state.owner[3]).toBe(1); // still its own
-    expect(events[0]!.text).toContain("2 provinces");
+    expect(events[0]!.text).toContain("2 land cells");
     releaseOccupations(state);
     expect(state.state.occupier[3]).toBe(0);
   });

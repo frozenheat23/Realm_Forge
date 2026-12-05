@@ -59,7 +59,7 @@ export function lastTime(state: WorldState, record: WarRecord): string {
   if (outcome.winner === undefined) return `The last, in ${last.end}, ended with no victor.`;
   const winner = nameOf(state, outcome.winner);
   const loser = nameOf(state, outcome.winner === last.attacker ? last.defender : last.attacker);
-  if (outcome.cells > 0) return `${winner} took ${outcome.cells} province${outcome.cells === 1 ? "" : "s"} from ${loser} in the last, in ${last.end}.`;
+  if (outcome.cells > 0) return `${winner} took ${outcome.cells} land cell${outcome.cells === 1 ? "" : "s"} from ${loser} in the last, in ${last.end}.`;
   return `${winner} won the last, in ${last.end}.`;
 }
 

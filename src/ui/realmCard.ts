@@ -130,7 +130,34 @@ function meter(share: number, color: string): HTMLElement {
   return bar;
 }
 
-/** The small note shown on the map beside the click. `onMore` opens the full card. */
+/** Read the selected city’s current occupation and legal ownership from the live map. */
+export function cityPopup(state: WorldState, cell: number, districtSize: number, onRealm: () => void, closeNote: () => void): HTMLElement {
+  const box = el("div", "realm-popup");
+  const close = el("button", "realm-close", "×");
+  close.title = "Close";
+  close.addEventListener("click", closeNote);
+  const name = state.cityNames.get(cell)!;
+  const { owner, prevOwner, ownedSince, occupier } = state.state;
+  const ruler = state.nations.get(owner[cell]!);
+  const previous = state.nations.get(prevOwner[cell]!);
+  const occupation = state.nations.get(occupier[cell]!);
+  const since = ownedSince[cell]!;
+  const tenure = since < 0 ? "since before year 0" : `since year ${since}`;
+  box.append(close, el("div", "realm-popup-title", name));
+  if (districtSize) box.append(el("div", "", `${ruler?.capital === cell ? "Capital" : "City"} · ${districtSize} land cells in its district`));
+  else box.append(el("div", "", "Former city"));
+  box.append(el("div", "", ruler ? `Held by ${ruler.name} ${tenure}.` : "Independent of any realm."));
+  if (previous && previous !== ruler) box.append(el("div", "", `Previously held by ${previous.name}.`));
+  if (occupation) box.append(el("div", "", `Occupied by ${occupation.name}.`));
+  if (ruler) {
+    const more = el("button", "realm-more", `View ${ruler.name} ›`);
+    more.addEventListener("click", onRealm);
+    box.append(more);
+  }
+  return box;
+}
+
+/** The small realm note beside the click. `onMore` opens the full card. */
 export function realmPopup(facts: RealmFacts, onMore: () => void, onClose: () => void): HTMLElement {
   const box = el("div", "realm-popup");
   const close = el("button", "realm-close", "×");

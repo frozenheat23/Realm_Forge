@@ -34,6 +34,6 @@ describe("peace text", () => {
     const state = makeState(row(2), [1, 2], [makeNation(1, 0, { name: "Kethar" }), makeNation(2, 1, { name: "Velmora" })]);
     const [k, v] = [state.nations.get(1)!, state.nations.get(2)!];
     expect(peaceEvent(7, k, v, k, 0).text).toBe("Year 7: Kethar defeats Velmora, but no land changes hands.");
-    expect(peaceEvent(7, k, v, k, 2).text).toBe("Year 7: Kethar defeats Velmora, taking 2 provinces.");
+    expect(peaceEvent(7, k, v, k, 2).text).toBe("Year 7: Kethar defeats Velmora, taking 2 land cells.");
   });
 });

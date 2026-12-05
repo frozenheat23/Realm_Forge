@@ -75,6 +75,7 @@ export function recordCapital(state: WorldState, taker: NationId, holder: Nation
   record.moments.push({
     year: state.year,
     kind: "capital",
+    capitalOf: holder,
     text: `${nameOf(state, taker)} takes the capital of ${nameOf(state, holder)}${city ? `, ${city}` : ""}.`,
   });
 }

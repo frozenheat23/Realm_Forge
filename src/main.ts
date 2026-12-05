@@ -1,6 +1,6 @@
 // Entry point: generates a world from a seed, draws it, and plays its history.
 // Page address options: ?seed=anything picks the world, ?style=cel or ?style=painted switches to an older look, ?view=3d opens the 3D relief view.
-// Keys: Space play/pause, → step, + / − / 0 zoom (or wheel, drag, double-click), C cell outlines, N nations, R races, K cultures, F faiths, A alliances, M resources, T towns, H heatmaps, E effects, W armies, P ruler card, V 3D map. Hover the map to inspect a cell and see its ruler.
+// Keys: Space play/pause, → step, + / − / 0 zoom (or wheel, drag, double-click), C cell outlines, N nations, R races, K cultures, F faiths, A alliances, M resources, T cities, H heatmaps, E effects, W armies, P ruler card, V 3D map. Hover the map to inspect a cell and see its ruler.
 import "@fontsource/im-fell-english/400.css";
 import "@fontsource/im-fell-english/400-italic.css";
 import "@fontsource/im-fell-english-sc/400.css";
@@ -9,7 +9,7 @@ import "@fontsource/eb-garamond/400-italic.css";
 import "@fontsource/eb-garamond/500.css";
 import "./ui/style.css";
 import { createRng } from "./core/rng";
-import type { FaithKind, Nation, NationId, SimEvent, WorldState } from "./core/types";
+import { Settlement, type FaithKind, type Nation, type NationId, type SimEvent, type WorldState } from "./core/types";
 import { FAITHS, RACES } from "./gen/params";
 import { PLAYABLE_RACES } from "./gen/races";
 
@@ -32,7 +32,8 @@ import { ATLAS_FONTS, FAITH_COLORS, HEAT_RAMP, LOOK_ATLAS, LOOK_STANDARD, RACE_C
 import { createLayerBar, type LayerButton, type LegendItem } from "./ui/layerBar";
 import { createNationOverlay, type NationOverlay, type OverlayTint } from "./render/overlay";
 import { drawResources } from "./render/resources";
-import { drawSettlements } from "./render/settlements";
+import { createDistrictOverlay } from "./render/cityDistricts";
+import { drawSettlements, settlementZoom } from "./render/settlements";
 import { drawRivers } from "./render/rivers";
 import { renderAtlasTerrain } from "./render/terrainAtlas";
 import { renderCelTerrain } from "./render/terrainCel";
@@ -49,7 +50,7 @@ import { dispatchesFor, watchRealm } from "./ui/dispatches";
 import { createEventLog } from "./ui/eventLog";
 import { createRecorder, pickSnapshot, saveSnapshot } from "./ui/files";
 import { createHeadlines, headlineText, type ExtraNews } from "./ui/headlines";
-import { createRealmTab, landText, percentText, realmFacts, realmPopup, type RealmContext } from "./ui/realmCard";
+import { cityPopup, createRealmTab, landText, percentText, realmFacts, realmPopup, type RealmContext } from "./ui/realmCard";
 import { createRulerCard, type CardMoment } from "./ui/rulerCard";
 import { createVersus, pickDuel } from "./ui/versus";
 import { createPeoplesWatch, peopleExtra } from "./ui/peoples";
@@ -129,6 +130,7 @@ function outerHeight(node: Element): number {
 let relief: ReliefView | null = null;
 /** Is the 3D view showing instead of the flat map? */
 let show3d = false;
+let reliefCityZoom = 1;
 /**
  * How many canvas pixels each map pixel gets. 1 for the flat map; the 3D view asks for
  * more (RELIEF_SKIN_SCALE) so its skin stays sharp when the 3D camera comes close.
@@ -215,6 +217,8 @@ const headlines = createHeadlines(landCells);
 // Realm titles and split marks (SPEC §5.4r, §5.4s): worked out for the screen, never stored in the world.
 const titles = createTitles(landCells);
 const ghosts = createGhosts(world, landCells);
+const districts = createDistrictOverlay(world, displayCells);
+let selectedCity: number | null = null;
 const seams = createSeams(world, displayCells, cellPixels);
 let overlay = createNationOverlay(world, displayCells, cellPixels, look);
 // Shares the overlay's memory; rebuilt only when a new style replaces the overlay.
@@ -360,7 +364,11 @@ function draw(): void {
   // Lines, markers and names are drawn through the camera, so they're sharp at any zoom.
   setView(baseCtx, camera);
   if (layers.cells) drawCellOutlines(baseCtx, world);
-  if (layers.settlements) drawSettlements(baseCtx, world, state, look);
+  if (layers.settlements) {
+    districts.update(state, selectedCity);
+    baseCtx.drawImage(districts.canvas, 0, 0);
+    drawSettlements(baseCtx, world, state, look, show3d ? reliefCityZoom : camera.zoom, selectedCity);
+  }
   if (layers.resources) drawResources(baseCtx, world, look);
   if (layers.alliances) drawAlliances(baseCtx, world, state, look);
   const record = followedRecord();
@@ -452,16 +460,24 @@ const popupBox = element("#realm-popup");
 /** The realm whose note is open on the map, and where (pixels inside the map box). */
 let popup: { id: NationId; x: number; y: number } | null = null;
 function drawPopup(): void {
-  const facts = popup && factsOf(state, popup.id);
-  if (!popup || !facts) {
+  if (!popup) {
     popupBox.hidden = true;
     return;
   }
-  const { id } = popup;
-  popupBox.replaceChildren(realmPopup(facts, () => {
+  const city = layers.settlements ? selectedCity : null;
+  const id = city === null ? popup.id : state.state.owner[city]!;
+  const showRealm = () => {
     realmTab.show(id, state);
     warRoom.showTab("realm");
-  }, closePopup));
+  };
+  if (city !== null) {
+    districts.update(state, city);
+    popupBox.replaceChildren(cityPopup(state, city, districts.size(city), showRealm, closePopup));
+  } else {
+    const facts = factsOf(state, id);
+    if (!facts) { popupBox.hidden = true; return; }
+    popupBox.replaceChildren(realmPopup(facts, showRealm, closePopup));
+  }
   popupBox.style.width = `${REALM_POPUP_WIDTH}px`;
   popupBox.style.left = `${popup.x}px`;
   popupBox.style.top = `${popup.y}px`;
@@ -469,7 +485,10 @@ function drawPopup(): void {
 }
 function closePopup(): void {
   popup = null;
+  const redraw = selectedCity !== null;
+  selectedCity = null;
   drawPopup();
+  if (redraw) draw();
 }
 onKey("escape", closePopup);
 /** Opens realm `id`'s note beside the mouse, kept inside the map box. */
@@ -667,6 +686,13 @@ function frame(now: number): void {
   } else {
     yearsDue = 0;
   }
+  if (show3d && relief) {
+    const detail = settlementZoom(relief.zoom);
+    if (detail !== reliefCityZoom) {
+      reliefCityZoom = detail;
+      draw();
+    }
+  }
   present(now); // every frame, so effects keep moving even while paused
   if (show3d) relief?.render(); // the 3D view copies the picture just drawn
   requestAnimationFrame(frame);
@@ -809,6 +835,7 @@ document.addEventListener("click", (event) => {
 
 // --- Settings, keys, hover ---
 createSettings(settingsPanel, layers, () => {
+  if (!layers.settlements && selectedCity !== null) closePopup();
   redrawNations(); // the Races, Cultures and Faiths toggles change the overlay itself
   draw();
 });
@@ -847,8 +874,9 @@ const showButtons: LayerButton[] = [
     layers.alliances = !layers.alliances;
     draw();
   } },
-  { label: "Towns", key: "t", title: "Towns and cities", isOn: () => layers.settlements, toggle: () => {
+  { label: "Cities", key: "t", title: "Cities and their districts; zoom in for towns and villages", isOn: () => layers.settlements, toggle: () => {
     layers.settlements = !layers.settlements;
+    if (!layers.settlements && selectedCity !== null) closePopup();
     draw();
   } },
   { label: "Resources", key: "m", title: "Gold, timber, iron and other deposits", isOn: () => layers.resources, toggle: () => {
@@ -906,11 +934,15 @@ function attachMapMouse(target: HTMLCanvasElement, cellAt: CellFinder): void {
     if (Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > CLICK_SLOP) return;
     const cell = cellAt(event);
     const owner = cell ? state.state.owner[cell.id]! : 0;
-    if (owner === 0) {
+    const city = cell && layers.settlements && state.state.settlement[cell.id] === Settlement.City && state.cityNames.has(cell.id) ? cell.id : null;
+    if (owner === 0 && city === null) {
       closePopup();
       return;
     }
+    selectedCity = city;
     openPopup(owner, event);
+    draw();
+    if (!owner) return;
     realmTab.show(owner, state);
     if (!state.player) return;
     warRoom.showTab("play");

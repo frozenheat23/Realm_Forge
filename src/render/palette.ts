@@ -565,3 +565,12 @@ export const GHOST_ALPHA = 0.3;
 export const GHOST_SIZE = 1.5;
 export const GHOST_MAX_SIZE = 64;
 export const GHOST_LETTER_SPACING = 0.5;
+
+// City districts and settlement detail on the political map.
+export const CITY_DISTRICT_INK = [77, 64, 39, 69] as const;
+export const CITY_DISTRICT_WASH = [226, 171, 52, 87] as const;
+export const OVERVIEW_CITY_NAMES = 6;
+export const SETTLEMENT_DETAIL_ZOOM = 1.6;
+export const VILLAGE_DETAIL_ZOOM = 3.2;
+export const VILLAGE_RADIUS = 0.75;
+export const CITY_SELECTION_RING = 10;

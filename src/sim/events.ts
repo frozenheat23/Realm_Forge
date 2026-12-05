@@ -119,7 +119,7 @@ export function conquestEvent(year: number, winner: Nation, loser: Nation, cells
     year,
     type: "annexed",
     actors: [loser.id, winner.id],
-    text: `Year ${year}: ${winner.name} takes the capital of ${loser.name} and conquers the whole realm, ${cells} provinces in all.`,
+    text: `Year ${year}: ${winner.name} takes the capital of ${loser.name} and conquers the whole realm, ${cells} land cell${cells === 1 ? "" : "s"} in all.`,
   };
 }
 
@@ -218,7 +218,7 @@ export function generalEvent(year: number, place: string, name: string, nation: 
 
 /** The losing side sued for peace (M18) and the winner agreed. */
 export function suedEvent(year: number, loser: Nation, winner: Nation, cells: number): SimEvent {
-  const terms = cells === 0 ? `and pays ${winner.name} to end the war` : `and cedes ${cells} province${cells === 1 ? "" : "s"} to ${winner.name}`;
+  const terms = cells === 0 ? `and pays ${winner.name} to end the war` : `and cedes ${cells} land cell${cells === 1 ? "" : "s"} to ${winner.name}`;
   return { year, type: "peace", actors: [winner.id, loser.id], text: `Year ${year}: ${loser.name} sues for peace ${terms}.` };
 }
 
@@ -230,7 +230,7 @@ export function peaceEvent(year: number, a: Nation, b: Nation, winner: Nation | 
   const loser = winner === a ? b : a;
   const spoils = prize ? ` and its ${prize}` : "";
   // A side can win on the score without holding any land the terms could hand over.
-  const gains = cells === 0 ? ", but no land changes hands" : `, taking ${cells} province${cells === 1 ? "" : "s"}${spoils}`;
+  const gains = cells === 0 ? ", but no land changes hands" : `, taking ${cells} land cell${cells === 1 ? "" : "s"}${spoils}`;
   // `a` started the war: a defender who wins without taking land has driven it off.
   const won = winner === b && cells === 0 ? `${winner.name} drives off ${loser.name}` : `${winner?.name} defeats ${loser.name}${gains}`;
   const text = winner ? `Year ${year}: ${won}.` : `Year ${year}: ${a.name} and ${b.name} sign a white peace.`;
@@ -240,7 +240,7 @@ export function peaceEvent(year: number, a: Nation, b: Nation, winner: Nation | 
 // --- Vassals (docs/systems/vassalage.md) ---
 
 export function submitEvent(year: number, vassal: Nation, overlord: Nation, cells: number, capitalHeld: boolean, prize?: string): SimEvent {
-  const terms = cells === 0 ? "" : `, ceding ${cells} province${cells === 1 ? "" : "s"}${prize ? ` including a source of ${prize}` : ""}`;
+  const terms = cells === 0 ? "" : `, ceding ${cells} land cell${cells === 1 ? "" : "s"}${prize ? ` including a source of ${prize}` : ""}`;
   const submission = capitalHeld
     ? `${overlord.name} takes the capital of ${vassal.name}, which submits`
     : `${vassal.name} submits to ${overlord.name}`;

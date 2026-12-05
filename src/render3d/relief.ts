@@ -30,6 +30,8 @@ export interface ReliefView {
   readonly canvas: HTMLCanvasElement;
   /** How many times larger than the map the flat picture should be drawn while 3D shows, to stay sharp close up. */
   readonly skinScale: number;
+  /** Current camera magnification relative to its starting distance. */
+  readonly zoom: number;
   /** Matches the 3D picture to its size on the page, in CSS pixels. */
   setSize(width: number, height: number): void;
   /** Stands these realm names up as signs that always face the camera, replacing the ones before. */
@@ -124,6 +126,7 @@ export function createReliefView(world: GeneratedWorld, flatMap: HTMLCanvasEleme
   controls.zoomToCursor = true;
 
   return {
+    get zoom() { return homeDistance / camera.position.distanceTo(controls.target); },
     canvas: renderer.domElement,
     skinScale,
     setSize(width, height) {

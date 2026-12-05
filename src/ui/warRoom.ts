@@ -248,7 +248,7 @@ export function reportOf(record: WarRecord, state: WorldState): HTMLElement {
   if (record.outcome) {
     fact("Ended", sentence(record.outcome.text));
     fact("How", ENDINGS[record.outcome.how]);
-    if (record.outcome.cells > 0) fact("Land", `${record.outcome.cells} province${record.outcome.cells === 1 ? "" : "s"} changed hands`);
+    if (record.outcome.cells > 0) fact("Land", `${record.outcome.cells} land cell${record.outcome.cells === 1 ? "" : "s"} changed hands`);
   }
   const won = { attack: 0, defend: 0 };
   for (const b of record.battles) won[sideOf(record, b.winner)]++;
