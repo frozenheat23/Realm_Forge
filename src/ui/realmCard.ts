@@ -7,7 +7,8 @@ import { rulerName } from "../gen/rulers";
 import { crownShares, isVassal, labelWord, type Rank } from "../render/titles";
 import { greatName } from "./play";
 import { realmSizes } from "./realmStats";
-import { el, warTitle, warYear, type PanelTab } from "./warRoom";
+import { el } from "./dom";
+import { warTitle, warYear, type PanelTab } from "./warRoom";
 import { ordinal } from "./warStory";
 
 /** What the card says about one realm: plain words and numbers, so it can be tested without a page. */

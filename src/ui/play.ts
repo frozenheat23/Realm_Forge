@@ -22,7 +22,7 @@ import { rivalOf } from "./debugInfo";
 import { DISPATCH_DEFAULT_OFF, DISPATCH_KINDS, DISPATCH_NAMES, type Dispatch, type DispatchKind } from "./dispatches";
 import { fallbackPath, portraitPath } from "./portraits";
 import { summaryLines } from "./summary";
-import { fill } from "./sandbox";
+import { el, fill, labelled } from "./dom";
 import { scoreBar, sides, warYear } from "./warRoom";
 import { realmSizes } from "./realmStats";
 
@@ -90,14 +90,6 @@ const ANSWER_LABELS: { [K in ChoicePolicy]: Record<Policies[K], string> } = {
   takenCapital: { vassal: "Make it a vassal", annex: "Take the whole realm" },
   demandSubmission: { stronger: "When far stronger (as the AI)", never: "Never: only take land" },
 };
-
-/** A new element with a class and some text. */
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -252,12 +244,6 @@ export function createPlayTab(box: HTMLElement, hooks: PlayHooks): PlayTab {
   mobilize.addEventListener("change", () => give({ kind: "setPolicy", policies: { mobilize: Number(mobilize.value) } }, policyNote));
   policySelects.set("mobilize", mobilize);
   policiesPart.append(labelled("Raise for a new war", mobilize), policyNote);
-
-  function labelled(text: string, input: HTMLElement): HTMLElement {
-    const row = el("label", "sandbox-field");
-    row.append(el("span", "", text), input);
-    return row;
-  }
 
   // --- Acting ---
   function give(command: PlayerCommand, note: HTMLElement): void {

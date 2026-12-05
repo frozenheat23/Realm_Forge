@@ -2,17 +2,17 @@
 
 > Linked from SPEC §8. Agreed with the user on 2026-11-11. **Part 1, item 1 is built (2026-11-16, see "As built"); the rest is scope only.** It builds on [vassalage](vassalage.md) and takes up three items that doc left for later (breaking away after defeats, a fuller loyalty formula, slowly absorbing vassals).
 
-**Goal.** The world should tell the story of great empires: one rises by conquest and vassals, peaks, and breaks into successor states, which may later be joined again. Today giants rise but under half of them break (47%), and few vassals ever leave by revolt.
+**Goal.** The world should tell the story of great empires: one rises by conquest and vassals, peaks, and breaks into successor states, which may later be joined again. In the November 11 baseline, 47% of giants broke and few vassals left by revolt. Current results are in the [iteration handoff](../HANDOFF.md).
 
 **What the user chose**
 - Large empires that conquer and then break, and vassals that rebel, over a quiet balance of many kingdoms.
 - A broken empire may be put back together later.
-- Dwarves stay the stable survivors for now; they need no great empires.
+- The original proposal favored Dwarven survival. Since November 17 all five peoples may lose their last realm or disappear.
 - Realistic, but fun to play: a collapse must be something you saw coming and could act on.
 
 ## Part 1: what breaks an empire
 
-1. **Vassals rebel at moments of weakness.** Today a vassal may declare independence only in the year its overlord's ruler is crowned. Add more moments: the overlord has just lost a war, its stability is low, or it is busy with a war elsewhere.
+1. **Vassals rebel at moments of weakness.** Before this change a vassal could declare independence only in the year its overlord's ruler is crowned. Add more moments: the overlord has just lost a war, its stability is low, or it is busy with a war elsewhere.
 2. **Vassals rebel together.** When one vassal declares independence, the others under the same crown may join it, so there is one war of independence with several rebels. (Today they must stay out.)
 3. **Size strains the crown.** Vassal land adds nothing to overextension today. Count a share of it, so a wider empire is a shakier one.
 4. **Ruling other peoples costs more as the empire grows.** The cost of foreign subjects already exists (`FOREIGN_K`, unrest ÷ tolerance). Check that it bites at empire size, and let a vassal of another race or faith be less loyal.

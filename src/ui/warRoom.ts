@@ -7,6 +7,7 @@ import { SIM } from "../sim/params";
 import { sideOf } from "../sim/warRecords";
 import { supplyStatus } from "../sim/supply";
 import { fallbackPath, portraitPath } from "./portraits";
+import { el } from "./dom";
 import { ordinal, warName } from "./warStory";
 
 export type Tab = "wars" | "past" | "log" | "sandbox" | "play" | "realm";
@@ -46,14 +47,6 @@ const nameOf = (state: WorldState, id: NationId) => state.nations.get(id)?.name 
 const colorOf = (state: WorldState, id: NationId) => state.nations.get(id)?.color ?? "#777";
 /** Event text without its "Year 412: " start. */
 const sentence = (text: string) => text.replace(/^Year -?\d+: /, "");
-
-/** A new element with a class and some text. */
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function swatch(state: WorldState, id: NationId): HTMLElement {
   const s = el("span", "sw");

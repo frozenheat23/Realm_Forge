@@ -500,7 +500,7 @@ SPEC §4.17. In `sim/params.ts`.
 |---|---|---|---|---|---|
 | `BORDER_ROUNDS` | 3 | 0–5 | Passes in which a peace straightens the line between the two realms | Smoother borders after a war | Ragged frontlines stay (0 = off) |
 | `POCKET_MAX_CELLS` | 12 | 0–40 | Biggest cut-off piece that joins the realm around it | Fewer and only large exclaves | Stray pieces stay forever (0 = off) |
-| `POCKET_YEARS` | 10 | 0–50 | Years a pocket must be cut off first | Pockets linger on the map | Pockets vanish at once |
+| `POCKET_YEARS` | 10 | 0–50 | Minimum years its owner has held every cell, checked at year-end | Pockets linger on the map | Newly held pockets become eligible sooner |
 
 ## Culture and faith
 
@@ -788,7 +788,7 @@ The banner of news at the bottom of the map (SPEC §5.4o). Timing and weights ar
 | `HEADLINE_FADE_SECONDS` | 0.6 | 0–2 | Length of the fade at the end | Softer exit | Cuts off |
 | `HEADLINE_MIN_SCORE` | 0.9 | 0–3 | News scoring less never shows | Only great events; more empty years | Small news fills quiet years |
 | `HEADLINE_SIZE_FLOOR` | 0.05 | 0–0.3 | Added to a realm's share of the land when scoring | Kind of news matters more than size | Only big realms make news |
-| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 4, a Holy See proclaimed or lost 6, other faith news and white peace 3, the rest 2 (including a Schemer setting to work), minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
+| `HEADLINE_WEIGHTS` | a race's last realm falling 14, a realm breaking apart 12, a fallen race ruling again 9, conquest and collapse 10, an empire proclaimed 9, an empire diminished 8, civil war 9, submission and independence won 8, reborn 7, rebellion, peace, independence war and a great ruler's death 6, great ruler rises, war and crisis 5, succession 8, a Holy See proclaimed or lost 6, other faith news and white peace 3, the rest 2 (including a Schemer setting to work), minor 0 | 0–15 each | How much each kind of news matters | That kind shows more often | Less often; 0 = never |
 | `HEADLINE_FONT_SIZE` | 28 | 18–40 | Text size in map pixels (long lines shrink to fit) | | |
 | `HEADLINE_HEIGHT`, `HEADLINE_BOTTOM` | 52, 34 | | The strip's height and its gap from the bottom of the map | | |
 | `HEADLINE_MAX_WIDTH` | 0.8 | 0.4–0.95 | Most of the map's width the strip may take | Fewer lines shrink | More lines shrink |

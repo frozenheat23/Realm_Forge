@@ -7,6 +7,7 @@ import { livingNations, neighborPairs } from "../sim/helpers";
 import { runFutures, type Odds } from "../sim/odds";
 import { ODDS_RUNS, ODDS_YEARS, SIM } from "../sim/params";
 import { GOD_GOALS, giveCommand, godWarRefusals } from "../sim/sandbox";
+import { el, fill, labelled } from "./dom";
 import { toSnapshot } from "../sim/snapshot";
 
 export interface SandboxHooks {
@@ -25,23 +26,6 @@ export interface Sandbox {
 }
 
 const GOAL_NAMES: Record<(typeof GOD_GOALS)[number], string> = { conquer: "Conquer", reclaim: "Reclaim", raid: "Raid" };
-
-/** A new element with a class and some text. */
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-/** Fills a drop-down with options, keeping the chosen one if it's still there. */
-export function fill(select: HTMLSelectElement, options: [string, string][], blank?: string): void {
-  const before = select.value;
-  select.replaceChildren();
-  if (blank !== undefined) select.append(new Option(blank, ""));
-  for (const [value, label] of options) select.append(new Option(label, value));
-  if ([...select.options].some((o) => o.value === before)) select.value = before;
-}
 
 const percent = (n: number, runs: number) => `${Math.round((100 * n) / runs)}%`;
 
@@ -130,12 +114,6 @@ export function createSandbox(box: HTMLElement, hooks: SandboxHooks): Sandbox {
   runRow.append(runButton, progress);
   oddsPart.append(labelled("War", oddsWar), labelled("Nation", oddsNation), labelled("Years", yearsBox), runRow, result);
   runButton.addEventListener("click", () => void runOdds());
-
-  function labelled(text: string, input: HTMLElement): HTMLElement {
-    const row = el("label", "sandbox-field");
-    row.append(el("span", "", text), input);
-    return row;
-  }
 
   // --- Filling the lists ---
   const nationOptions = (state: WorldState): [string, string][] =>

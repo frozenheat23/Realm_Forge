@@ -85,8 +85,8 @@ function give(state: WorldState, piece: Piece, to: NationId): void {
 }
 
 /**
- * Year's end: a pocket of at most SIM.POCKET_MAX_CELLS cells, cut off from its realm for
- * SIM.POCKET_YEARS, joins the realm around it. Realms at war wait for the peace to settle it.
+ * Year's end: a pocket of at most SIM.POCKET_MAX_CELLS cells joins the realm around it once
+ * its owner has held every cell for at least SIM.POCKET_YEARS. Realms at war wait for the peace to settle it.
  * Returns how many cells changed hands.
  */
 export function absorbPockets(state: WorldState): number {

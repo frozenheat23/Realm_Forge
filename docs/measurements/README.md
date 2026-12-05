@@ -6,7 +6,7 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 
 The December 5 reports use `city-districts` for tuning, validation and holdout. The matching validation baseline uses `city-baseline`, with `CITY_SURRENDER_STEPS` set to zero so the original occupation rules run alongside the new counters.
 
-The December 1 reports use the tag `faith-claimants`. Run `npm run report -- claimants --tag faith-claimants` to replay the additional 24 seeds reserved for this change.
+The December 1 reports use the tag `faith-claimants`. The `claimants` set contains the additional 24 seeds used for that iteration. Give new runs a distinct tag to preserve the recorded baseline.
 
 `npm run report -- tuning` or `npm run report -- validation` runs **24 worlds × 1,000 years** in parallel shards (about 1 minute per set on the Mac; `--shards 4` on a smaller machine) and saves `world-<set>-<date>.json` here.
 
@@ -52,16 +52,15 @@ The summary pools the counts within each group of worlds before dividing. For ex
 ## Saved files
 
 - `world-tuning-holysee1.json`, `world-validation-holysee1.json`: the Holy See and faith-line revolts (2026-11-28, `docs/systems/faith.md`), against the crown-rivalries files below.
-- `world-*-crown-rivalries.json` records the November 27 defaults on tuning, validation and the fresh holdout. `world-tuning-rivals.json` records the four-setting comparison at 0.015 stability recovery. The [handoff](../HANDOFF.md) lists the paired sensitivity runs.
+- `world-*-crown-rivalries.json` records the November 27 defaults on tuning, validation and the fresh holdout.
 - `world-*-settlement-strain.json` is the November 20 iteration. The tuning run records the tested overextension override. Validation uses the same value as the new default.
-- `world-tuning-settlement.json` isolates settlement under long foreign rule with the original overextension cost.
-- `world-tuning-fatigue-trial.json` tests half the weariness from casualties under the November 17 rules. The experiment ended on the tuning set.
-- `world-*-endings-base.json` records the November 17 rules with the new ending measures. Across both sets all older simulation measures match the conquest reports seed for seed.
-- `world-tuning-conquest.json`, `world-validation-conquest.json`: the conquest pass (2026-11-17): Conquerors march for the throne, `PEACE_EXTRA_CELLS` 150, `ANNEX_CHANCE` 0.6.
+- `world-*-endings-base.json` records the November 17 rules with the new ending measures. These reports include every simulation measure from the conquest reports on the same 48 seeds. Only timing differed.
 - `world-validation-peoples-base.json`: the rules of the one below, measured again with the race and Conqueror measures added.
 - `world-tuning-cycle1.json`, `world-validation-cycle1.json`: the one before (2026-11-16): empire cycle step 1 (vassals rise at moments of weakness).
 - `world-tuning-tidy7000.json`, `world-validation-tidy7000.json`: the one before (2026-11-15): 7,000 cells and tidy borders.
 - `world-tuning-cycle-baseline.json`, `world-validation-cycle-baseline.json`: the one before (2026-11-11): 10,000 cells, no tidying. The starting point for `docs/systems/empire-cycle.md`.
+
+The [pre-cleanup archive](https://github.com/frozenheat23/Realm_Forge/tree/4078897604004af8c3bf78be33ddf08da018cf6e/docs/measurements) contains the original conquest reports and the intermediate fatigue, settlement and stability trials. Read a raw file locally with `git show 4078897:docs/measurements/world-tuning-fatigue-trial.json`.
 
 Older files (the campaign pass, vassalage v1, the empires pass, and 7,000 cells with tidying off) were removed on 2026-11-15; they are in git history.
 

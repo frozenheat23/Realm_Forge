@@ -39,5 +39,5 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 11. Chronicle lines wrap to a second line instead of being cut off. (Built 2026-12-01 with the atlas look, SPEC §5.4w.)
 12. Use the side panel's empty space (Wars at peace is one line) for the realm card.
 
-**D. One look** (built 2026-12-01, SPEC §5.4w; the user chose "Folio" from the mock-up `docs/mockups/ui-parchment.html`)
+**D. One look** (built 2026-12-01, SPEC §5.4w; the user chose "Folio" from the archived [Folio mockup](https://github.com/frozenheat23/Realm_Forge/blob/4078897604004af8c3bf78be33ddf08da018cf6e/docs/mockups/ui-parchment.html))
 13. Everything around the map as one open atlas: parchment pages in a leather binding, ink and red-ink colors, the map's own letters, a title rail with Atlas and View menus, wars as ledgers.

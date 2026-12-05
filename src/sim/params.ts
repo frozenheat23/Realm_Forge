@@ -276,7 +276,7 @@ export const SIM = {
   BORDER_ROUNDS: 3,
   /** Biggest piece of cut-off land that joins the realm around it. 0 = off. */
   POCKET_MAX_CELLS: 12,
-  /** Years a pocket must be cut off before it joins the realm around it. */
+  /** Minimum age of every cell’s current ownership for year-end pocket absorption. */
   POCKET_YEARS: 10,
   /** Stability the loser of a raid loses and the winner gains. */
   RAID_TRIBUTE: 0.1,

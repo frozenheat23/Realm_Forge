@@ -326,7 +326,7 @@ mood       = max(0, 1 − opinion × OPINION_WAR_K)
 motive     = (claim ? CLAIM_WAR_BONUS : 1) × (1 + WAR_VALUE_K × value of the defender's best border cell)
 ```
 
-The November 27 defaults use a base war chance of 0.006 and annual stability recovery of 0.02. The [world scorecard](HANDOFF.md) records the resulting endings and the wars for independence in the last century.
+The November 27 defaults use a base war chance of 0.006 and annual stability recovery of 0.02. The [November scorecard](https://github.com/frozenheat23/Realm_Forge/blob/4078897604004af8c3bf78be33ddf08da018cf6e/docs/HANDOFF.md#november-27-iteration) records the resulting endings and wars for independence.
 
 The chance is capped at `WAR_MAX_PROB`. Only a side whose **estimate** is above 1, that believes it's the stronger, considers war, so both sides may; before M18 only the truly stronger side did. The estimate (misjudgment, [`systems/realwar.md`](systems/realwar.md)) fools only the decision: battles use true strength. `aggression`, `confidence` and `temper` are the ruling race's traits. A nation can be in at most `MAX_WARS_PER_NATION` wars it declares or is declared on. `opinion` and **helpers** (allies who would join) are from §4.12, so allies deter attacks and hatred invites them. A **claim** means the defender holds land the attacker lost to it within `CLAIM_YEARS`; cell **value** (as the attacker's race sees it) is in §4.11. Each war gets a **goal** (§4.13). The `war` event says why: *"…to reclaim its lost lands"* for a claim, *"…to raid its lands"* for a raid, otherwise *"…, coveting its iron"* when the best border cell holds a resource the attacker's race favors, or else *"…to seize the lands around Arvenna"* when the goal holds a city.
 
@@ -457,7 +457,7 @@ Updated once a year right after Totals (`updateLand` in `sim/land.ts`), using th
 | 4.6 Rebellion | Seeds weighted by unrest; fill the seed's province first; rebels' capital is their biggest settlement. |
 | 4.7 Collapse | A moved capital goes to the biggest settlement. |
 
-Rendering (§5.4d–f): heatmaps (H), Resources layer (M), Towns & cities (T); the hover info shows every new field. Saves are format **v4** (§6).
+Rendering (§5.4d–f): heatmaps (H), Resources layer (M), Cities (T); the hover info shows every new field. Save compatibility is documented in §6.
 
 **What it gives** (5 seeds × 1,000 years, after tuning `WAR_BASE_PROB` and `WAR_VALUE_K` down): ~60–85 wars per century, about a third of them to reclaim lost land and a few over a prized resource; ~40–55 cities standing at year 1000; 26–50 nations alive; the 10-seed race balance check still shows no takeover (biggest race 41%). Big empires mostly saturate the common resources (timber, horses); no one resource decides every run.
 
@@ -909,6 +909,52 @@ Three marks make a realm breaking apart easy to see. All are for the screen only
 - **Ghost names** (`src/render/ghosts.ts`): when a realm that held at least `GHOST_MIN_SHARE` of the land loses `GHOST_LOSS` of it within `GHOST_WINDOW` years, with at least one rebellion or collapse among the causes, its name stays across its old land, faint and wide, for `GHOST_YEARS`. Land lost only to conquest leaves no ghost. The same moment is a headline of kind `shatter`: *"Krakhar breaks apart; four realms rise from its lands."*
 - Ghosts are remembered by the screen, not the save: after Load, the ghosts of earlier breaks are gone (seams and founding years are not, as they come from the world).
 
+### 5.4t Peoples
+
+Which races still rule, so a world can be told as "the run where the Dark Elves fell". Worked out on the screen each year (`src/ui/peoples.ts`); nothing is stored, so history and saves are unchanged.
+
+- **The list** (`peoples()`): for each race, its living realms (vassals included) and the share of all land they hold, counted from the map. A race with no realm stays in the list, greyed and struck through, with the year it fell. Clicking a line lights up that race's realms.
+- **The news** (`createPeoplesWatch`): when a race's last realm falls, the headline names it ("Ithil falls, and with it the last realm of the Dark Elves."); when a fallen race rules again (rebels, or a realm reborn), "The Dark Elves rule again: … rises." A race that never ruled before is not a return (open starts). Weights `lastOfRace` and `raceReturns`, sized by the most land the race ever ruled.
+- **Surviving people:** a race that still lives under foreign rulers can rise again. Its last enclave may also fade under long foreign rule (§4.14).
+- **Measured** (24 validation worlds, 1,000 years, before conquerors were strengthened): a race loses its last realm about once per world (1.0), and 4.7 of the 5 races rule at year 1,000. Open starts lose more (2.3).
+- The watch starts fresh when a save is loaded, so "fell in" years before the load are not shown.
+
+### 5.4u Wars told as a story (story pass 1)
+
+Built 2026-11-28 from the brainstorm in [`STORY-IDEAS.md`](STORY-IDEAS.md) (tier 1). Screen only: `src/ui/warStory.ts` reads the war records (§5.4j) and history is unchanged.
+
+- **Names.** A war between two realms that have fought before is named in series after their first war: *"the Third Ormsa–Dolgrim War"*. A vassal's war of independence is *"the Dolgrim Rising"*, counted over all its risings whatever the overlord. The War Room titles every war this way (a first war is *"The Ormsa–Dolgrim War"*).
+- **Memory.** In the log a named war's declaration ends with how the last of the series went: *"Velmora took 4 provinces from Kethar in the last, in 15."* Its peace says what it cost: *"The Third Ormsa–Dolgrim War lasted 8 years: 23 battles, 41,000 soldiers lost."* (lost counts hunger and desertion, as the War Room does). Every war's peace gets the cost line, named or not.
+- **Banner and chronicle** add only the name: *"…: the Third Ormsa–Dolgrim War."* and *"…, ending the Third Ormsa–Dolgrim War."*
+- **Finding the war of an event**: a declaration matches the record that started that year with the same attacker and defender; an end matches the record whose outcome has the very same text. Old saves have the records, so they read the same way.
+- **The chronicle leaves out ordinary deaths** (`CHRONICLE_LEAVES_OUT`); the banner still shows them. They were about 40% of the chronicle in two of three worlds read.
+- **Breakups** say how great the realm was: *"Thil, once 22% of the land, breaks apart; eight realms rise from its lands."* This and the screen's other news (empires proclaimed, peoples falling) now go into the log as well as the chronicle; like the chronicle, they are not kept in saves.
+- **Measured on two full-size worlds** (`world-validation-full-2` and `-3`, ten kingdoms): 213 and 310 named war lines in 1,000 years, 4–5 successors keeping a parent's name, 5 Schemers' victims, and the chronicle's ordinary deaths down from 65 of 151 lines to none.
+
+### 5.4v Layer bar, crown reach and realm card
+
+Built 2026-12-01 (tier B of [`UI-IDEAS.md`](UI-IDEAS.md), from mock-ups the user chose). Screen only; history is unchanged.
+
+- **The year** is the largest line of the parchment map's title panel (`ATLAS_YEAR_FONT`), under a small "A Chart of the Known World". The Classic map keeps its year at the top right.
+- **Layer bar** (`src/ui/layerBar.ts`), under the playback buttons: *Color by* Realms, Peoples, Faiths, Cultures (one at a time) and *Show* Armies, War effects, Alliances, Towns, Resources, Heatmap (cycles). Each button has its key; both run the same code (one table in `main.ts`), so they always agree. Under the buttons a legend explains what's on: the peoples' or faiths' colors, the heatmap's ramp, and the vassal hatching. "?" opens the full key list over the band. The hint line under the band now only says how to use the mouse.
+- **A crown's reach**: a vassal's land is hatched with diagonal lines in its overlord's color (`VASSAL_HATCH_*`), inside the band along its borders, so a crown's share (which counts its vassals) matches what the map shows.
+- **Realm card** (`src/ui/realmCard.ts`): click a realm for a small parchment note beside the mouse (title, ruler and year of reign, people and faith, land, overlord, wars), kept up to date each year; Escape, × or clicking the sea closes it. "More in the side panel" opens the **Realm** tab: also its stability, share of other peoples, vassals, allies, every war it leads, and when it was founded (and fell). `realmFacts` is pure and tested. Playing, a click still picks your war target too.
+- **Ruler card** moved into the side panel (§5.4k).
+
+### 5.4w The atlas look (one book around the map)
+
+Built 2026-12-01 from the archived [Folio mockup](https://github.com/frozenheat23/Realm_Forge/blob/4078897604004af8c3bf78be33ddf08da018cf6e/docs/mockups/ui-parchment.html); the user chose "Folio" over "Desk". Screen only; history is unchanged.
+
+The whole page is one open atlas: a leather binding, and two parchment pages. The left page holds the map, its legend and the band; the right page holds the ruler and the tabs. The map is the chart; everything else is the written record kept beside it.
+
+- **One stylesheet** (`src/ui/style.css`, imported by `main.ts`) holds every color and font as CSS variables in `:root`: paper (`--paper`, `--paper-2`, `--paper-3`), ink (`--ink`, `--ink-2`, `--ink-3`), red ink `--rubric` (war, losses, the speed in use, the open tab), gold `--gilt` (rulers and greatness only), `--peace`, `--ochre`, and the leather. Fonts: IM Fell English for names and headings (the map's own), IM Fell English SC for labels and buttons, EB Garamond for reading, with old-style figures. Paper grain is drawn from noise in CSS, with no image file.
+- **Title rail** across the top: the name and seed, playback (Play, Step, and the speeds as figures with the one in use underlined in red), and two menus: **Atlas** (seed, new or random world, how history opens, save, load, record) and **View** (whole map, Classic or Parchment map, 3D). A menu closes on any click outside it.
+- **Buttons** are printed labels in a ruled box; what is on is stamped in ink. The map layers read as a printed legend: *Color by* choices underlined in red, *Show* switches ticked in a box.
+- **Band**: "The Roll of Crowns" (vassal shares hatched in ink, as on the map), "The Peoples", "Chronicle". Chronicle lines wrap, with the year hanging in the margin in red; the Chronicle tab does the same.
+- **Wars** are ledger entries: the war's name in red, its goal and age, the two faces, the balance bar, then a table with one row per matter (strength, fallen, general, supply, morale, siege) and one column per side, so every number sits under its own side.
+- **Tabs** are page tabs with a red ribbon on the open one. "Past wars" is now **Annals** and "Log" is **Chronicle**.
+- The Classic map keeps its own colors inside the frame; the pages around it stay parchment.
+
 ### 5.5 Performance budget
 - At 1600×900 with ~10k cells: overlay redraw under 8 ms, sim tick under 10 ms, smooth at 50 years per second. Measured after M13: overlay 1.4 ms, effects 0.2 ms, tick ~4.6 ms in the browser, a whole new-year frame ~21 ms.
 - Run the sim on the main thread until M6; move it to a Web Worker only if it slows the screen.
@@ -922,7 +968,7 @@ Three marks make a realm breaking apart easy to see. All are for the screen only
 - Event log: scrolling, newest first, filter checkboxes per type (Battles starts off, and battles are only kept while it's on, so they can't push everything else past `EVENT_LOG_MAX`), click an event to highlight its nations for `HIGHLIGHT_SECONDS` (others fade to `HIGHLIGHT_DIM`).
 - Seed box + **New world** (Enter works too) and **Random**. Both reload the page with `?seed=`.
 - **Settings** panel: every `SIM` parameter editable live (`ui/settings.ts`), layer toggles (nations, labels, cell outlines), reset to defaults. Generation numbers are not live; they need a new world.
-- **Save** downloads a JSON snapshot (`sim/snapshot.ts`): seed, year, sim params, every per-cell array (owner, pop, race, unrest, devastation, development, settlement, ownership history), nations, wars, truces, events, race homelands, opinions, alliances and city names (format v9, which has each nation's soldier reserve, the armies, each cell's occupier and siege, war goals, and cultures). Saves made before races (v1), diplomacy (v2), land detail (v3), armies (v4), battles and war goals (v5), the war counter (v6), cultures (v7) or rulers (v8) are refused with a clear message. The map isn't stored; **Load** reloads the page with the save's seed (passing the file through `sessionStorage`), regenerates the map and restores the state. Continuing from a save gives exactly the same history as never stopping.
+- **Save** writes a v13 JSON snapshot with the seed, year, parameters, cell and realm state, wars and their records, player policies and command log. **Load** regenerates the terrain from the seed and restores the snapshot. Versions 10–12 load with defaults for the fields they lack. The compatibility table lives in `src/sim/snapshot.ts`.
 - **Record** captures the canvas as WebM (`canvas.captureStream()` + `MediaRecorder`) and downloads it on stop.
 - Web Worker: not needed. A tick takes ~5–6 ms (M9, measured in Node; M8 was ~5 ms) and a redraw ~15 ms at 1600×900.
 
@@ -942,11 +988,11 @@ Three marks make a realm breaking apart easy to see. All are for the screen only
 
 ### Vassalage (v1 built 2026-11-09)
 
-Holding the loser's capital at peace makes it a vassal instead of swallowing it; vassals serve and fight beside their overlord, and may declare independence when the overlord's crown passes. See [`systems/vassalage.md`](systems/vassalage.md), including what's left for later (levy share, annex-or-vassalize choice, breaking away after defeats, absorbing vassals).
+A victor can annex a defeated realm or demand submission. Vassals fight alongside their overlord and may declare independence when the crown is weak. See [vassalage](systems/vassalage.md) for the peace rules and later proposals.
 
-### The empire cycle (scoped 2026-11-11, not built)
+### The empire cycle
 
-Empires that rise, break into successor states and may be joined again: vassals rebelling at moments of weakness and together, vassal land straining the crown, a different style of empire per race, and warning signs for the player. See [`systems/empire-cycle.md`](systems/empire-cycle.md).
+Vassals can rise during moments of weakness. Joint revolts and strain from ruling through vassals remain proposals in the [empire-cycle design](systems/empire-cycle.md).
 
 ### Later ideas
 
@@ -982,49 +1028,3 @@ Latest campaign extension: [simple sieges, supply and repeatable tuning](systems
 - Hex cells as a style option? Placing cell centers on an offset grid with no jitter makes the Voronoi cells exact hexagons; `sim/` would not change.
 - Should holding another nation's claimed land also lower its opinion of you (§4.12)? Claims only raise war chance today.
 - Provinces and seas have no names yet. Name them (and show them on the map)?
-
-### 5.4t Peoples
-
-Which races still rule, so a world can be told as "the run where the Dark Elves fell". Worked out on the screen each year (`src/ui/peoples.ts`); nothing is stored, so history and saves are unchanged.
-
-- **The list** (`peoples()`): for each race, its living realms (vassals included) and the share of all land they hold, counted from the map. A race with no realm stays in the list, greyed and struck through, with the year it fell. Clicking a line lights up that race's realms.
-- **The news** (`createPeoplesWatch`): when a race's last realm falls, the headline names it ("Ithil falls, and with it the last realm of the Dark Elves."); when a fallen race rules again (rebels, or a realm reborn), "The Dark Elves rule again: … rises." A race that never ruled before is not a return (open starts). Weights `lastOfRace` and `raceReturns`, sized by the most land the race ever ruled.
-- **Surviving people:** a race that still lives under foreign rulers can rise again. Its last enclave may also fade under long foreign rule (§4.14).
-- **Measured** (24 validation worlds, 1,000 years, before conquerors were strengthened): a race loses its last realm about once per world (1.0), and 4.7 of the 5 races rule at year 1,000. Open starts lose more (2.3).
-- The watch starts fresh when a save is loaded, so "fell in" years before the load are not shown.
-
-### 5.4u Wars told as a story (story pass 1)
-
-Built 2026-11-28 from the brainstorm in [`STORY-IDEAS.md`](STORY-IDEAS.md) (tier 1). Screen only: `src/ui/warStory.ts` reads the war records (§5.4j) and history is unchanged.
-
-- **Names.** A war between two realms that have fought before is named in series after their first war: *"the Third Ormsa–Dolgrim War"*. A vassal's war of independence is *"the Dolgrim Rising"*, counted over all its risings whatever the overlord. The War Room titles every war this way (a first war is *"The Ormsa–Dolgrim War"*).
-- **Memory.** In the log a named war's declaration ends with how the last of the series went: *"Velmora took 4 provinces from Kethar in the last, in 15."* Its peace says what it cost: *"The Third Ormsa–Dolgrim War lasted 8 years: 23 battles, 41,000 soldiers lost."* (lost counts hunger and desertion, as the War Room does). Every war's peace gets the cost line, named or not.
-- **Banner and chronicle** add only the name: *"…: the Third Ormsa–Dolgrim War."* and *"…, ending the Third Ormsa–Dolgrim War."*
-- **Finding the war of an event**: a declaration matches the record that started that year with the same attacker and defender; an end matches the record whose outcome has the very same text. Old saves have the records, so they read the same way.
-- **The chronicle leaves out ordinary deaths** (`CHRONICLE_LEAVES_OUT`); the banner still shows them. They were about 40% of the chronicle in two of three worlds read.
-- **Breakups** say how great the realm was: *"Thil, once 22% of the land, breaks apart; eight realms rise from its lands."* This and the screen's other news (empires proclaimed, peoples falling) now go into the log as well as the chronicle; like the chronicle, they are not kept in saves.
-- **Measured on two full-size worlds** (`world-validation-full-2` and `-3`, ten kingdoms): 213 and 310 named war lines in 1,000 years, 4–5 successors keeping a parent's name, 5 Schemers' victims, and the chronicle's ordinary deaths down from 65 of 151 lines to none.
-
-### 5.4v Layer bar, crown reach and realm card
-
-Built 2026-12-01 (tier B of [`UI-IDEAS.md`](UI-IDEAS.md), from mock-ups the user chose). Screen only; history is unchanged.
-
-- **The year** is the largest line of the parchment map's title panel (`ATLAS_YEAR_FONT`), under a small "A Chart of the Known World". The Classic map keeps its year at the top right.
-- **Layer bar** (`src/ui/layerBar.ts`), under the playback buttons: *Color by* Realms, Peoples, Faiths, Cultures (one at a time) and *Show* Armies, War effects, Alliances, Towns, Resources, Heatmap (cycles). Each button has its key; both run the same code (one table in `main.ts`), so they always agree. Under the buttons a legend explains what's on: the peoples' or faiths' colors, the heatmap's ramp, and the vassal hatching. "?" opens the full key list over the band. The hint line under the band now only says how to use the mouse.
-- **A crown's reach**: a vassal's land is hatched with diagonal lines in its overlord's color (`VASSAL_HATCH_*`), inside the band along its borders, so a crown's share (which counts its vassals) matches what the map shows.
-- **Realm card** (`src/ui/realmCard.ts`): click a realm for a small parchment note beside the mouse (title, ruler and year of reign, people and faith, land, overlord, wars), kept up to date each year; Escape, × or clicking the sea closes it. "More in the side panel" opens the **Realm** tab: also its stability, share of other peoples, vassals, allies, every war it leads, and when it was founded (and fell). `realmFacts` is pure and tested. Playing, a click still picks your war target too.
-- **Ruler card** moved into the side panel (§5.4k).
-
-### 5.4w The atlas look (one book around the map)
-
-Built 2026-12-01 from a mock-up (`docs/mockups/ui-parchment.html`); the user chose "Folio" over "Desk". Screen only; history is unchanged.
-
-The whole page is one open atlas: a leather binding, and two parchment pages. The left page holds the map, its legend and the band; the right page holds the ruler and the tabs. The map is the chart; everything else is the written record kept beside it.
-
-- **One stylesheet** (`src/ui/style.css`, imported by `main.ts`) holds every color and font as CSS variables in `:root`: paper (`--paper`, `--paper-2`, `--paper-3`), ink (`--ink`, `--ink-2`, `--ink-3`), red ink `--rubric` (war, losses, the speed in use, the open tab), gold `--gilt` (rulers and greatness only), `--peace`, `--ochre`, and the leather. Fonts: IM Fell English for names and headings (the map's own), IM Fell English SC for labels and buttons, EB Garamond for reading, with old-style figures. Paper grain is drawn from noise in CSS, with no image file.
-- **Title rail** across the top: the name and seed, playback (Play, Step, and the speeds as figures with the one in use underlined in red), and two menus: **Atlas** (seed, new or random world, how history opens, save, load, record) and **View** (whole map, Classic or Parchment map, 3D). A menu closes on any click outside it.
-- **Buttons** are printed labels in a ruled box; what is on is stamped in ink. The map layers read as a printed legend: *Color by* choices underlined in red, *Show* switches ticked in a box.
-- **Band**: "The Roll of Crowns" (vassal shares hatched in ink, as on the map), "The Peoples", "Chronicle". Chronicle lines wrap, with the year hanging in the margin in red; the Chronicle tab does the same.
-- **Wars** are ledger entries: the war's name in red, its goal and age, the two faces, the balance bar, then a table with one row per matter (strength, fallen, general, supply, morale, siege) and one column per side, so every number sits under its own side.
-- **Tabs** are page tabs with a red ribbon on the open one. "Past wars" is now **Annals** and "Log" is **Chronicle**.
-- The Classic map keeps its own colors inside the frame; the pages around it stay parchment.

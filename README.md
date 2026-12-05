@@ -11,7 +11,7 @@ A hobby project, built as a way to learn TypeScript.
 - 🎬 **Plays it back** with speed controls, zoom, an event log and a War Room to follow any war
 - 🧙 **Sandbox:** start or end wars as a god and see the odds of possible futures
 - 🛡️ **Play as a nation:** pick a realm, give orders and set policies for 1,000 years
-- 🔁 **Repeatable:** the same seed always produces the same history
+- 🔁 **Repeatable:** the same seed, settings, start and commands replay the same history in the same browser
 
 ## Run it
 
@@ -36,7 +36,7 @@ npm test
 
 ## Progress
 
-Milestones M0–M20 are built: terrain, nations, war, races, diplomacy, armies, culture and faith, rulers, the parchment map, the War Room, the Sandbox, zoom and playing as a nation. Details are in [`CLAUDE.md`](CLAUDE.md) and [`docs/`](docs/).
+The atlas includes vassal crowns, faith-backed succession claims and city districts. Start with the [iteration handoff](docs/HANDOFF.md) for the current balance and next story investigation, or the [project guide](CLAUDE.md) for architecture and workflow.
 
 ## Built with
 
