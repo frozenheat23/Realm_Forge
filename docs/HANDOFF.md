@@ -8,7 +8,25 @@ Start with the chronicle. A large crown can fall, but its fall alone tells the p
 
 **Where to start in code.** [The world report](../tests/worldReport.ts) already remembers peak territory and counts successor realms in the year of a breakup. The ten-world survey below instead inspected the actual year-end map fifty years later and grouped holders by independent crown, including vassal land. [The standings](../src/ui/worldBand.ts) already group realms this way. [The map’s breakup tracker](../src/render/ghosts.ts) follows individual realms, which can differ from crowns. [The screen news](../src/main.ts) and [headline selector](../src/ui/headlines.ts) feed the chronicle. Check which breakup the player actually saw before attaching a follow-up. A useful check is to replay the same seed and compare the chronicle entry with the ownership map.
 
-## Current balance
+## Balance since 2026-12-20
+
+Armies advance as a front, beaten realms cede border country, and submissions are rarer. On the 24 validation worlds, `city-districts` → `front`:
+
+| Measure | Before | After |
+|---|---:|---:|
+| Vassals made per century | 3.6 | 1.7 |
+| Land held by vassals at year 1,000 | 41% | 18% |
+| Cells changing hands at peace per century | 200 | 378 |
+| Cells per partial conquest | 5.4 | 17.1 |
+| Attacker wins | 52% | 62% |
+| Worlds with a dominant crown | 10 | 10 |
+| Realms alive at year 1,000 | 11.3 | 7.0 |
+| Great empires that later break | 75% | 59% |
+| Races ruling a realm at year 1,000 | 4.5 | 3.3 |
+
+The last three are the price. If worlds feel too empty, lower `CESSION_CELLS` first (3–5 were tried on the tuning set). The story survey below predates this change, so its seeds now play out differently.
+
+## Balance at the city release
 
 At year 1,000 a dominant crown holds **strictly more than 60% of all land**, including its living vassals. The target is about 10 of 24 worlds. Only one of the 72 city-release worlds ended with every crown at or below 25%. Named noncapital cities can bring in connected, undefended countryside up to two land steps away. Occupation becomes legal ownership through peace. Small detached holdings have their own border rules in [SPEC §4.17](SPEC.md#417-tidy-borders).
 

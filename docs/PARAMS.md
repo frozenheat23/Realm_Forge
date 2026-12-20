@@ -454,6 +454,7 @@ Measured after step 5, the finished milestone (same 5 seeds, vs step 4): ~113 wa
 | Parameter | Default | Range | What it controls | Up ↑ | Down ↓ |
 |---|---|---|---|---|---|
 | `SIEGE_STEPS` | 0.5 | 0.25–4 | Steps to occupy an empty cell (× defensibility) | Slow conquest | Armies sweep through |
+| `FRONT_SWEEP_STEPS` | 2 | 0–4 whole steps | Open country that falls with a captured open cell, in steps: how wide an advancing front is. Stops at towns, cities, the capital and armies (2026-12-20) | Armies roll up whole districts | Each cell is taken by itself (0) |
 | `CITY_SURRENDER_STEPS` | 2 | 0–4 whole steps | How far open countryside can follow a captured noncapital city within its district. Zero restores the original immediate-neighbor rule. | More of a district can fall at once | More countryside needs a separate occupation |
 | `SIEGE_SETTLEMENT_K` | 1.5 | 0–4 | Extra siege time per settlement level (city = 5.5 × base) | Cities hold out for years | Cities fall like villages |
 | `CAPITAL_SIEGE_MULT` | 2 | 1–4 | Capitals take this much longer | Capitals almost never fall | Capitals fall quickly |
@@ -475,6 +476,8 @@ Measured after step 5, the finished milestone (same 5 seeds, vs step 4): ~113 wa
 | `CONQUEST_MAX_PROVINCES` | 8 | 1–12 | Most provinces one conquest aims for. A war aims for one per whole time the attacker outmatches the defender | Strong nations swallow neighbors whole | Every war is over one province (1) |
 | `SUBJUGATE_RATIO` | 1 | 1–3 | How many times stronger an attacker must be to also march on the enemy capital. Holding it at peace makes the loser a vassal (docs/systems/vassalage.md) | Only crushing wars make vassals | Every war goes for the throne (1) |
 | `PEACE_EXTRA_CELLS` | 150 | 0–200 | Occupied non-goal cells a winner may also keep, if they touch its land | Wars grab more land | Wars only take the goal (0) |
+| `CESSION_CELLS` | 6 | 0–12 | Open country a beaten realm also cedes beside the land it lost, × how many times stronger the winner is. Never cities, the capital or a new vassal's land (2026-12-20) | Big kingdoms swallow small ones; races die out sooner | Only what was conquered changes hands (0) |
+| `CESSION_MAX_RATIO` | 5 | 1–8 | The most that strength counts for in `CESSION_CELLS`, so at most 30 cells | Giants take huge bites | Every winner takes about the same |
 | `RAID_TRIBUTE` | 0.1 | 0–0.3 | Stability moved from loser to winner after a raid | Raids break nations | Raids only burn land |
 
 `PEACE_SCORE`, `WIN_SCORE`, `WEARINESS_PEACE`, `MAX_WAR_YEARS` and `TRUCE_YEARS` (War) still apply.
@@ -600,9 +603,9 @@ SPEC §4.15 and `docs/systems/rulers.md`. Race tables are in `gen/params.ts`; th
 | `HUMBLED_YEARS` | 5 | 0–20 | Years after losing a war of its own that an overlord counts as weak | Longer openings | Only the year of the defeat |
 | `WEAK_STABILITY` | 0.35 | 0–1 | An overlord with stability below this counts as weak | Vassals may rise almost any year | Only real crises count |
 | `RISING_HOLD_SCORE` | 30 | −30 to 30 | A rising with no clear winner frees the vassal if the war's score (positive = vassal ahead) is above minus this. 30 = free unless the overlord clearly won | | 0: free only if ahead. −30: only a clear win frees it (the old rule; revolts stay near 10%) |
-| `ANNEX_CHANCE` | 0.6 | 0–1 | Chance the AI takes a whole realm whose capital it holds instead of making it a vassal, × the race's aggression² (Light Elves 15%, Humans 60%, Orcs always) | More conquest, fewer vassals | Every held capital makes a vassal |
-| `VASSAL_DEMAND_RATIO` | 1.5 | 1.5–5 | How many times stronger (with vassals) a winner must be to demand submission when it doesn't hold the capital | Only crushing wins make vassals | Many more vassals; crowns grow fast |
-| `VASSAL_DEMAND_CHANCE` | 0.65 | 0–1 | Chance the AI then demands it, ÷ the race's aggression | Huge crowns (0.5: 40% crowns in ~80% of worlds) | Crowns stay ~30% (0) |
+| `ANNEX_CHANCE` | 0.8 | 0–1 | Chance the AI takes a whole realm whose capital it holds instead of making it a vassal, × the race's aggression² (Light Elves 20%, Humans 80%, Orcs always) | More conquest, fewer vassals | Every held capital makes a vassal |
+| `VASSAL_DEMAND_RATIO` | 2 | 1.5–5 | How many times stronger (with vassals) a winner must be to demand submission when it doesn't hold the capital | Only crushing wins make vassals | Many more vassals; crowns grow fast |
+| `VASSAL_DEMAND_CHANCE` | 0.15 | 0–1 | Chance the AI then demands it, ÷ the race's aggression | Huge crowns (0.5: 40% crowns in ~80% of worlds) | Crowns stay ~30% (0) |
 
 ### Great ruler table
 
@@ -762,7 +765,7 @@ Animated layer (key E). Visual only: changing these never changes history. Times
 | `ARMY_MEN_PER_UNIT` | 20000 | 5000–50000 | Men shown per soldier unit (the label only) | Bigger numbers on banners | Smaller numbers |
 | `ARMY_BANNER_MIN` / `ARMY_BANNER_MAX` | 7 / 16 | 4–12 / 10–24 | Banner half-height for the smallest / largest armies (pixels) | Armies dominate the map | Discreet markers |
 | `ARMY_BANNER_FULL` | 1 | 0.3–3 | Soldiers at which a banner reaches full size | Only giant hosts look big | Most armies look big |
-| `ARMY_FLAG_SCALE` | 1.5 | 1–2.5 | On parchment an army is a swallowtail banner in its realm's color, this many times the banner size (2026-12-20, replacing the tent camp that read as mountains) | Seen at whole-map zoom, covers more | Quieter |
+| `ARMY_FLAG_SCALE` | 1 | 0.7–2.5 | On parchment an army is a swallowtail banner in its realm's color, this many times the banner size (2026-12-20, replacing the tent camp that read as mountains) | Seen at whole-map zoom, covers more | Quieter |
 | `ARMY_LABEL_PAD` | 3 | 1–6 | Padding of the paper slip under a banner that carries the army's size (pixels) | | |
 | `ARMY_TARGET_ALPHA` | 0.5 | 0–1 | Opacity of the dashed line to the army's target | Clear war plans | Hidden (0) |
 
@@ -918,7 +921,8 @@ Common problems and which knobs to try first.
 |---|---|
 | History looks frozen; one giant empire forever | ↓ `VIGOR_YEARS`, ↑ `UNREST_CRISIS_K`, ↑ `REBEL_SPREAD`, ↑ `OVEREXT_K` |
 | No great empires form | ↑ `CONTROL_RANGE`, ↑ `VIGOR_BONUS`, ↓ `SUBJUGATE_RATIO`, ↑ `WAR_STRENGTH_EXP`, ↑ `CONQUEST_MAX_PROVINCES`, ↑ `PEACE_EXTRA_CELLS`, ↓ `WIN_SCORE` |
-| Winners take almost nothing | Check white peace share; ↓ `WIN_SCORE`, ↑ `PEACE_EXTRA_CELLS` |
+| Winners take almost nothing | Check white peace share; ↓ `WIN_SCORE`, ↑ `CESSION_CELLS`, ↑ `FRONT_SWEEP_STEPS` |
+| Too many vassals | ↓ `VASSAL_DEMAND_CHANCE`, ↑ `VASSAL_DEMAND_RATIO`, ↑ `ANNEX_CHANCE` |
 | Total chaos; nothing lasts | ↑ `STAB_RECOVERY`, ↓ `REBEL_THRESHOLD`, ↑ `DEFENDER_BONUS` |
 | Map fills too fast, wars start too early | ↓ `EXPANSION_RATE`, ↓ `START_NATIONS` |
 | Wars never end | ↑ `WEARINESS_GAIN`, ↓ `PEACE_SCORE`, ↓ `MAX_WAR_YEARS` |

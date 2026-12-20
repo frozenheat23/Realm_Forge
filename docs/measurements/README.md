@@ -4,6 +4,8 @@ Saved numbers from measuring runs, so later changes can be compared on the same 
 
 ## The world report (from 2026-11-09)
 
+The December 20 reports use the tag `front`.
+
 The December 5 reports use `city-districts` for tuning, validation and holdout. The matching validation baseline uses `city-baseline`, with `CITY_SURRENDER_STEPS` set to zero so the original occupation rules run alongside the new counters.
 
 The December 1 reports use the tag `faith-claimants`. The `claimants` set contains the additional 24 seeds used for that iteration. Give new runs a distinct tag to preserve the recorded baseline.
@@ -51,6 +53,7 @@ The summary pools the counts within each group of worlds before dividing. For ex
 
 ## Saved files
 
+- `world-tuning-front.json`, `world-validation-front.json`: armies advance as a front, fewer vassals and ceded land (2026-12-20). Compare with `city-districts`.
 - `world-tuning-holysee1.json`, `world-validation-holysee1.json`: the Holy See and faith-line revolts (2026-11-28, `docs/systems/faith.md`), against the crown-rivalries files below.
 - `world-*-crown-rivalries.json` records the November 27 defaults on tuning, validation and the fresh holdout.
 - `world-*-settlement-strain.json` is the November 20 iteration. The tuning run records the tested overextension override. Validation uses the same value as the new default.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { createRng } from "../src/core/rng";
 import { SIM } from "../src/sim/params";
 import { declareWars, endWars, frontCells, neighborPairs, startWar } from "../src/sim/war";
@@ -116,6 +116,9 @@ describe("endWars", () => {
   });
 
   it("the winner keeps what it occupies; everything else goes back", () => {
+    const cession = SIM.CESSION_CELLS;
+    SIM.CESSION_CELLS = 0; // ceded land has its own tests in warGoals.test.ts
+    onTestFinished(() => { SIM.CESSION_CELLS = cession; });
     const state = twoNations();
     state.state.occupier[5] = 1;
     state.state.occupier[6] = 1;

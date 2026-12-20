@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../src/core/rng";
-import { NO_TARGET, RulerType, type War, type WarGoal } from "../src/core/types";
+import { NO_TARGET, RulerType, Settlement, type War, type WarGoal } from "../src/core/types";
 import { campaign } from "../src/sim/armies";
 import { SIM } from "../src/sim/params";
 import { endWars } from "../src/sim/war";
@@ -238,6 +238,38 @@ describe("peace terms", () => {
     const taken = takeLand(state, war("conquer"), state.nations.get(1)!, state.nations.get(2)!);
     SIM.PEACE_EXTRA_CELLS = before;
     expect(taken).toHaveLength(2);
+  });
+
+  // Nation 1 takes cell 10 and is `times` stronger than nation 2, whose capital is cell 19.
+  function ceded(times: number, prepare = (_: ReturnType<typeof neighbors>) => {}) {
+    const state = neighbors();
+    state.nations.get(1)!.reserve = times;
+    state.nations.get(2)!.reserve = 1;
+    state.state.occupier[10] = 1;
+    prepare(state);
+    const cells = SIM.CESSION_CELLS;
+    SIM.CESSION_CELLS = 2; // small enough for this little map
+    const taken = takeLand(state, war("conquer", [10]), state.nations.get(1)!, state.nations.get(2)!);
+    SIM.CESSION_CELLS = cells;
+    return { state, taken };
+  }
+
+  it("the loser cedes open country beside what it lost, more to a stronger winner", () => {
+    expect(ceded(1).taken).toEqual([10, 11, 12]);
+    expect(ceded(3).taken).toEqual([10, 11, 12, 13, 14, 15, 16]);
+    const capital = ceded(100);
+    expect(capital.state.state.owner[19]).toBe(2); // never the capital
+    expect(capital.taken).toHaveLength(9); // 10 and the eight cells before it
+  });
+
+  it("cities are never ceded: they must be taken", () => {
+    const { state, taken } = ceded(3, (s) => { s.state.settlement[12] = Settlement.City; });
+    expect(taken).toEqual([10, 11]);
+    expect(state.state.owner[12]).toBe(2);
+  });
+
+  it("nothing is ceded where nothing was conquered", () => {
+    expect(ceded(5, (s) => { s.state.occupier[10] = 0; }).taken).toEqual([]);
   });
 
   it("a won raid takes tribute, not land", () => {

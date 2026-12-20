@@ -8,7 +8,7 @@ import { fightBattles } from "./battle";
 import type { CommandOf, CommandResult } from "./commands";
 import { frontCells, livingNations, moveCost, pairKey, warPairs } from "./helpers";
 import { armiesOf } from "./manpower";
-import { findPath, homeCell, marchRights } from "./marching";
+import { enemiesOf, findPath, homeCell, marchRights, untaken } from "./marching";
 import { SIM } from "./params";
 import { grainBonuses } from "./resources";
 import { appointGeneral, retireGeneral } from "./generals";
@@ -172,18 +172,27 @@ function direct(state: WorldState, army: Army, orders: Omit<ArmyOrders, "reach">
   };
   const controller = controllers(army.owner);
   const target = controller.orderArmy(state, army, { ...orders, reach }, rng);
-  const siegeMode = controller.orderSiege(state, army, target, rng);
+  // It must take the first untaken enemy cell on its way, so the siege order is about that one.
+  const enemies = enemiesOf(state, army.owner);
+  const way = known.get(target) ?? army.path;
+  const besieged = target === NO_TARGET ? target : ([army.cell, ...way].find((c) => untaken(state, enemies, c)) ?? target);
+  const siegeMode = controller.orderSiege(state, army, besieged, rng);
   const cmd: CommandOf<"orderArmy"> = { kind: "orderArmy", army: army.id, target, siegeMode };
   carryOut(controller, cmd, applyOrderArmy(state, cmd, known));
 }
 
-/** One season's march: walk along the path until the move points run out or it meets the enemy. */
+/**
+ * One season's march: walk along the path until the move points run out or it meets the enemy.
+ * Enemy ground must be taken before the army goes deeper, so it enters at most one untaken
+ * cell and stops there to besiege it. Only a beaten army making for home may slip through.
+ */
 function walk(state: WorldState, army: Army, hostile: Set<number>, moved: Set<number>): void {
   const retreating = army.morale < SIM.RETREAT_MORALE;
   if (!retreating && hostileNear(state, army, army.cell, hostile)) return; // it stands and fights
   const { owner, devastation } = state.state;
   const race = state.nations.get(army.owner)!.race;
   const rights = marchRights(state, army.owner);
+  const enemies = enemiesOf(state, army.owner);
   let moves = SIM.ARMY_MOVE;
   while (moves > 0 && army.path.length > 0) {
     const next = army.path[0]!;
@@ -196,6 +205,8 @@ function walk(state: WorldState, army: Army, hostile: Set<number>, moved: Set<nu
       }
       continue;
     }
+    const conquering = !retreating && untaken(state, enemies, next);
+    if (conquering && untaken(state, enemies, army.cell)) return; // this ground isn't taken yet
     moves -= moveCost(state.cells[next]!, race);
     army.cell = next;
     army.trail.push(next);
@@ -203,7 +214,7 @@ function walk(state: WorldState, army: Army, hostile: Set<number>, moved: Set<nu
     moved.add(army.id);
     liberate(state, army, next, hostile);
     if (hostile.has(pairKey(army.owner, owner[next]!))) devastation[next] = Math.min(1, devastation[next]! + SIM.DEVASTATION_MARCH);
-    if (hostileNear(state, army, next, hostile)) return;
+    if (conquering || hostileNear(state, army, next, hostile)) return;
   }
 }
 

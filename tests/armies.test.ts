@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { Biome, NO_TARGET, type Army } from "../src/core/types";
 import { createRng } from "../src/core/rng";
 import { generateWorld } from "../src/gen";
@@ -116,6 +116,42 @@ describe("marching", () => {
       [makeNation(1, 0)],
     );
     expect(findPath(state, 0, 3, 1)).toEqual([2, 3]);
+  });
+
+  it("never goes deeper than one cell into enemy land it hasn't taken", () => {
+    const state = atWar();
+    state.armies.push(army({ cell: 9, size: 5 }));
+    const before = SIM.CAMPAIGN_STEPS;
+    SIM.CAMPAIGN_STEPS = 1; // look after every season
+    onTestFinished(() => { SIM.CAMPAIGN_STEPS = before; });
+    let deepest = 0;
+    for (let season = 0; season < 12; season++) {
+      campaign(state, createRng(`front-${season}`), everyoneAI);
+      const cell = state.armies[0]!.cell;
+      for (let c = 10; c < cell; c++) expect(state.state.occupier[c]).toBe(1); // all behind it is conquered
+      deepest = Math.max(deepest, cell);
+    }
+    expect(deepest).toBeGreaterThan(12); // and it does advance
+  });
+
+  it("a beaten army may slip home through enemy land", () => {
+    const state = atWar();
+    state.armies.push(army({ cell: 14, morale: SIM.RETREAT_MORALE / 2 }));
+    campaign(state, createRng("home"), everyoneAI);
+    expect(state.armies[0]?.cell ?? 0).toBeLessThan(13);
+  });
+
+  it("marches over land its side holds rather than through untaken land", () => {
+    // 0 can reach 3 through 1 (untaken) or the longer way 2-4 (taken).
+    const state = makeState(
+      [{ neighbors: [1, 2] }, { neighbors: [0, 3] }, { neighbors: [0, 4] }, { neighbors: [1, 4] }, { neighbors: [2, 3] }],
+      [1, 2, 2, 2, 2],
+      [makeNation(1, 0), makeNation(2, 3)],
+    );
+    state.wars.push(war());
+    state.state.occupier[2] = 1;
+    state.state.occupier[4] = 1;
+    expect(findPath(state, 0, 3, 1)).toEqual([2, 4, 3]);
   });
 
   it("picks a new target once its target has changed hands", () => {

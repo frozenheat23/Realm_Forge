@@ -12,6 +12,10 @@ Relief armies interrupt siege work. Progress recovers by 0.2 per season when the
 
 Base `SIEGE_STEPS` increased from 0.3 to 0.5: on plain ground, the unmodified timer is 2.75 seasons for a city and 5.5 for a capital city. Actual duration depends on strength, supplies, relief and assaults. These numbers are initial settings, not historical duration claims.
 
+## Advancing as a front (2026-12-20)
+
+Until now an army walked up to four cells a season through enemy land without taking any of it, so invasions ran straight for the capital. In a 300-year probe of two worlds, 43–51% of the year-end positions of armies on untaken enemy land were more than one cell from ground their side held. Now an army enters at most one untaken enemy cell per season and must occupy it before going on. An occupied open cell brings in open country two steps around it (`FRONT_SWEEP_STEPS`). In a repeat probe of three worlds the only armies left deeper (8 of 155) were cut off from behind, retreating, or caught by a war that had just begun.
+
 ## Supply
 
 `sim/supply.ts` searches up to six cell links to unoccupied home/allied land. Routes pass through friendly-controlled cells; occupation overrides legal ownership. Hostile armies block the cells they stand in, and neutral land and water cannot carry supplies. An army's current hostile cell may be the endpoint of a route: a frontier siege can receive food without owning its target. Reinforcements require a connected position that is already friendly-controlled.

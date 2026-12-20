@@ -1,5 +1,5 @@
 // War goals (SPEC §4.13): what a war is fought for, and what the winner gets at peace.
-import { Faith, RulerType, type CellId, type Nation, type Subjugation, type War, type WorldState } from "../core/types";
+import { Faith, RulerType, Settlement, type CellId, type Nation, type Subjugation, type War, type WorldState } from "../core/types";
 import { blessing } from "../gen/faiths";
 import { clamp } from "../core/math";
 import { setOwner } from "./helpers";
@@ -99,8 +99,32 @@ export function holdsCapital(state: WorldState, winner: Nation, loser: Nation, n
 }
 
 /**
+ * A beaten realm also cedes open country beside what it lost: SIM.CESSION_CELLS for each time the
+ * winner outmatches it, so large kingdoms eat into small ones. Cities and the capital must be
+ * conquered. The cells most surrounded by the winner go first, which keeps the new border even.
+ */
+function cede(state: WorldState, winner: Nation, loser: Nation, from: CellId[]): CellId[] {
+  const { owner, settlement } = state.state;
+  const ratio = fightingPower(state, winner) / Math.max(fightingPower(state, loser), 1e-6);
+  const wanted = Math.floor(SIM.CESSION_CELLS * clamp(ratio, 0, SIM.CESSION_MAX_RATIO));
+  const open = (c: CellId) => owner[c] === loser.id && c !== loser.capital && settlement[c]! < Settlement.City;
+  const held = (c: CellId) => state.cells[c]!.neighbors.filter((n) => owner[n] === winner.id).length;
+  const edge = new Set(from.flatMap((c) => state.cells[c]!.neighbors).filter(open));
+  const ceded: CellId[] = [];
+  while (ceded.length < wanted && edge.size > 0) {
+    const next = [...edge].reduce((best, c) => ((held(c) - held(best) || best - c) > 0 ? c : best)); // ties: the lower id
+    edge.delete(next);
+    takeCell(state, next, winner);
+    ceded.push(next);
+    for (const n of state.cells[next]!.neighbors) if (open(n)) edge.add(n);
+  }
+  return ceded;
+}
+
+/**
  * Peace terms: the goal cells the winner holds, then up to SIM.PEACE_EXTRA_CELLS more that
- * touch its land. `negotiated` terms, which the loser sued for (M18), give only the goal cells held.
+ * touch its land, then open country the loser cedes beside them (`cede`; not from a new vassal).
+ * `negotiated` terms, which the loser sued for (M18), give only the goal cells held.
  * `choice` (docs/systems/vassalage.md): holding the loser's capital, "annex" takes the whole nation
  * and anything else makes it a vassal; without it, "vassal" makes it submit too. A vassal keeps its
  * capital. One level only: a winner that is itself a vassal always annexes, and only an independent
@@ -134,6 +158,7 @@ export function takeLand(state: WorldState, war: War, winner: Nation, loser: Nat
     taken.push(next);
   }
   if (submits) becomeVassal(state, loser, winner);
+  else taken.push(...cede(state, winner, loser, taken));
   return taken;
 }
 

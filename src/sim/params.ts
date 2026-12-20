@@ -211,6 +211,8 @@ export const SIM = {
   DEVASTATION_MARCH: 0.05,
   /** Seasons to occupy an empty cell (× defensibility). */
   SIEGE_STEPS: 0.5,
+  /** Open land beside a captured open cell that falls with it, in steps: how wide an advancing front is. 0 = only the cell itself. */
+  FRONT_SWEEP_STEPS: 2,
   /** Open land that follows a besieged city, in steps inside its district. Zero uses the old town rule. */
   CITY_SURRENDER_STEPS: 2,
   /** Extra siege time per settlement level. */
@@ -265,13 +267,17 @@ export const SIM = {
   /** An overlord with stability below this counts as weak. */
   WEAK_STABILITY: 0.35,
   /** Chance the AI takes a whole realm whose capital it holds, rather than making it a vassal (× the race's aggression²). */
-  ANNEX_CHANCE: 0.6,
+  ANNEX_CHANCE: 0.8,
   /** How many times stronger (its crown against the loser's) a winner must be to demand submission without the capital. */
-  VASSAL_DEMAND_RATIO: 1.5,
+  VASSAL_DEMAND_RATIO: 2,
   /** Chance the AI then demands it (÷ the race's aggression: gentle races prefer vassals to land). */
-  VASSAL_DEMAND_CHANCE: 0.65,
+  VASSAL_DEMAND_CHANCE: 0.15,
   /** Occupied non-goal cells a winner may also keep. */
   PEACE_EXTRA_CELLS: 150,
+  /** Open country a beaten realm cedes beside the land it lost, in cells × how many times stronger the winner is. 0 = only what was conquered. */
+  CESSION_CELLS: 6,
+  /** The most that strength counts for when land is ceded. */
+  CESSION_MAX_RATIO: 5,
   /** Tidy borders (SPEC §4.17): passes in which a peace straightens the line between the two realms. 0 = off. */
   BORDER_ROUNDS: 3,
   /** Biggest piece of cut-off land that joins the realm around it. 0 = off. */

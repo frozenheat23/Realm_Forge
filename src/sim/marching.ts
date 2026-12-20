@@ -5,6 +5,7 @@ import { MinHeap } from "../gen/rivers";
 import { friendsOf } from "./diplomacy";
 import { frontCells, moveCost, pairKey } from "./helpers";
 import { SIM } from "./params";
+import { siegeSteps } from "./siege";
 import { cellValue, effectiveCapacity } from "./resources";
 
 /** Nations whose land an army of `id` may cross: its own, its allies' and crown's, and its enemies'. Empty land (0) is open too. */
@@ -17,16 +18,37 @@ export function marchRights(state: WorldState, id: NationId): Set<NationId> {
   return rights;
 }
 
+/** The nations `id` is at war with. */
+export function enemiesOf(state: WorldState, id: NationId): Set<NationId> {
+  const enemies = new Set<NationId>();
+  for (const w of state.wars) {
+    if (w.attacker === id) enemies.add(w.defender);
+    if (w.defender === id) enemies.add(w.attacker);
+  }
+  return enemies;
+}
+
+/**
+ * Enemy ground nobody has taken yet. An army must take it before marching deeper
+ * (SPEC §4.13), so an invasion moves as a front and never walks past what it hasn't conquered.
+ */
+export function untaken(state: WorldState, enemies: Set<NationId>, cell: CellId): boolean {
+  return state.state.occupier[cell] === 0 && enemies.has(state.state.owner[cell]!);
+}
+
 /**
  * Cheapest way from `from` to `to` by move cost, as the cells to walk (not
  * counting `from`). Empty if there's no way there. Dijkstra's algorithm: always
  * look next at the cheapest cell reached so far, until that cell is the goal.
+ * Untaken enemy ground also costs the seasons it takes to conquer, so armies prefer
+ * land their side holds and go around strongholds.
  */
 export function findPath(state: WorldState, from: CellId, to: CellId, id: NationId): CellId[] {
   const { cells } = state;
   const owner = state.state.owner;
   const race = state.nations.get(id)!.race;
   const rights = marchRights(state, id);
+  const enemies = enemiesOf(state, id);
   const cost = new Float64Array(cells.length).fill(Infinity);
   const cameFrom = new Int32Array(cells.length).fill(-1);
   const heap = new MinHeap();
@@ -38,7 +60,8 @@ export function findPath(state: WorldState, from: CellId, to: CellId, id: Nation
     if (c === to) break;
     for (const n of cells[c]!.neighbors) {
       if (!cells[n]!.isLand || !rights.has(owner[n]!)) continue;
-      const next = cost[c]! + moveCost(cells[n]!, race);
+      const conquest = untaken(state, enemies, n) ? SIM.ARMY_MOVE * Math.max(1, siegeSteps(state, n)) : 0;
+      const next = cost[c]! + moveCost(cells[n]!, race) + conquest;
       if (next < cost[n]!) {
         cost[n] = next;
         cameFrom[n] = c;

@@ -55,10 +55,11 @@ async function fingerprint(seed: string, years: number, width?: number, height?:
 // Re-recorded 2026-11-28 for the Holy See and faith-line revolts (docs/systems/faith.md): history changes on purpose.
 // 2026-12-01: a faith-backed claimant changes the full-size history. Both small worlds retain their fingerprints.
 // 2026-12-05: city districts affect siege occupations, and peace records name ceded cities.
+// Re-recorded 2026-12-20: armies take enemy land before going deeper, losers cede border country, fewer vassals.
 const GOLDEN = {
-  full: "a3ff52be",
-  smallA: "458ad1b1",
-  smallB: "7416d12e",
+  full: "767395c7",
+  smallA: "3fa12250",
+  smallB: "6def3846",
 };
 
 describe("golden history", () => {

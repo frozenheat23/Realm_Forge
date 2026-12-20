@@ -30,7 +30,7 @@ export function siegeResistance(state: WorldState, cell: CellId): number {
   return Math.max(SIM.MIN_ARMY_SIZE, population * walls * state.cells[cell]!.defensibility * capital * (1 - state.state.siege[cell]!));
 }
 
-/** `id` takes the cell. Taking a town or city also brings in the open country around it. */
+/** `id` takes the cell, and with it the undefended open country around it: more around a city, less on a march. */
 function occupy(state: WorldState, cell: CellId, army: Army): void {
   const id = army.owner;
   const { owner, occupier, siege, settlement, devastation } = state.state;
@@ -45,11 +45,11 @@ function occupy(state: WorldState, cell: CellId, army: Army): void {
     recordCapital(state, id, holder.id, cell);
   }
 
-  if (settlement[cell]! < Settlement.Town) return;
+  const town = settlement[cell]! >= Settlement.Town;
   const city = settlement[cell] === Settlement.City && state.cityNames.has(cell);
   const expand = city && cell !== holder.capital && SIM.CITY_SURRENDER_STEPS > 0;
   const district = expand ? cityDistricts(state, citySeats(state, state.cells[cell]!.province)) : null;
-  const reach = expand ? SIM.CITY_SURRENDER_STEPS : 1;
+  const reach = expand ? SIM.CITY_SURRENDER_STEPS : town ? 1 : SIM.FRONT_SWEEP_STEPS;
   let frontier = [cell];
   let surrendered = 0;
   const seen = new Set([cell]);

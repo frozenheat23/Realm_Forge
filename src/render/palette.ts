@@ -264,7 +264,7 @@ export const ARMY_BANNER_MIN = 7;
 export const ARMY_BANNER_MAX = 16;
 export const ARMY_BANNER_FULL = 1;
 /** On the parchment map an army is a banner this many times the banner size above, so it shows at whole-map zoom. */
-export const ARMY_FLAG_SCALE = 1.5;
+export const ARMY_FLAG_SCALE = 1;
 /** Padding (pixels) of the paper slip that carries a banner's size. */
 export const ARMY_LABEL_PAD = 3;
 /** Opacity of the dashed line to an army's target. */

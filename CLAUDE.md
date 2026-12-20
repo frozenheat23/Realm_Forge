@@ -194,5 +194,6 @@ Short and current. Earlier detail (tuning runs, measurements) is in git history 
 | 2026-12-05 | Cities gained districts and treaties name ceded cities. The city release is the baseline for Opus’s story review. |
 | 2026-12-05 | Consolidated UI helpers, archived superseded reports and the shipped design mockup, and refreshed the handoff. |
 | 2026-12-20 | Following the action at 5–10×: a 10× speed, armies as colored banners, bolder red battle swords, callouts naming a war's big moments, a steady one-line Wars list, a reason for each pause, and the versus screen in the side panel. History unchanged. |
+| 2026-12-20 | Armies must take enemy land before going deeper, beaten realms cede border country by the winner's strength, and far fewer become vassals. Dominant endings stay at 10/24, but a world now ends with about 7 realms instead of 11 and races lose their last realm more often. Army flags are a third smaller. |
 
 The [full decision log through the city release](https://github.com/frozenheat23/Realm_Forge/blob/4078897604004af8c3bf78be33ddf08da018cf6e/CLAUDE.md#decision-log) includes the original measurements, design choices and dates.

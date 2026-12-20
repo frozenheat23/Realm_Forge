@@ -69,6 +69,10 @@ A levy share for the overlord; asking for protection; breaking away after defeat
 - **Cost:** with ~60% more realms alive, a full-size year takes ~15–19 ms instead of ~11 ms (more borders, wars and army paths; the profile shows no vassal code among the hot spots). The default test time limit went from 5 to 30 seconds (`vite.config.ts`), since tests that take ~1.5 s alone tripped 5 s when the whole suite runs at once.
 - Golden histories re-recorded on purpose.
 
+## Fewer vassals (2026-12-20)
+
+The user found vassals too common and land too still. `VASSAL_DEMAND_RATIO` went from 1.5 to 2, `VASSAL_DEMAND_CHANCE` from 0.65 to 0.15 and `ANNEX_CHANCE` from 0.6 to 0.8. A beaten realm that keeps its independence now cedes open country to the winner instead (`CESSION_CELLS`, SPEC §4.13). Validation worlds: submissions per century 3.6 → 1.7, vassals at year 1000 6.1 → 2.0, their share of the land 41% → 18%.
+
 ## Empires pass (2026-11-09)
 
 The user asked for bigger empires, mostly through vassals, with conquest for the more aggressive races. Three rules were added, then tuned with `npm run report` on the tuning set and checked once on the validation set.
