@@ -175,8 +175,6 @@ export const CAPITAL_RADIUS = 3;
 export const CAPITAL_FILL = "#fbf6e9";
 /** Pale fill of the parchment map's castles and compass. */
 export const CASTLE_WALL = "#f0e2c0";
-/** The shaded east side of an army's tent on the parchment map. */
-export const MARKER_SHADE = "#cdb78a";
 /** The crown over the capital of a realm with a great ruler. */
 export const CROWN_FILL = "#f2c744";
 export const CROWN_WIDTH = 22;
@@ -191,13 +189,27 @@ export const OCCUPIED_HATCH_SPACING = 8;
 export const OCCUPIED_HATCH_WIDTH = 2.5;
 /** Pixels per second the stripes slide. */
 export const OCCUPIED_HATCH_SPEED = 10;
-/** Battle flash: a ring in the winner's color plus crossed swords. */
-export const BATTLE_SECONDS = 1.4;
-export const BATTLE_RADIUS = 16;
-export const BATTLE_SWORD_SIZE = 7;
+/** Battle flash: a ring in the winner's color plus crossed swords (cream on the classic map, red on parchment). */
+export const BATTLE_SECONDS = 2.2;
+export const BATTLE_RADIUS = 22;
+export const BATTLE_SWORD_SIZE = 10;
 export const BATTLE_SWORD_COLOR = "#fbf6e9";
 /** Ring line width (pixels) at the start; it thins as it fades. */
-export const BATTLE_RING_WIDTH = 3;
+export const BATTLE_RING_WIDTH = 4;
+/** Battle callouts (render/callouts.ts): a paper tag where a capital or city was taken, a host routed, or a war's bloodiest battle so far was fought. */
+export const CALLOUT_SECONDS = 2.5;
+export const CALLOUT_FADE_SECONDS = 0.4;
+/** Most tags on the map at once; a new one replaces the oldest only after it has been up this long (unless it is bigger news). */
+export const CALLOUT_MAX = 2;
+export const CALLOUT_MIN_SECONDS = 1.2;
+/** A battle counts as "the bloodiest so far" only once its war has had this many. */
+export const CALLOUT_BLOODIEST_MIN_BATTLES = 3;
+/** How far (pixels) the tag sits from the place, and its inner padding unit. */
+export const CALLOUT_OFFSET = 22;
+export const CALLOUT_PAD = 4.5;
+export const CALLOUT_PAPER = "rgba(244, 233, 204, 0.96)";
+export const CALLOUT_TITLE_FONT = "22px 'IM Fell English SC', Georgia, serif";
+export const CALLOUT_LINE_FONT = "italic 18px 'IM Fell English', Georgia, serif";
 /** Ring at a capital when a nation rebels, is founded, collapses or is annexed. */
 export const EVENT_BURST_SECONDS = 2.5;
 export const EVENT_BURST_RADIUS = 45;
@@ -251,6 +263,10 @@ export const CEL_SHADOW = 0.8;
 export const ARMY_BANNER_MIN = 7;
 export const ARMY_BANNER_MAX = 16;
 export const ARMY_BANNER_FULL = 1;
+/** On the parchment map an army is a banner this many times the banner size above, so it shows at whole-map zoom. */
+export const ARMY_FLAG_SCALE = 1.5;
+/** Padding (pixels) of the paper slip that carries a banner's size. */
+export const ARMY_LABEL_PAD = 3;
 /** Opacity of the dashed line to an army's target. */
 export const ARMY_TARGET_ALPHA = 0.5;
 export const ARMY_LABEL_COLOR = "#fbf6e9";
@@ -299,13 +315,16 @@ export interface MapLook {
   allianceOutline: string;
   allianceWidth: number;
   allianceDash: number[];
-  /** How an army is drawn: a shield with its size on it, or a camp of tents with its size below. */
-  armyMarker: "shield" | "camp";
+  /** How an army is drawn: a shield with its size on it, or a banner in the realm's color with its size below. */
+  armyMarker: "shield" | "flag";
   armyOutline: string;
   armyFont: string;
   armyLabelColor: string;
   armyLabelHalo: string;
   siegeColor: string;
+  /** Crossed swords where a battle was fought, and the outline drawn under them. */
+  battleSword: string;
+  battleSwordOutline: string;
   /** "R, G, B", so alpha can be added. */
   emberColor: string;
 }
@@ -346,6 +365,8 @@ export const LOOK_STANDARD: MapLook = {
   armyLabelColor: ARMY_LABEL_COLOR,
   armyLabelHalo: CEL_INK_COLOR,
   siegeColor: SIEGE_RING_COLOR,
+  battleSword: BATTLE_SWORD_COLOR,
+  battleSwordOutline: CEL_INK_COLOR,
   emberColor: EMBER_COLOR,
 };
 
@@ -439,12 +460,14 @@ export const LOOK_ATLAS: MapLook = {
   allianceOutline: "rgba(236, 220, 182, 0.55)",
   allianceWidth: 1.3,
   allianceDash: [7, 4],
-  armyMarker: "camp",
+  armyMarker: "flag",
   armyOutline: ATLAS_INK,
   armyFont: "13px 'IM Fell English SC', Georgia, serif",
   armyLabelColor: ATLAS_INK,
   armyLabelHalo: "rgba(236, 220, 182, 0.85)",
   siegeColor: "#a32a1e",
+  battleSword: "#a32a1e",
+  battleSwordOutline: "rgba(236, 220, 182, 0.95)",
   emberColor: "196, 92, 32",
 };
 
@@ -524,6 +547,8 @@ export const HEADLINE_SEAL = 11;
 // --- Versus screen (SPEC §5.4p) ---
 /** Width of each ruler card on the versus screen (page pixels; the height is 1.5 × this). */
 export const VERSUS_CARD_WIDTH = 132;
+/** The same when it sits over the ruler card at the top of the side panel, beside the map. */
+export const VERSUS_PANEL_CARD_WIDTH = 108;
 /** Gap kept above and below the versus screen when it sits in the band below the map (page pixels). */
 export const VERSUS_GAP = 8;
 

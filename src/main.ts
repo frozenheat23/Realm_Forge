@@ -20,6 +20,7 @@ import { drawAtlasLand } from "./render/atlasSymbols";
 import { drawCellOutlines } from "./render/debug";
 import { lookAt, sameCamera, setView, WHOLE_MAP, type Camera } from "./render/camera";
 import { buildDisplayCells, buildViewCells, groupPixelsByCell, type ViewGrid } from "./render/displayCells";
+import { createCallouts } from "./render/callouts";
 import { createEffects } from "./render/effects";
 import { HEAT_KINDS, renderHeatmap, type HeatKind } from "./render/heatmap";
 import { drawHeadline, drawHeatmapName, drawYear } from "./render/hud";
@@ -58,7 +59,7 @@ import { createWorldBand } from "./ui/worldBand";
 import { applyParams, createSettings, type Layers } from "./ui/settings";
 import { createPlayTab } from "./ui/play";
 import { createSandbox } from "./ui/sandbox";
-import { createWarRoom, nationsOf } from "./ui/warRoom";
+import { createWarRoom, nationsOf, warTitle } from "./ui/warRoom";
 import { attachZoom } from "./ui/zoom";
 
 // --- Page elements ---
@@ -212,6 +213,8 @@ const [heatLayer, heatCtx] = offscreen();
 // Animated war and unrest effects (SPEC §5.4g) remember last year themselves.
 const cellPixels = groupPixelsByCell(displayCells, world.cells.length);
 let effects = createEffects(world, cellPixels, look);
+// Tags on the map naming a war's big moments (taken cities, routs), part of the war effects layer.
+const callouts = createCallouts(world);
 const landCells = world.cells.filter((c) => c.isLand).length;
 const headlines = createHeadlines(landCells);
 // Realm titles and split marks (SPEC §5.4r, §5.4s): worked out for the screen, never stored in the world.
@@ -396,6 +399,7 @@ function present(now: number): void {
   setView(ctx, camera);
   if (layers.effects) effects.draw(ctx, now);
   if (layers.armies) drawArmies(ctx, world, state, (now - yearStart) * controls.speed / 1000, look);
+  if (layers.effects) callouts.draw(ctx, now);
   // Same scale as the year, so the headline keeps its place when the 3D skin is drawn larger.
   ctx.setTransform(pictureScale, 0, 0, pictureScale, 0, 0);
   // The headline stays put on screen, like the year. It is asked for every frame so its clock keeps time.
@@ -544,12 +548,13 @@ function watchFollowed(): void {
   const record = followedRecord();
   if (!record) return;
   if (record.end !== undefined) {
-    controls.pause();
+    controls.pause(`${warTitle(record, state)} is over.`);
     follow(null);
     warRoom.showReport(record, state);
     return;
   }
-  if (record.moments.some((m) => m.year === state.year && m.kind !== "joined")) controls.pause();
+  const moment = record.moments.filter((m) => m.year === state.year && m.kind !== "joined").at(-1);
+  if (moment) controls.pause(moment.text);
 }
 
 // --- History playback ---
@@ -583,11 +588,13 @@ function writeRulerNote(nation: Nation | null, moment: CardMoment): void {
   rulerNote.replaceChildren(...lines);
 }
 const rulerCard = createRulerCard(rulerCardBox, writeRulerNote);
-// The versus screen measures the page when it opens: the map shown, and where the controls below it end.
+// The versus screen sits over the ruler card at the top of the side panel, so it never covers the map.
+// On narrow screens (no panel beside the map) it measures the page when it opens: the map shown, and where the controls below it end.
 const versus = createVersus(
   element("#versus"),
   () => (show3d && relief ? relief.canvas : canvas).getBoundingClientRect(),
   () => element("#settings").getBoundingClientRect().bottom,
+  () => wide.matches,
 );
 
 /** This year's news that only the screen knows: realms that broke apart, and empires made or unmade. */
@@ -617,6 +624,7 @@ function advanceYear(): void {
   const extra = screenNews(events);
   eventLog.add([...events, ...extra.map((n) => n.event)], state);
   effects.noteYear(state, events, performance.now());
+  callouts.noteYear(state, performance.now(), followed);
   const greatNews = headlines.noteYear(state, events, performance.now(), extra);
   if (greatNews) worldBand.addNews(greatNews);
   watchFollowed();
@@ -624,13 +632,13 @@ function advanceYear(): void {
   // Playing (M20): pause on what happened to your realm, and say what it was.
   const news = dispatchesFor(state, events, realmBefore).filter((d) => playTab.wants(d.kind));
   if (news.length > 0) {
-    controls.pause();
+    controls.pause("news of your realm (Play tab).");
     warRoom.showTab("play");
     playTab.showDispatches(state.year, news);
   }
   // The last year: what became of the realms you played, and your people.
   if (state.player && state.year === SIM_YEARS) {
-    controls.pause();
+    controls.pause("the thousand years are done.");
     warRoom.showTab("play");
     playTab.showSummary(state);
   }
@@ -676,7 +684,7 @@ function frame(now: number): void {
       yearsDue -= 1;
       ran++;
     }
-    if (state.year >= SIM_YEARS) controls.pause();
+    if (state.year >= SIM_YEARS) controls.pause("the thousand years are done.");
     if (ran > 0) {
       redrawNations();
       draw();

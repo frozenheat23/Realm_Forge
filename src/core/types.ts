@@ -463,8 +463,8 @@ export interface WarRecord {
   battles: BattleRecord[];
   /** Soldiers lost by each side, allies included. */
   fallen: { attack: number; defend: number };
-  /** Turning points worth stopping for. */
-  moments: { year: number; kind: "joined" | "rout" | "capital" | "assault" | "city"; capitalOf?: NationId; countryside?: number; text: string }[];
+  /** Turning points worth stopping for. `cell` is where a capital or city was taken (missing in older saves). */
+  moments: { year: number; kind: "joined" | "rout" | "capital" | "assault" | "city"; capitalOf?: NationId; countryside?: number; cell?: CellId; text: string }[];
   outcome?: WarOutcome;
 }
 

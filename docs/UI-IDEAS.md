@@ -41,3 +41,12 @@ Review of 2026-11-28 on the live site (seed `story`, 10 kingdoms, 1440×900, pla
 
 **D. One look** (built 2026-12-01, SPEC §5.4w; the user chose "Folio" from the archived [Folio mockup](https://github.com/frozenheat23/Realm_Forge/blob/4078897604004af8c3bf78be33ddf08da018cf6e/docs/mockups/ui-parchment.html))
 13. Everything around the map as one open atlas: parchment pages in a leather binding, ink and red-ink colors, the map's own letters, a title rail with Atlas and View menus, wars as ledgers.
+
+**E. Following the action at 5–10×** (review of 2026-12-20 at 5×, 10× and 20×; built the same day from mock-ups, the user's pick in brackets)
+14. A 10× speed between 5× and 20×.
+15. Armies hard to see at whole-map zoom: the parchment tents read as mountains [banners in the realm's color, about twice the size; battle swords bolder and red on parchment; no lingering battle marks].
+16. War rows reordered every year, so clicks hit the wrong war [one compact row per war, oldest first, with its latest news; only the followed war opens its ledger; a war that just ended stays three seconds, marked *Over*].
+17. Battles weren't named where they happened [a paper callout on the map for a capital or city taken, a rout, or a war's bloodiest battle so far; not a ticker under the map].
+18. Playback paused without saying why: the reason now shows beside the speed buttons.
+19. The versus screen covered the middle of the map: it now covers the ruler card at the top of the side panel.
+Still open from that review: following a war frames both capitals rather than the fighting; wars that go years without a battle; casualty totals that look too high; the report's flat score line.

@@ -1,7 +1,7 @@
 // Parchment map: small ink engravings for capitals, cities, armies and resources.
 // Each is drawn around (0, 0) on its own scale, so the numbers inside are its shape, not settings.
 import { Resource, type ResourceId } from "../core/types";
-import { ATLAS_CASTLE_SCALE, ATLAS_CITY_SCALE, ATLAS_INK, CASTLE_WALL, MARKER_SHADE } from "./palette";
+import { ATLAS_CASTLE_SCALE, ATLAS_CITY_SCALE, ATLAS_INK, CASTLE_WALL } from "./palette";
 
 /** Runs `draw` with (0, 0) moved to (x, y) and everything scaled, in ink on paper. */
 function atPlace(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, draw: () => void): void {
@@ -97,6 +97,43 @@ function pennant(ctx: CanvasRenderingContext2D, foot: number, top: number, color
 }
 
 /**
+ * An army on the parchment map: a banner in the realm's color on a tall pole, so it never reads as
+ * an ink mountain. (x, y) is the pole's middle and `r` sets the size (a flag 20 units tall fits r = 10).
+ */
+export function drawWarFlag(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
+  const scale = r / 10;
+  atPlace(ctx, x, y, scale, () => {
+    ctx.lineWidth = 1.3 / scale; // the ink line stays the same thickness whatever the flag's size
+    groundLine(ctx, -4, 4, 8);
+    // The pole, with a knob on top.
+    ctx.beginPath();
+    ctx.moveTo(0, 8);
+    ctx.lineTo(0, -16);
+    ctx.stroke();
+    ctx.fillStyle = ATLAS_INK;
+    ctx.beginPath();
+    ctx.arc(0, -16.5, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    // The banner: a swallowtail flying to the east.
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -15.5);
+    ctx.lineTo(17, -15.5);
+    ctx.lineTo(12.5, -10.25);
+    ctx.lineTo(17, -5);
+    ctx.lineTo(0, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+}
+
+/** How far below (x, y) a flag drawn with `r` reaches, so its caption can go underneath. */
+export function warFlagFoot(r: number): number {
+  return (8 * r) / 10;
+}
+
+/**
  * A capital, as an ink engraving: a battlemented keep and two towers behind a gated wall,
  * hatched on their east faces. Only the pennant takes the realm's color. Stands on (x, y).
  */
@@ -137,59 +174,6 @@ export function drawCitySpire(ctx: CanvasRenderingContext2D, x: number, y: numbe
     gabled(ctx, -2.8, 1.4, -0.5, -3.5, 3); // a lower house in front
     hatch(ctx, 3.6, -1, 2, 1.8, 1.4);
     hatch(ctx, -3.7, -4, 3, 2.2, 1);
-  });
-}
-
-/**
- * An army on the parchment map: a camp of two tents under a pennant in the realm's color.
- * (x, y) is its middle and `r` its half-height. The size label is drawn by armies.ts.
- */
-export function drawWarCamp(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
-  // The camp is drawn 20 units tall (pennant tip at −17, ground at 3), so r / 10 fits it to the banner size.
-  const scale = r / 10;
-  atPlace(ctx, x, y, scale, () => {
-    ctx.lineWidth = 1.1 / scale; // keeps the ink line the same thickness whatever the army's size
-    ctx.translate(-3, 7); // the camp's middle goes on (x, y)
-    groundLine(ctx, -11, 17, 3);
-
-    // A smaller tent behind.
-    ctx.beginPath();
-    ctx.moveTo(6, 3);
-    ctx.lineTo(11, -4);
-    ctx.lineTo(16, 3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // The main tent: its east side shaded, its door dark.
-    ctx.beginPath();
-    ctx.moveTo(-8, 3);
-    ctx.lineTo(0, -9);
-    ctx.lineTo(8, 3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = MARKER_SHADE;
-    ctx.beginPath();
-    ctx.moveTo(0, -9);
-    ctx.lineTo(8, 3);
-    ctx.lineTo(3.5, 3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-8, 3);
-    ctx.lineTo(0, -9);
-    ctx.lineTo(8, 3);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fillStyle = ATLAS_INK;
-    ctx.beginPath();
-    ctx.moveTo(-2, 3);
-    ctx.lineTo(0, -3);
-    ctx.lineTo(2, 3);
-    ctx.closePath();
-    ctx.fill();
-
-    pennant(ctx, -9, -17, color);
   });
 }
 

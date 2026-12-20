@@ -76,6 +76,7 @@ export function recordCapital(state: WorldState, taker: NationId, holder: Nation
     year: state.year,
     kind: "capital",
     capitalOf: holder,
+    cell,
     text: `${nameOf(state, taker)} takes the capital of ${nameOf(state, holder)}${city ? `, ${city}` : ""}.`,
   });
 }

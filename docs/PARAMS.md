@@ -669,7 +669,6 @@ An old chart: aged paper, pale sea, thin ink outlines, drawn terrain symbols. Co
 | `ATLAS_EDGE_DARKEN` | 0.2 | 0–0.4 | Darkening at the sheet's edge | Stronger | None |
 | `ATLAS_CASTLE_SCALE` | 1.15 | 0.6–1.6 | Size of capital castles | Bigger castles, can cover names | Smaller castles |
 | `ATLAS_CITY_SCALE` | 1.1 | 0.6–1.6 | Size of city markers (a spire among houses) | Cities stand out | Quieter cities |
-| `MARKER_SHADE` | #cdb78a | — | The shaded east side of an army's tent on the parchment map | — | — |
 | `ATLAS_RESOURCE_GROWTH` | 1.6 | 1–2.5 | Resource disc size, as a multiple of the classic marker | Icons easier to read | Less clutter |
 | `ATLAS_RESOURCE_PAPER` | 0.55 | 0–1 | How far resource discs lean toward paper | Paler discs | Stronger colors |
 | `ATLAS_SAILING_RAYS` | 16 | 8–32 | Sailing lines from each hub | Denser net | Sparser |
@@ -732,9 +731,15 @@ Animated layer (key E). Visual only: changing these never changes history. Times
 | `OCCUPIED_HATCH_SPEED` | 10 | 0–40 | How fast stripes slide (pixels per second) | Busy, urgent land | Still stripes (0) |
 | `SIEGE_RING_RADIUS` / `SIEGE_RING_WIDTH` | 7 / 2 | 4–14 / 1–4 | Size and thickness of the siege ring (pixels) | Sieges stand out | Discreet rings |
 | `SIEGE_RING_COLOR` | `#fbf6e9` | any color | Color of the siege ring | — | — |
-| `BATTLE_SECONDS` | 1.4 | 0.5–4 | How long a battle flash lasts | Battles linger (and pile up at high speed) | Quick sparks |
-| `BATTLE_RADIUS` | 16 | 8–30 | How far the battle ring spreads (pixels) | Big flashes | Small flashes |
-| `BATTLE_SWORD_SIZE` | 7 | 4–12 | Half-length of the crossed swords (pixels) | Bigger swords | Smaller swords |
+| `BATTLE_SECONDS` | 2.2 | 0.5–4 | How long a battle flash lasts (raised from 1.4 on 2026-12-20, to read at 5–10×) | Battles linger (and pile up at high speed) | Quick sparks |
+| `BATTLE_RADIUS` | 22 | 8–30 | How far the battle ring spreads (pixels) | Big flashes | Small flashes |
+| `BATTLE_SWORD_SIZE` | 10 | 4–14 | Half-length of the crossed swords (pixels); cream on the Classic map, red on parchment (`MapLook.battleSword`) | Bigger swords | Smaller swords |
+| `BATTLE_RING_WIDTH` | 4 | 1–6 | Battle ring's line width at the start (pixels) | Bolder ring | Thinner ring |
+| `CALLOUT_SECONDS` / `CALLOUT_FADE_SECONDS` | 2.5 / 0.4 | 1–5 / 0–1 | How long a battle callout stays on the map, and its fade at the end (`render/callouts.ts`) | Easier to read at speed, more overlap | Gone before it is read |
+| `CALLOUT_MAX` / `CALLOUT_MIN_SECONDS` | 2 / 1.2 | 1–4 / 0.5–2.5 | Most callouts at once; a new one replaces the oldest only after it has been up this long, unless it is bigger news | Busier map | Fewer moments named |
+| `CALLOUT_BLOODIEST_MIN_BATTLES` | 3 | 1–10 | A war needs this many battles before its "bloodiest so far" gets a callout | Fewer, weightier tags | A tag for most first battles |
+| `CALLOUT_OFFSET` / `CALLOUT_PAD` | 22 / 4.5 | 10–40 / 2–8 | How far the tag sits from the place, and its padding (pixels) | | |
+| `CALLOUT_TITLE_FONT` / `CALLOUT_LINE_FONT` / `CALLOUT_PAPER` | 22px / italic 18px IM Fell, paper | — | The tag's lettering and paper | | |
 | `EVENT_BURST_SECONDS` | 2.5 | 1–6 | How long rebellion / founding / collapse rings last | Lingering rings | Brief rings |
 | `EVENT_BURST_RADIUS` | 45 | 20–80 | How far event rings spread (pixels) | Dramatic | Subtle |
 | `COLLAPSE_COLOR` | #2b2620 | — | Ring color when a nation collapses or is annexed | — | — |
@@ -757,6 +762,8 @@ Animated layer (key E). Visual only: changing these never changes history. Times
 | `ARMY_MEN_PER_UNIT` | 20000 | 5000–50000 | Men shown per soldier unit (the label only) | Bigger numbers on banners | Smaller numbers |
 | `ARMY_BANNER_MIN` / `ARMY_BANNER_MAX` | 7 / 16 | 4–12 / 10–24 | Banner half-height for the smallest / largest armies (pixels) | Armies dominate the map | Discreet markers |
 | `ARMY_BANNER_FULL` | 1 | 0.3–3 | Soldiers at which a banner reaches full size | Only giant hosts look big | Most armies look big |
+| `ARMY_FLAG_SCALE` | 1.5 | 1–2.5 | On parchment an army is a swallowtail banner in its realm's color, this many times the banner size (2026-12-20, replacing the tent camp that read as mountains) | Seen at whole-map zoom, covers more | Quieter |
+| `ARMY_LABEL_PAD` | 3 | 1–6 | Padding of the paper slip under a banner that carries the army's size (pixels) | | |
 | `ARMY_TARGET_ALPHA` | 0.5 | 0–1 | Opacity of the dashed line to the army's target | Clear war plans | Hidden (0) |
 
 ### Ruler card
@@ -836,7 +843,8 @@ Two ruler cards facing each other when a realm is conquered (SPEC §5.4p).
 | `VERSUS_MIN_SHARE` | 0.009 | 0–0.1 | The fallen realm must once have held this share of the land (`src/ui/config.ts`) | Rarer: at 0.03 only 2–5 a world | More often; 0 = every conquest (about 30 a world) |
 | `VERSUS_FACE_SECONDS` | 1.5 | 0.5–4 | How long the rulers face each other before the outcome and the burning | More suspense | Straight to the burn |
 | `VERSUS_SECONDS` | 6 | 3–10 | How long the whole screen stays; keep it above `VERSUS_FACE_SECONDS` + `RULER_CARD_BURN_SECONDS` | Lingers; more conquests fall back to the plain burn | Cut short |
-| `VERSUS_CARD_WIDTH` | 132 | 90–200 | Width of each card in page pixels (`src/render/palette.ts`) | Easier to see, covers more map, fits below the map less often | |
+| `VERSUS_CARD_WIDTH` | 132 | 90–200 | Width of each card in page pixels on narrow screens (`src/render/palette.ts`) | Easier to see, covers more map, fits below the map less often | |
+| `VERSUS_PANEL_CARD_WIDTH` | 108 | 80–120 | The same when the screen sits over the ruler card at the top of the side panel (from `MAP_BESIDE_WIDTH` up) | Must still fit two cards across the panel | |
 | `VERSUS_GAP` | 8 | 0–24 | Space kept above and below it in the band below the map | | |
 
 ### Band below the map
@@ -876,12 +884,13 @@ Standings and chronicle (SPEC §5.4q), in `src/ui/config.ts`.
 
 | Parameter | Default | Range | What it controls |
 |---|---|---|---|
-| `SPEEDS` | [1, 5, 20, 50, 100] | — | Years per second options |
+| `SPEEDS` | [1, 5, 10, 20, 50, 100] | — | Years per second options (10 added 2026-12-20) |
 | `DEFAULT_SPEED` | 5 | — | Speed on load |
 | `SIM_YEARS` | 1000 | 200–5000 | Default length of a run |
 | `EVENT_LOG_MAX` | 300 | 50–2000 | Most lines kept in the on-screen event log |
 | `HIGHLIGHT_SECONDS` | 4 | 1–15 | How long nations stay highlighted after clicking an event |
 | `FOLLOW_SPEED` | 5 | 1–20 | While following a war, playback goes no faster than this; the old speed comes back when you stop |
+| `WAR_ROW_ENDED_SECONDS` | 3 | 0–10 | A war that just ended stays in the Wars list this long (real seconds), faded and marked as over, so the rows below don't jump under the mouse (`src/ui/config.ts`) | Over wars linger | Rows jump sooner |
 | `FOCUS_GOAL_COLOR`, `FOCUS_GOAL_RADIUS` | #e0b84a, 4 | — | Gold ring on goal land the attacker hasn't taken yet (`render/palette.ts`) |
 | `FOCUS_HELD_SIZE`, `FOCUS_EDGE` | 5, dark brown | — | Diamond in the occupier's color on occupied land (`render/palette.ts`) |
 | `RULER_CARD_SECONDS` | 5 | 2–15 | How long the ruler card stays up when a great ruler rises (`src/ui/config.ts`) |

@@ -1,4 +1,4 @@
-// Armies layer (SPEC §5.4h): a marker for each army (a shield, or a camp of tents on the parchment map), sliding along this year's
+// Armies layer (SPEC §5.4h): a marker for each army (a shield, or a banner on the parchment map), sliding along this year's
 // march, with a dashed line to where it's heading. Only reads the world.
 import type { Army, WorldState } from "../core/types";
 import { NO_TARGET } from "../core/types";
@@ -7,13 +7,15 @@ import {
   ARMY_BANNER_FULL,
   ARMY_BANNER_MAX,
   ARMY_BANNER_MIN,
+  ARMY_FLAG_SCALE,
+  ARMY_LABEL_PAD,
   ARMY_TARGET_ALPHA,
   LOOK_STANDARD,
   type MapLook,
 } from "./palette";
 import { ARMY_MEN_PER_UNIT } from "../sim/params";
 import { cssColor, lookTint } from "./color";
-import { drawWarCamp } from "./atlasMarkers";
+import { drawWarFlag, warFlagFoot } from "./atlasMarkers";
 import { atMark, markScale, zoomOf } from "./marks";
 
 /** A short size for a banner: "12k", or "800" under a thousand. */
@@ -77,18 +79,30 @@ export function drawArmies(ctx: CanvasRenderingContext2D, world: GeneratedWorld,
       const r = ARMY_BANNER_MIN + (ARMY_BANNER_MAX - ARMY_BANNER_MIN) * grown;
       const label = menLabel(army.size);
       ctx.font = look.armyFont;
-      if (look.armyMarker === "camp") {
-        drawWarCamp(ctx, x, y, r, color);
-      } else {
-        shieldPath(ctx, x, y, r);
-        ctx.fillStyle = color;
-        ctx.fill();
+      if (look.armyMarker === "flag") {
+        // A banner, with its size on a small paper slip underneath, like a caption.
+        const flag = r * ARMY_FLAG_SCALE;
+        drawWarFlag(ctx, x, y, flag, color);
+        const labelY = y + warFlagFoot(flag) + ARMY_LABEL_PAD * 2.5;
+        const width = ctx.measureText(label).width + ARMY_LABEL_PAD * 2;
+        const height = ARMY_LABEL_PAD * 4;
+        ctx.fillStyle = look.armyLabelHalo;
+        ctx.fillRect(x - width / 2, labelY - height / 2, width, height);
         ctx.strokeStyle = look.armyOutline;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - width / 2, labelY - height / 2, width, height);
+        ctx.fillStyle = look.armyLabelColor;
+        ctx.fillText(label, x, labelY + 1);
+        return;
       }
-      // A shield carries its size on its face; a camp has it underneath, like a caption.
-      const labelY = look.armyMarker === "camp" ? y + r + 6 : y - r * 0.1;
+      // A shield carries its size on its face.
+      shieldPath(ctx, x, y, r);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = look.armyOutline;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      const labelY = y - r * 0.1;
       ctx.lineWidth = 3;
       ctx.strokeStyle = look.armyLabelHalo;
       ctx.strokeText(label, x, labelY);

@@ -40,7 +40,7 @@ interface WarRecord {
 
 From `MAP_BESIDE_WIDTH` (900 px) up the page is one screen with two columns: the map with its toolbar on the left, shrunk to fit the window's height (`fitMap` in `main.ts`), and the panel on the right, whose tabs scroll inside it (changed 2026-11-07, M20; it was ≥ 1200 px with a page that scrolled). On narrower screens the panel drops below the map. The panel has three tabs.
 
-- **Wars**: the wars going on now. Each row shows both sides, each with a small square cutout of its ruler's face framed in the realm's color (hover it for the ruler's name; since 2026-11-14, also on "Your wars" in the Play tab), and how many allies each has, the goal (and the city it's about), years so far, a score bar from the defender's win line to the attacker's, and soldiers fallen on each side. Click a row to follow it.
+- **Wars** (rows since 2026-12-20): the wars going on now, oldest first so each row keeps its place, with new wars joining at the bottom. A war that just ended stays `WAR_ROW_ENDED_SECONDS`, faded and marked *Over*, then leaves; clicking it opens its report. Each row is compact: name, goal, year and battles, both sides' faces, the score bar, and the war's latest news (`latestNews`: a capital or city taken beats a battle of the same year; a war without battles says so). Only the followed war opens its full ledger (strength, fallen, generals, supply, morale, siege). Before that, each row showed both sides, each with a small square cutout of its ruler's face framed in the realm's color (hover it for the ruler's name; since 2026-11-14, also on "Your wars" in the Play tab), and how many allies each has, the goal (and the city it's about), years so far, a score bar from the defender's win line to the attacker's, and soldiers fallen on each side. Click a row to follow it.
 - **Past wars**: every war that has ended, newest first, sortable by length, by soldiers fallen, and by land that changed hands. Click one for its report.
 - **Log**: the event log as before, with its filters.
 
@@ -53,7 +53,7 @@ From `MAP_BESIDE_WIDTH` (900 px) up the page is one screen with two columns: the
   - Armies and battle flashes show as usual.
 - **Time:**
   - Playback slows to `FOLLOW_SPEED` years a second if it was faster, and goes back to its speed when you stop following.
-  - It pauses when a capital falls, an army is routed, or the war ends.
+  - It pauses when a capital falls, an army is routed, a city is taken or stormed, or the war ends, and says why beside the speed buttons (*Paused: Krash storms the stronghold of Irokkhal.*) until playback goes on. Pauses for news of your realm in Play say so too.
 - **The report** opens by itself when the war ends, and from Past wars at any time. It shows:
   - the two sides and their allies
   - the goal, the years it ran, and how it ended

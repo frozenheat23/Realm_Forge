@@ -68,6 +68,8 @@ main { min-width: 0; }
 #playback button.speed:hover { color: var(--ink); background: none; }
 #playback button.speed.active { color: var(--rubric); border-bottom-color: var(--rubric); background: none; }
 #playback button.play { min-width: 84px; font-size: 15.5px; }
+/* Why playback stopped by itself (ui/controls.ts). */
+.pause-reason { font: italic 14px var(--display); color: var(--rubric); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Drop-down menus on the rail (Atlas, View): a slip of paper under the word. */
 .rail-menus { display: flex; gap: 14px; margin-left: auto; }
@@ -187,7 +189,7 @@ progress { accent-color: var(--ink-2); height: 8px; }
 /* ---------- The right-hand page: ruler, then tabs ---------- */
 #panel { display: flex; flex-direction: column; border-top: 1px solid var(--ink-3); }
 /* The ruler card sits at the top of the side panel, so it never covers the map (UI-IDEAS item 8). The slot keeps its height when the card is down. */
-#ruler-slot { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px 8px; min-height: 225px; border-bottom: 1px solid var(--ink-3); margin: 0 4px; }
+#ruler-slot { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px 8px; min-height: 225px; border-bottom: 1px solid var(--ink-3); margin: 0 4px; }
 #ruler-card { flex: none; filter: drop-shadow(0 2px 4px rgba(60, 35, 10, 0.4)); }
 /* With no card up, an empty ruled frame keeps its place. */
 #ruler-card[hidden] { display: block; outline: 1px solid var(--paper-3); outline-offset: -1px; filter: none; }
@@ -215,6 +217,9 @@ progress { accent-color: var(--ink-2); height: 8px; }
 .war-row.followed { background: rgba(154, 43, 31, 0.06); box-shadow: inset 3px 0 0 var(--rubric); }
 .war-name { color: var(--rubric); font: italic 17px/1.25 var(--display); text-align: center; }
 .war-meta { color: var(--ink-2); font-size: 13.5px; text-align: center; margin-bottom: 4px; }
+/* The war's latest news under its score bar, and a war that has just ended, shown faded for a moment (ui/warRoom.ts). */
+.war-latest { font: italic 14px/1.35 var(--display); color: var(--ink-2); text-align: center; }
+.war-row.ended { opacity: 0.6; }
 .war-sides { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 15.5px var(--display); color: var(--ink); }
 .war-sides.with-faces { flex-wrap: nowrap; }
 /* A ruler's face on a war going on now: a square window framed in the realm's color.
@@ -317,6 +322,12 @@ progress { accent-color: var(--ink-2); height: 8px; }
 #versus canvas { display: block; height: auto; }
 .versus-cards { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .versus-swords { font-size: 34px; color: var(--rubric); text-shadow: 0 1px 0 var(--paper); }
+/* Beside the map, it covers the ruler card's slot at the top of the side panel instead of the map. */
+#versus.in-panel { position: absolute; inset: 0; transform: none; filter: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--paper) var(--grain); }
+#versus.in-panel[hidden] { display: none; }
+#versus.in-panel canvas { filter: drop-shadow(0 2px 4px rgba(60, 35, 10, 0.4)); }
+#versus.in-panel .versus-swords { font-size: 26px; }
+#versus.in-panel .versus-line { font-size: 13.5px; max-width: 100%; }
 .versus-line { margin-top: 4px; padding: 3px 12px; font: italic 15px var(--display); color: var(--ink); background: var(--paper) var(--grain); border: 1px solid var(--ink); display: inline-block; max-width: 560px; }
 
 /* ---------- One page from MAP_BESIDE_WIDTH (src/ui/config.ts) up: the map's page and the record's page side by side, in the window's height ---------- */

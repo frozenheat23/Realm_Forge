@@ -74,7 +74,7 @@ function occupy(state: WorldState, cell: CellId, army: Army): void {
   if (city) {
     const record = recordOf(state, army.war);
     const country = surrendered ? ` with ${surrendered} surrounding land ${surrendered === 1 ? "cell" : "cells"}` : "";
-    record?.moments.push({ year: state.year, kind: "city", countryside: surrendered, text: `${state.nations.get(id)!.name} occupies ${state.cityNames.get(cell)}${country}.` });
+    record?.moments.push({ year: state.year, kind: "city", countryside: surrendered, cell, text: `${state.nations.get(id)!.name} occupies ${state.cityNames.get(cell)}${country}.` });
   }
 }
 

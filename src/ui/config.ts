@@ -1,7 +1,7 @@
 // Playback settings. See docs/PARAMS.md ("Playback").
 
 /** Years-per-second options on the speed buttons. */
-export const SPEEDS = [1, 5, 20, 50, 100];
+export const SPEEDS = [1, 5, 10, 20, 50, 100];
 export const DEFAULT_SPEED = 5;
 /** From this window width (px) up, the side panel sits beside the map and the map fits the window's height. Must match the @media rule in ui/style.css. */
 export const MAP_BESIDE_WIDTH = 900;
@@ -11,6 +11,8 @@ export const SIM_YEARS = 1000;
 export const EVENT_LOG_MAX = 300;
 /** How long nations stay highlighted after clicking an event. */
 export const HIGHLIGHT_SECONDS = 4;
+/** A war that just ended stays in the Wars list this long (real seconds), marked as over, before it leaves. */
+export const WAR_ROW_ENDED_SECONDS = 3;
 /** While following a war, playback goes no faster than this (years per second). */
 export const FOLLOW_SPEED = 5;
 /** How long a newly risen great ruler's card stays up before hover takes over again. */

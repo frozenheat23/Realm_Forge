@@ -11,9 +11,7 @@ import {
   BATTLE_RADIUS,
   BATTLE_RING_WIDTH,
   BATTLE_SECONDS,
-  BATTLE_SWORD_COLOR,
   BATTLE_SWORD_SIZE,
-  CEL_INK_COLOR,
   COLLAPSE_COLOR,
   EMBER_DENSITY,
   EMBER_FLICKER,
@@ -216,7 +214,7 @@ export function createEffects(world: GeneratedWorld, cellPixels: CellPixels, loo
     const fade = 1 - p;
     if (b.kind === "battle") {
       ring(ctx, b.x, b.y, BATTLE_RADIUS * easeOut(p), BATTLE_RING_WIDTH * fade, b.color, fade);
-      swords(ctx, b.x, b.y, fade);
+      swords(ctx, b.x, b.y, fade, look);
     } else {
       // Two rings: the inner one starts a fifth of the way in and spreads 60% as far.
       ring(ctx, b.x, b.y, EVENT_BURST_RADIUS * easeOut(p), EVENT_RING_WIDTH * fade, b.color, fade);
@@ -245,12 +243,12 @@ function ring(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, li
 }
 
 /** Two crossed blades with a dark outline, fading with `alpha`. */
-function swords(ctx: CanvasRenderingContext2D, x: number, y: number, alpha: number): void {
+function swords(ctx: CanvasRenderingContext2D, x: number, y: number, alpha: number, look: MapLook): void {
   const s = BATTLE_SWORD_SIZE;
   ctx.globalAlpha = alpha;
   ctx.lineCap = "round";
   // Draw each stroke twice: thick and dark underneath, thin and light on top.
-  for (const [color, w] of [[CEL_INK_COLOR, 4], [BATTLE_SWORD_COLOR, 2]] as const) {
+  for (const [color, w] of [[look.battleSwordOutline, 5.5], [look.battleSword, 3]] as const) {
     ctx.strokeStyle = color;
     ctx.lineWidth = w;
     ctx.beginPath();

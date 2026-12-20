@@ -5,6 +5,8 @@ import { rulerName } from "../gen/rulers";
 import { menText } from "../sim/events";
 import { SIM } from "../sim/params";
 import { sideOf } from "../sim/warRecords";
+import { battlePlace } from "../sim/battle";
+import { WAR_ROW_ENDED_SECONDS } from "./config";
 import { supplyStatus } from "../sim/supply";
 import { fallbackPath, portraitPath } from "./portraits";
 import { el } from "./dom";
@@ -196,6 +198,22 @@ function ledger(state: WorldState, warId: number, record: WarRecord, field: { at
   return table;
 }
 
+/**
+ * The latest news of a war going on, for its row in the list: "Year 317: Mogmar routs the host of Qaruun
+ * at the Battle of Barbek." A turning point (a capital or city taken, a storming) beats a battle of the same year.
+ */
+export function latestNews(record: WarRecord, state: WorldState): string {
+  const moment = record.moments.filter((m) => m.kind !== "joined" && m.kind !== "rout").at(-1);
+  const battle = record.battles.at(-1);
+  if (moment && (!battle || moment.year >= battle.year)) return `Year ${moment.year}: ${moment.text}`;
+  if (battle) {
+    const verb = battle.routed ? "routs" : "beats back";
+    return `Year ${battle.year}: ${nameOf(state, battle.winner)} ${verb} the host of ${nameOf(state, battle.loser)} ${battlePlace(state, battle.cell)}.`;
+  }
+  const quiet = state.year - record.start;
+  return quiet === 0 ? "No fighting yet." : `No battle in ${quiet} year${quiet === 1 ? "" : "s"} of war.`;
+}
+
 /** The score line of a war, drawn small. */
 function sparkline(scores: number[]): SVGSVGElement {
   const ns = "http://www.w3.org/2000/svg";
@@ -297,6 +315,9 @@ export function createWarRoom(panel: HTMLElement, followed: () => number | null,
   let sort: Sort = "newest";
   let pastDrawn = "";
   let lastState: WorldState | null = null;
+  /** Wars listed as going on at the last drawing, and when (performance.now) each war since ended was first seen over. */
+  let shownWars = new Set<number>();
+  const endedAt = new Map<number, number>();
 
   const showTab = (tab: Tab) => {
     shown = tab;
@@ -329,25 +350,50 @@ export function createWarRoom(panel: HTMLElement, followed: () => number | null,
       head.append(stop);
       box.append(head);
     }
-    const going = state.wars.filter((w) => w.joined === undefined);
-    if (going.length === 0) {
+    // Wars that just ended stay a moment, marked as over, so the rows below don't jump up under the mouse.
+    const now = performance.now();
+    const going = new Map(state.wars.filter((w) => w.joined === undefined).map((w) => [w.id, w]));
+    for (const id of shownWars) {
+      if (!going.has(id) && !endedAt.has(id)) endedAt.set(id, now);
+    }
+    for (const [id, at] of endedAt) if (now - at > WAR_ROW_ENDED_SECONDS * 1000) endedAt.delete(id);
+    shownWars = new Set(going.keys());
+    // Oldest war first, so each keeps its place as years go by and new wars join at the bottom.
+    const records = state.warRecords
+      .filter((r) => going.has(r.id) || (endedAt.has(r.id) && r.outcome !== undefined))
+      .sort((a, b) => a.start - b.start || a.id - b.id);
+    if (records.length === 0) {
       box.append(el("div", "wars-empty", "The realms are at peace."));
       return;
     }
-    for (const war of going) {
-      const record = state.warRecords.find((r) => r.id === war.id);
-      if (!record) continue;
-      const row = el("div", `war-row${following === war.id ? " followed" : ""}`);
-      row.title = "Follow this war";
+    for (const record of records) {
+      const war = going.get(record.id);
+      if (!war) {
+        // Just ended: clicking it opens its report.
+        const row = el("div", "war-row ended");
+        row.title = "Read the report";
+        row.addEventListener("click", () => room.showReport(record, state));
+        row.append(
+          el("div", "war-name", warTitle(record, state)),
+          sides(record, state),
+          el("div", "war-latest", `Over: ${sentence(record.outcome!.text)}`),
+        );
+        box.append(row);
+        continue;
+      }
+      const isFollowed = following === war.id;
+      const row = el("div", `war-row${isFollowed ? " followed" : ""}`);
+      row.title = isFollowed ? "Following this war" : "Follow this war, and see its ledger";
       row.addEventListener("click", () => onFollow(war.id));
-      const field = inTheField(state, record);
       row.append(
         el("div", "war-name", warTitle(record, state)),
-        el("div", "war-meta", `${GOALS[record.goal]} · ${warYear(state, record.start)} · ${record.battles.length} battles`),
+        el("div", "war-meta", `${GOALS[record.goal]} · ${warYear(state, record.start)} · ${record.battles.length} battle${record.battles.length === 1 ? "" : "s"}`),
         sides(record, state, true),
         scoreBar(state, record, war.score),
+        el("div", "war-latest", latestNews(record, state)),
       );
-      row.append(ledger(state, war.id, record, field));
+      // Only the war you follow opens its full ledger, so several wars fit on the page.
+      if (isFollowed) row.append(ledger(state, war.id, record, inTheField(state, record)));
       box.append(row);
     }
   }

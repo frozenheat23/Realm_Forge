@@ -1,8 +1,8 @@
 // The versus screen (SPEC §5.4p): when a realm of some size is conquered, its last ruler's card
 // faces the conqueror's, the outcome is told, and then the loser's card burns.
-// It sits in the empty band below the map when there is room, otherwise over the map.
+// Beside the map it sits over the ruler card at the top of the side panel; on narrow screens, below the map when there is room, otherwise over it.
 import type { Nation, NationId, SimEvent } from "../core/types";
-import { VERSUS_CARD_WIDTH, VERSUS_GAP } from "../render/palette";
+import { VERSUS_CARD_WIDTH, VERSUS_GAP, VERSUS_PANEL_CARD_WIDTH } from "../render/palette";
 import { VERSUS_FACE_SECONDS, VERSUS_MIN_SHARE, VERSUS_SECONDS } from "./config";
 import { burnCanvas, CARD_H, CARD_W, prepareCard } from "./rulerCard";
 
@@ -47,13 +47,15 @@ export interface Versus {
   show(winner: Nation, loser: Nation, line: string): void;
 }
 
-/** `mapRect` and `contentBottom` say where the map and the end of the page's content are right now. */
-export function createVersus(container: HTMLElement, mapRect: () => DOMRect, contentBottom: () => number): Versus {
+/**
+ * `inPanel` says whether the side panel is beside the map (the screen then fills the ruler card's place there).
+ * Otherwise `mapRect` and `contentBottom` say where the map and the end of the page's content are right now.
+ */
+export function createVersus(container: HTMLElement, mapRect: () => DOMRect, contentBottom: () => number, inPanel: () => boolean): Versus {
   const card = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_W;
     canvas.height = CARD_H;
-    canvas.style.width = `${VERSUS_CARD_WIDTH}px`;
     return [canvas, canvas.getContext("2d", { willReadFrequently: true })!];
   };
   const [winnerCanvas, winnerCtx] = card();
@@ -85,10 +87,18 @@ export function createVersus(container: HTMLElement, mapRect: () => DOMRect, con
       paintLoser(loserCtx);
       outcome.textContent = line;
       outcome.style.visibility = "hidden";
+      const panel = inPanel();
+      container.classList.toggle("in-panel", panel);
+      for (const canvas of [winnerCanvas, loserCanvas]) canvas.style.width = `${panel ? VERSUS_PANEL_CARD_WIDTH : VERSUS_CARD_WIDTH}px`;
       container.hidden = false;
-      const map = mapRect();
-      container.style.left = `${map.left + map.width / 2}px`;
-      container.style.top = `${versusTop(map, contentBottom(), window.innerHeight, container.offsetHeight)}px`;
+      if (panel) {
+        // Placed by ui/style.css over the ruler card's slot.
+        container.style.left = container.style.top = "";
+      } else {
+        const map = mapRect();
+        container.style.left = `${map.left + map.width / 2}px`;
+        container.style.top = `${versusTop(map, contentBottom(), window.innerHeight, container.offsetHeight)}px`;
+      }
       // First the two rulers face each other; then the outcome is told and the loser burns.
       setTimeout(() => {
         if (id !== showId) return;

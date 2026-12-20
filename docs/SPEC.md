@@ -742,7 +742,7 @@ An old chart, chosen from mockups by the user: aged paper, a pale sea with engra
 - **Terrain layer:** paper and sea (`terrainAtlas.ts`), then sailing lines over water only, a faint grid and the compass rose (`atlasChart.ts`).
 - **Symbol layer:** rivers, mountains, hills, trees and desert dots (`atlasSymbols.ts`). They sit on their own layer above the nation colors, so tinting doesn't fade the ink.
 - **Nation colors:** the same overlay, given `LOOK_ATLAS`: pale colors leaning toward sepia, a stronger band along borders, and one ink for every border. War borders stay red.
-- **Labels and places:** IM Fell fonts (bundled, SIL Open Font License), no town dots. `atlasMarkers.ts` draws ink engravings, chosen by the user from three mock-ups: a castle for capitals (a battlemented keep and two towers behind a gated wall, with a pennant in the realm's color), a spire between two gabled houses for cities, a camp of two tents under a pennant for armies, and an ink picture on each resource. They are ink line on a paper fill with hatching on the east faces, like the mountains; only pennants carry realm color.
+- **Labels and places:** IM Fell fonts (bundled, SIL Open Font License), no town dots. `atlasMarkers.ts` draws ink engravings, chosen by the user from three mock-ups: a castle for capitals (a battlemented keep and two towers behind a gated wall, with a pennant in the realm's color), a spire between two gabled houses for cities, a swallowtail banner for armies (since 2026-12-20; it was a camp of two tents), and an ink picture on each resource. They are ink line on a paper fill with hatching on the east faces, like the mountains; only pennants carry realm color.
 - **Armies, alliances and effects:** the same layers, given the look: colors leaning toward sepia, ink outlines and lines, red-brown war borders and siege rings.
 - **Frame and title panel:** drawn with the labels each year. The panel takes the corner with the least land and carries the year and heatmap name, replacing `hud.ts`.
 
@@ -787,7 +787,8 @@ A layer toggle (**Effects**, key E, on by default) adds animation on top of the 
 |---|---|---|
 | **Occupied land** | Cells an enemy holds in a war | Diagonal stripes in the occupier's color, sliding slowly (`OCCUPIED_HATCH_*`). War borders stay red (`WAR_FRONT_COLOR`) |
 | **Siege** | Cells under siege | A small ring that closes as the siege nears its end (`SIEGE_RING_*`) |
-| **Battle** | Each battle in `WorldState.battles` | A ring in the winner's color expanding, with crossed swords fading out (`BATTLE_*`) |
+| **Battle** | Each battle in `WorldState.battles` | A ring in the winner's color expanding, with crossed swords fading out, red on parchment (`BATTLE_*`, `MapLook.battleSword`) |
+| **Callout** | This year's biggest moment of a war: a capital or city taken, a host routed, or a war's bloodiest battle so far (after `CALLOUT_BLOODIEST_MIN_BATTLES`); only the followed war's while you follow one | A paper tag beside the place with a title (*Battle of Barbek*, *Barbek falls*) and a line (*Mogmar routs Qaruun · 60,000 fell*); at most `CALLOUT_MAX` at once, `CALLOUT_SECONDS` each (`render/callouts.ts`, `CALLOUT_*`) |
 | **Smoke** | Owned cells with devastation ≥ `SMOKE_MIN_DEVASTATION` | Gray puffs rising and fading; thicker on worse damage (`SMOKE_*`) |
 | **Embers** | Cells with unrest ≥ `EMBER_MIN_UNREST` in nations unstable enough to rebel this year (stability < `REBEL_THRESHOLD`, §4.6); only an `EMBER_DENSITY` share of them, so it stays readable | Flickering orange glows: realms close to breaking apart (`EMBER_*`) |
 | **Event burst** | Capital of a nation that rebels, is founded, collapses or is annexed | A large ring in the nation's color (dark for collapse and annexation) (`EVENT_BURST_*`) |
@@ -801,7 +802,7 @@ A layer toggle (**Armies**, key W, on by default) for banners and marches. Like 
 
 | What | Looks like |
 |---|---|
-| **Army** | A marker in the nation's color at the army's cell, with its size in men (*"12k"*): a shield with the size on it on the Classic map, a camp of tents under a pennant with the size beneath on the parchment map (`MapLook.armyMarker`). Banner size grows with the army (`ARMY_BANNER_*`). Routed armies don't show. |
+| **Army** | A marker in the nation's color at the army's cell, with its size in men (*"12k"*): a shield with the size on it on the Classic map, a swallowtail banner in the realm's color on a tall pole with the size on a paper slip beneath on the parchment map (`MapLook.armyMarker`, `ARMY_FLAG_SCALE`; it replaced a camp of tents on 2026-12-20 because the tents read as mountains). Banner size grows with the army (`ARMY_BANNER_*`). Routed armies don't show. |
 | **March** | During playback the banner slides along this year's `trail`, so armies visibly walk instead of jumping once a year. A thin dashed line points to its target. |
 
 Hovering over an army (or next to it, since banners are wider than a cell) shows its nation, size, morale and target. Hovering over land also says who occupies it and how far a siege has come. Occupied land and sieges are in the Effects layer (§5.4g).
@@ -872,7 +873,7 @@ A banner at the bottom of the map tells the year's most important news in one li
 When a realm is conquered outright in war, its last ruler's card faces the conqueror's with crossed swords between them; after `VERSUS_FACE_SECONDS` the outcome is told in one line (the log's own words) and the loser's card burns, as in §5.4k. The whole screen stays `VERSUS_SECONDS`. Part of "Burn fallen rulers" in Settings. Visual only: history is unchanged.
 
 - **Which conquests** (`pickDuel` in `src/ui/versus.ts`): only a conquest in war ("conquers the whole realm"), and only if the fallen realm at its height held at least `VERSUS_MIN_SHARE` of the land. Its height is used because realms are worn down to very little before they are conquered. If several fall in one year, the one that was once biggest is shown. Realms that collapse, dissolve or are too small burn alone, as before; so does a realm conquered while a versus screen is still up.
-- **Where** (`versusTop`): below the page's content when the whole screen fits there (very tall windows), otherwise centered over the map, which is the usual case since the band of §5.4q fills the space below.
+- **Where:** from `MAP_BESIDE_WIDTH` up it covers the ruler card's slot at the top of the side panel, with smaller cards (`VERSUS_PANEL_CARD_WIDTH`), so it never hides the map (2026-12-20). On narrow screens (`versusTop`): below the page's content when the whole screen fits there, otherwise centered over the map.
 - **Shared code:** `prepareCard` and `burnCanvas` in `src/ui/rulerCard.ts` paint and burn a card for both the ruler card and this screen.
 - A page element, like the ruler card, so it doesn't appear in recorded videos.
 - **Finding while building:** on two full-size worlds, 26 and 34 realms were conquered in 1,000 years, and nearly all were small (about 1% of the land at their height). Great realms are almost never conquered outright; they are worn down or break. Only 2–5 conquered realms per world had ever held 3%.
@@ -885,7 +886,7 @@ The space between the controls and the hints (`#band`, `src/ui/worldBand.ts`) sh
 - **Peoples:** each of the five races with the realms it rules and their share of the land (§5.4t). Hidden below 720 px.
 - **Chronicle:** each year's top news (the headline score of §5.4o, leaving out the kinds in `CHRONICLE_LEAVES_OUT`, §5.4u) if it scores at least `CHRONICLE_MIN_SCORE`, newest first, at most `CHRONICLE_MAX` lines. It is stricter than the headline banner, so it keeps about one line per 8 years: a record to read back, where the banner is a passing notice.
 - **Size:** on wide screens the band takes only the height the map and controls leave over (it never makes the map smaller) up to 210 px, and shows nothing with less than `BAND_MIN_HEIGHT`. On narrow screens it is 170 px high.
-- Because the band now fills that space, the versus screen (§5.4p) appears over the map on most windows.
+- Because the band now fills that space, the versus screen (§5.4p) moved to the side panel (2026-12-20).
 - Page elements, so they don't appear in recorded videos. The chronicle starts empty when a save is loaded.
 
 ### 5.4r Realm titles

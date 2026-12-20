@@ -8,8 +8,8 @@ export interface Controls {
   readonly speed: number;
   /** Changes the speed, as if its button were pressed. */
   setSpeed(speed: number): void;
-  /** Stops playback (e.g. at the final year). */
-  pause(): void;
+  /** Stops playback (e.g. at the final year). `reason`, if given, shows beside the buttons until playback goes on. */
+  pause(reason?: string): void;
   /** Starts playback, as the Play button does. */
   play(): void;
 }
@@ -34,8 +34,12 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
   let playing = false;
   let speed = DEFAULT_SPEED;
 
+  // Why playback stopped by itself (a big moment of the war you follow, news of your realm), shown until it goes on.
+  const reasonNote = document.createElement("span");
+  reasonNote.className = "pause-reason";
   const updatePlay = () => {
     playButton.textContent = playing ? "❚❚ Pause" : "▶ Play";
+    if (playing) reasonNote.textContent = "";
   };
   const togglePlay = () => {
     playing = !playing;
@@ -45,6 +49,7 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
   playButton.className = "play";
   const stepButton = makeButton("Step", "Advance one year (→)", () => {
     playing = false;
+    reasonNote.textContent = "";
     updatePlay();
     onStep();
   });
@@ -75,7 +80,7 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
   const pace = document.createElement("span");
   pace.className = "pace";
   pace.textContent = "pace";
-  bar.append(playButton, stepButton, pace, ...speedButtons);
+  bar.append(playButton, stepButton, pace, ...speedButtons, reasonNote);
 
   return {
     get playing() {
@@ -88,7 +93,8 @@ export function createControls(bar: HTMLElement, onStep: () => void): Controls {
       speed = s;
       showSpeed();
     },
-    pause() {
+    pause(reason) {
+      if (reason) reasonNote.textContent = `Paused: ${reason}`;
       playing = false;
       updatePlay();
     },
